@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+## What this repo is
+
+**Manifesto** — a calm, shared app where a couple grow a living picture of their life together (Horizons → Paths → Roots) and tend it with gentle check-ins.
+
+The app is specified by the **Blueprint**. The Blueprint is the build spec: treat it as the source of truth for product behaviour, architecture, data model, screens, copy and scope.
+
+**Status:** MVP built to Blueprint v1.1 — see `README.md`, `DECISIONS.md` and `docs/ACCEPTANCE.md`.
+
+## The Blueprint
+
+Current version (loaded below): **`Blueprint.v1.1.md`**
+
+@Blueprint.v1.1.md
+
+### Precedence between versions
+
+v1.1 is a revision of `Blueprint.v1.0.md`, not a full rewrite. Resolve conflicts like this:
+
+1. **v1.1 wins** wherever it speaks (renames, new sections, changed rules — e.g. "Remove" not "Delete", "You're here as" not "Editing as", soft delete, per-manifesto Rhythm, trend shape with no arrows).
+2. **Read v1.0 for content v1.1 inherits by reference:**
+   - Appendix A — seed data **and the check-in question sets** (v1.0 §Appendix A, incl. "Check-in Question Sets")
+   - Appendix C — use cases UC-01…UC-17 (v1.1 only lists new/updated ones)
+   - Appendix D — v1.0 locale keys that v1.1 marks as "retained"
+   - Fuller detail v1.1 condensed (e.g. v1.0 §8 Design System, §0 "Build" principles)
+3. Where v1.0 content contradicts a v1.1 rule, apply the v1.1 rule to it (e.g. a v1.0 use case that says "delete" or "Editing as").
+
+### Working rules
+
+- **§0 Guiding Principles are authoritative** — when the spec is silent or ambiguous, choose what best serves them (equality, no judging/scoring of partners, transparency, embrace change, warm human tone).
+- **Never surface backend terms** (strategy/principle/guardrail, member_one/member_two, enums) in the UI — all user-facing copy goes through the locale layer (Appendix D).
+- **Respect MVP scope (§10).** Backlog items are "reserve, don't build" — model the data so they can be added later, but don't implement them.
+- **Don't invent answers to Appendix F open questions** (realtime provider, presence timeout, conflict UX, scoring examples, config content, final copy, trend spec). Raise them with the user, propose a default, and record the decision.
+- Acceptance criteria = the use cases in Appendix C (both versions, per the precedence above).
+
+### Changing the Blueprint
+
+- Don't edit a published Blueprint version in place. Revisions go in a new `Blueprint.vX.Y.md` with a changelog at the top, matching v1.1's style.
+- When a new version becomes current, update the `@` import and "Current version" line above.
