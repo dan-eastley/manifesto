@@ -15,7 +15,13 @@ import { routes, useNav } from "../platform/nav";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_SECONDS = 30;
 
-function messageFor(err: unknown): string {
+/** Friendly copy for the person; the real cause goes to the console for debugging. */
+function messageFor(err: unknown, stage: string): string {
+  if (isClerkAPIResponseError(err)) {
+    console.error(`[welcome] ${stage} failed (Clerk ${err.status}):`, err.errors, err);
+  } else {
+    console.error(`[welcome] ${stage} failed:`, err);
+  }
   if (isClerkAPIResponseError(err)) {
     const code = err.errors[0]?.code ?? "";
     if (code === "form_code_incorrect") return t("welcome.codeMismatch");
@@ -76,7 +82,7 @@ export function WelcomeScreen() {
       setCode("");
       setCooldown(RESEND_SECONDS);
     } catch (err) {
-      setError(messageFor(err));
+      setError(messageFor(err, "send code"));
     } finally {
       setBusy(false);
     }
@@ -91,16 +97,20 @@ export function WelcomeScreen() {
     try {
       if (mode === "signIn") {
         const res = await signIn.signIn.attemptFirstFactor({ strategy: "email_code", code: digits });
-        if (res.status !== "complete") throw new Error(res.status ?? "incomplete");
+        if (res.status !== "complete") throw new Error(`sign-in ${res.status ?? "incomplete"}`);
         await signIn.setActive({ session: res.createdSessionId });
       } else {
         const res = await signUp.signUp.attemptEmailAddressVerification({ code: digits });
-        if (res.status !== "complete") throw new Error(res.status ?? "incomplete");
+        if (res.status !== "complete") {
+          throw new Error(
+            `sign-up ${res.status ?? "incomplete"}; missing=${JSON.stringify(res.missingFields)} unverified=${JSON.stringify(res.unverifiedFields)}`,
+          );
+        }
         await signUp.setActive({ session: res.createdSessionId });
       }
       nav.replace(routes.home);
     } catch (err) {
-      setError(messageFor(err));
+      setError(messageFor(err, "verify code"));
     } finally {
       setBusy(false);
     }
@@ -118,7 +128,7 @@ export function WelcomeScreen() {
       }
       setCooldown(RESEND_SECONDS);
     } catch (err) {
-      setError(messageFor(err));
+      setError(messageFor(err, "resend code"));
     }
   }
 
