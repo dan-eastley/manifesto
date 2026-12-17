@@ -13,7 +13,8 @@ updates:
         update-types: [minor, patch]
     # Majors that need deliberate migration work (not drop-in bumps): reanimated 4 needs a newer
     # react-native; eslint 10 and eslint-config-next 16 outpace our plugins / Next 15; TypeScript 7
-    # is the native compiler rewrite. Minor and patch updates still arrive.
+    # is the native compiler rewrite; Next 16 is a framework migration (do it alongside eslint-config-next 16).
+    # Minor and patch updates still arrive.
     ignore:
       - dependency-name: react-native-reanimated
         update-types: ["version-update:semver-major"]
@@ -22,6 +23,8 @@ updates:
       - dependency-name: eslint-config-next
         update-types: ["version-update:semver-major"]
       - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: next
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
