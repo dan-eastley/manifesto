@@ -1,4 +1,4 @@
-import { addNode, chooseAuthor, expect, t, test, ui } from "../app";
+import { addNode, chooseAuthor, expect, openActivity, t, test } from "../app";
 
 test.describe("UC-06 Active author", { tag: "@UC-06" }, () => {
   test("attribution follows 'You're here as', with no change of login", async ({ couple }) => {
@@ -12,7 +12,7 @@ test.describe("UC-06 Active author", { tag: "@UC-06" }, () => {
     await chooseAuthor(a, names.b);
     await addNode(a, { name: "Learn Spanish", personal: true, owner: names.b });
 
-    await ui(a).tab("activity").click();
+    await openActivity(a);
     await expect(a.getByText(t("trace.created", { who: t("author.youBoth"), term: "a Horizon", name: "Date Night" }))).toBeVisible();
     await b.goto("/activity");
     await expect(b.getByText(t("trace.created", { who: "You", term: "a Horizon", name: "Learn Spanish" }))).toBeVisible();

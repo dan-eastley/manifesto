@@ -1,4 +1,4 @@
-import { expect, plantChain, t, test, ui, addNode } from "../app";
+import { addNode, expect, openActivity, plantChain, t, test, ui } from "../app";
 
 test.describe("UC-14 Evolve (remove)", { tag: "@UC-14" }, () => {
   test("removing a Horizon takes what grows beneath it, keeps the story", async ({ solo }) => {
@@ -30,7 +30,7 @@ test.describe("UC-14 Evolve (remove)", { tag: "@UC-14" }, () => {
     await u.tab("checkins").click();
     await expect(solo.getByText(t("checkins.levelDesc.reflection"))).toHaveCount(0);
     // …but its story stays.
-    await u.tab("activity").click();
+    await openActivity(solo);
     await expect(solo.getByText(t("trace.removedWithChildren", { who: "You", term: "a Horizon", name: "Old Dream" }))).toBeVisible();
 
     // The old link is calm, not a crash.

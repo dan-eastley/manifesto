@@ -1,7 +1,7 @@
-import { addNode, expect, t, test, ui } from "../app";
+import { addNode, expect, t, test, tx, ui } from "../app";
 
 test.describe("UC-15 Health of the whole", { tag: "@UC-15" }, () => {
-  test("Together / Personal filter and the balance count", async ({ couple }) => {
+  test("Together / Personal filter and Manifesto Harmony", async ({ couple }) => {
     const { a, names } = couple;
     const u = ui(a);
     await addNode(a, { name: "Shared Dream" });
@@ -9,7 +9,15 @@ test.describe("UC-15 Health of the whole", { tag: "@UC-15" }, () => {
     await addNode(a, { name: "Jo's Goal", personal: true, owner: names.b });
 
     await u.tab("manifesto").click();
-    await expect(a.getByText(t("tree.balance", { together: 1, personal: 2 }))).toBeVisible();
+    const harmony = a.getByRole("table", { name: t("tree.harmony") });
+    await expect(harmony).toBeVisible();
+    for (const [count, owner] of [
+      [1, t("tree.harmonyTogether")],
+      [1, names.a],
+      [1, names.b],
+    ] as const)
+      await expect(harmony.getByLabel(tx("tree.harmonyA11y", { count, term: "Horizon", owner }), { exact: true })).toBeVisible();
+    await expect(harmony.getByLabel(tx("tree.harmonyA11y", { count: 0, term: "Paths", owner: names.a }), { exact: true })).toBeVisible();
 
     await u.radio(t("tree.filter.together")).click();
     await expect(a.getByText("Shared Dream")).toBeVisible();

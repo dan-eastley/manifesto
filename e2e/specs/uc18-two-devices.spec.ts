@@ -1,4 +1,4 @@
-import { addNode, expect, t, test, ui } from "../app";
+import { addNode, expect, openHistory, t, test, ui } from "../app";
 
 test.describe("UC-18 Two devices", { tag: "@UC-18" }, () => {
   // Live presence/updates ride on Pusher, which the suite runs without; the fallback
@@ -19,6 +19,7 @@ test.describe("UC-18 Two devices", { tag: "@UC-18" }, () => {
 
     await a.goto(`/manifesto/node/${id}`);
     await expect(ui(a).heading("Plan B")).toBeVisible();
+    await openHistory(a);
     await expect(a.getByText(t("trace.updated", { who: "You", term: "a Horizon", name: "Plan A" }))).toBeVisible();
     await expect(a.getByText(t("trace.updated", { who: names.b, term: "a Horizon", name: "Plan B" }))).toBeVisible();
   });

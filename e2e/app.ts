@@ -20,8 +20,7 @@ export const ui = (page: Page) => ({
   /** The screen title (h1) — sections may repeat the same words as an h2. */
   title: (name: string | RegExp) => page.getByRole("heading", { name, level: 1 }),
   text: (s: string | RegExp) => page.getByText(s, typeof s === "string" ? exact : undefined),
-  tab: (key: "home" | "manifesto" | "checkins" | "activity" | "settings") =>
-    page.getByRole("link", { name: t(`nav.${key}` as TKey), ...exact }),
+  tab: (key: "home" | "manifesto" | "checkins" | "settings") => page.getByRole("link", { name: t(`nav.${key}` as TKey), ...exact }),
 });
 
 export const CODE_PATTERN = /\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/;
@@ -31,7 +30,7 @@ export async function clerkToken(page: Page) {
   if (process.env.CLERK_SECRET_KEY) await setupClerkTestingToken({ page });
 }
 
-/** Email → code on the Welcome screen. Lands on onboarding (new) or home (onboarded). */
+/** Email → code on the Welcome screen. Lands on orientation (new) or home (oriented). */
 export async function signInWithEmail(page: Page, email: string) {
   const u = ui(page);
   await clerkToken(page);
@@ -41,7 +40,7 @@ export async function signInWithEmail(page: Page, email: string) {
   await expect(u.heading(t("welcome.checkEmail"))).toBeVisible();
   await u.field(t("welcome.codeLabel")).fill(TEST_CODE);
   await u.button(t("welcome.verify")).click();
-  await page.waitForURL(/\/(onboarding|home)$/);
+  await page.waitForURL(/\/(orientation|home)$/);
 }
 
 /** Signs a brand-new Clerk test user up; returns their address. */
@@ -51,35 +50,52 @@ export async function signInFresh(page: Page, label: string) {
   return email;
 }
 
-/** Onboarding → Start. Returns the invite code shown on the invite card. */
+/** Orientation → Start. Returns the invite code shown on the invite card. */
 export async function startManifesto(page: Page, name: string, opts: { manifesto?: string; rhythm?: Rhythm } = {}) {
   const u = ui(page);
-  await u.field(t("onboarding.displayNamePrompt")).fill(name);
+  await u.field(t("orientation.displayNamePrompt")).fill(name);
   await u.button(t("common.continue")).click();
-  await u.radio(t("onboarding.start")).click();
+  await u.radio(t("orientation.start")).click();
   await u.button(t("common.continue")).click();
-  if (opts.manifesto) await u.field(t("onboarding.nameIt")).fill(opts.manifesto);
+  if (opts.manifesto) await u.field(t("orientation.nameIt")).fill(opts.manifesto);
   if (opts.rhythm) await u.radio(tx(`rhythm.${opts.rhythm}.label`)).click();
-  await u.button(t("onboarding.create")).click();
-  await expect(u.title(t("onboarding.inviteNow"))).toBeVisible();
+  await u.button(t("orientation.create")).click();
+  await expect(u.title(t("orientation.inviteNow"))).toBeVisible();
   const code = (await page.getByText(CODE_PATTERN).first().textContent())!.match(CODE_PATTERN)![0];
   await u.button(t("common.continue")).click();
-  await page.waitForURL("**/home");
+  await skipTutorial(page);
   return code;
 }
 
-/** Onboarding → Join with a code. */
+/** Orientation → Join with a code. */
 export async function joinManifesto(page: Page, name: string, code: string) {
   const u = ui(page);
-  await u.field(t("onboarding.displayNamePrompt")).fill(name);
+  await u.field(t("orientation.displayNamePrompt")).fill(name);
   await u.button(t("common.continue")).click();
-  await u.radio(t("onboarding.join")).click();
+  await u.radio(t("orientation.join")).click();
   await u.button(t("common.continue")).click();
-  await u.field(t("onboarding.enterCode")).fill(code);
-  await u.button(t("onboarding.joinCta")).click();
-  await expect(u.heading(t("onboarding.confirmTitle"))).toBeVisible();
-  await u.button(t("onboarding.confirmCta")).click();
+  await u.field(t("orientation.enterCode")).fill(code);
+  await u.button(t("orientation.joinCta")).click();
+  await expect(u.heading(t("orientation.confirmTitle"))).toBeVisible();
+  await u.button(t("orientation.confirmCta")).click();
+  await skipTutorial(page);
+}
+
+/** The swipe-through primer that closes Orientation: skip it and land on Home. */
+export async function skipTutorial(page: Page) {
+  await expect(page.getByRole("region", { name: t("tutorial.a11y") })).toBeVisible();
+  await ui(page).button(t("tutorial.skip")).click();
   await page.waitForURL("**/home");
+}
+
+/** The Manifesto page's "Manifesto Activity" section (formerly the Activity tab), opened. */
+export async function openActivity(page: Page) {
+  const u = ui(page);
+  await u.tab("manifesto").click();
+  await page.waitForURL(/\/manifesto(\?.*)?$/);
+  const toggle = u.button(t("tree.activity"));
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
 }
 
 export type NewNode = {
@@ -108,7 +124,7 @@ export async function addNode(page: Page, n: NewNode) {
   await u.field(t("fields.name.label")).fill(n.name);
   if (n.statement) {
     await u.button(t("editor.addDetail")).click();
-    await u.field(tx("fields.statement.label")).fill(n.statement);
+    await u.field(t(n.personal ? "fields.statement.label.individual" : "fields.statement.label.shared")).fill(n.statement);
   }
   await u.button(t("editor.save")).click();
   await page.waitForURL(/\/manifesto\/node\/[^/]+$/);
@@ -122,6 +138,13 @@ export async function plantChain(page: Page, names: { horizon: string; path: str
   const path = await addNode(page, { type: "principle", name: names.path, parentId: horizon, personal });
   const root = await addNode(page, { type: "guardrail", name: names.root, parentId: path, personal });
   return { horizon, path, root };
+}
+
+/** A node's "{Term} Activity" section on its detail page, opened. */
+export async function openHistory(page: Page, term: "Horizon" | "Path" | "Root" = "Horizon") {
+  const toggle = ui(page).button(t("node.history", { term }));
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
 }
 
 /** Header "You're here as" switch (only shown once paired). */
@@ -175,7 +198,7 @@ export async function newPage(browser: Browser, baseURL: string | undefined) {
 }
 
 type Fixtures = {
-  /** Signed in, onboarded, alone ("Sam"). */
+  /** Signed in, oriented, alone ("Sam"). */
   solo: Page;
   /** Two partners in one manifesto, each in their own browser context. */
   couple: { a: Page; b: Page; names: { a: string; b: string } };

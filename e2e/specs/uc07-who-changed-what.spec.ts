@@ -1,4 +1,4 @@
-import { addNode, expect, t, test, ui } from "../app";
+import { addNode, expect, openActivity, t, test, ui } from "../app";
 
 test.describe("UC-07 Who changed what", { tag: "@UC-07" }, () => {
   test("add, edit and remove are all in the story — even after removal", async ({ solo }) => {
@@ -17,7 +17,7 @@ test.describe("UC-07 Who changed what", { tag: "@UC-07" }, () => {
       .click();
     await expect(solo.getByText(t("remove.done"))).toBeVisible();
 
-    await u.tab("activity").click();
+    await openActivity(solo);
     await expect(solo.getByText(t("trace.created", { who: "You", term: "a Horizon", name: "Travel More" }))).toBeVisible();
     await expect(solo.getByText(t("trace.updated", { who: "You", term: "a Horizon", name: "Travel More Often" }))).toBeVisible();
     await expect(solo.getByText(t("trace.removed", { who: "You", term: "a Horizon", name: "Travel More Often" }))).toBeVisible();

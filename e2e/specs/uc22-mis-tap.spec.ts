@@ -1,4 +1,4 @@
-import { addNode, beginCheckin, expect, growth, plantChain, t, test, ui } from "../app";
+import { addNode, beginCheckin, expect, growth, openActivity, plantChain, t, test, ui } from "../app";
 
 test.describe("UC-22 Mis-tap", { tag: "@UC-22" }, () => {
   test("Undo last tap clears it and goes back; ‹ back one revisits", async ({ solo }) => {
@@ -26,9 +26,9 @@ test.describe("UC-22 Mis-tap", { tag: "@UC-22" }, () => {
     await plantChain(solo, { horizon: "H", path: "P", root: "Only Root" });
     await beginCheckin(solo, "reflection");
     await growth(solo, "wilting").first().click();
-    await u.button(`‹ ${t("checkins.close")}`).click();
+    await u.button(t("checkins.close")).click();
     await u.button(t("checkins.leaveDiscard")).click();
-    await u.tab("activity").click();
+    await openActivity(solo);
     await expect(solo.getByText(t("trace.checked_in", { who: "You", level: "Reflection" }))).toHaveCount(0);
   });
 });
