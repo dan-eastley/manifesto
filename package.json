@@ -55,7 +55,7 @@
     "drizzle-orm": "^0.45.4",
     "lucide-react-native": "^1.94.0",
     "nativewind": "^4.2.7",
-    "next": "^15.5.31",
+    "next": "^16.5.1",
     "pg": "^8.23.1",
     "pusher": "^5.3.4",
     "pusher-js": "^8.6.0",
