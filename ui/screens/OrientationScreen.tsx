@@ -12,7 +12,8 @@ import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { LIMITS, displayNameSchema, inviteCodeSchema } from "@/config/validation";
 import { InviteCard } from "../components/InviteCard";
-import { Body, Button, IconPlaceholder, PageTitle, RadioGroup, Small, TextField } from "../components/primitives";
+import { Icon } from "../components/icons";
+import { Body, Button, PageTitle, RadioGroup, Small, TextField } from "../components/primitives";
 import { Skeleton } from "../components/states";
 import { Tutorial } from "../components/Tutorial";
 import { friendly } from "../lib/errors";
@@ -84,7 +85,7 @@ export function OrientationScreen() {
     value: r,
     label: tx(`rhythm.${r}.label`),
     description: tx(`rhythm.${r}.desc`),
-    icon: <IconPlaceholder size={24} />,
+    icon: <Icon name="rhythm" size={24} />,
   }));
 
   return (
@@ -138,13 +139,13 @@ export function OrientationScreen() {
                   value: "start",
                   label: t("orientation.start"),
                   description: t("orientation.startDesc"),
-                  icon: <IconPlaceholder size={32} />,
+                  icon: <Icon name="start" size={32} />,
                 },
                 {
                   value: "join",
                   label: t("orientation.join"),
                   description: t("orientation.joinDesc"),
-                  icon: <IconPlaceholder size={32} />,
+                  icon: <Icon name="join" size={32} />,
                 },
               ]}
             />

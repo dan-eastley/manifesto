@@ -52,5 +52,14 @@ These are the calls made where the Blueprint (v1.2 over v1.1, plus v1.0 by refer
 | v1.3-7 | Seasonal "balance" question | Skipped for Personal Horizons. | "Is this shared fairly between us?" doesn't apply to one person's Horizon. | `CheckinFlowScreen` (`buildSteps`) |
 | v1.3-8 | Remembered UI state | `localStorage` (`manifesto:ui:*`), per device. Not synced. | Lightweight, and the right scope for "how I left it". | `ui/lib/persist.ts` |
 | v1.3-9 | Palette | Sampled from landscape #5: paper #FFF1D3, sage #C9CB8E (secondary), sage-deep #B4B97A (primary), moss #2A5859, ink #0D313C. It is one JSON file shared by Tailwind and inline SVG colours. | Asked for: "two shades of button… sampled from the landscape". | `config/palette.json` |
-| v1.3-10 | Install on phone | A web app manifest and icons (from plant 7_6), plus Apple web-app metadata. **No service worker**, so nothing works offline. | Asked for: an installable website, not a native app. A service worker would add caching risk for little gain while the app needs the network. | `app/manifest.ts`, `public/icons`, `app/apple-icon.png` |
-| v1.3-11 | Growth icons | Placeholders (sage squares) until an on-brand set exists. | The emoji were off brand. | `ui/components/GrowthScale.tsx` |
+| v1.3-10 | Install on phone — *icons superseded by v1.4-2* | A web app manifest and icons (from plant 7_6), plus Apple web-app metadata. **No service worker**, so nothing works offline. | Asked for: an installable website, not a native app. A service worker would add caching risk for little gain while the app needs the network. | `app/manifest.ts`, `public/icons`, `app/apple-icon.png` |
+| v1.3-11 | Growth icons — *superseded by v1.4-1* | Placeholders (sage squares) until an on-brand set exists. | The emoji were off brand. | `ui/components/GrowthScale.tsx` |
+
+## v1.4 — Icon and identity round
+
+| # | Topic | Decision | Why | Where |
+|---|---|---|---|---|
+| v1.4-1 | Icon pack | Lucide (`lucide-react-native`, which uses the existing `react-native-svg`). One semantic name → glyph map; all icons are dark green #1A484D. The mapping was proposed and approved before the swap. | Asked for: one standard pack, coloured from the landscape. | `ui/components/icons.tsx` |
+| v1.4-2 | App mark and icons | `tree-deciduous`, white, on an olive → dark-green gradient. PWA, Apple and favicon PNGs are rendered from `ui/svg/logo.svg`. | Asked for: "a nice looking icon on the phone". | `ui/components/Logo.tsx`, `ui/svg/logo.svg`, `public/icons`, `app/icon.png`, `app/apple-icon.png` |
+| v1.4-3 | Sign-in tagline | One line plus three statements (aim, tend, talk). The separate privacy line is folded into "private" in the tagline. | Asked for: a single tagline and three USPs. | `config/locale/en.ts` (`welcome`) |
+| v1.4-4 | SVG imports in `tsc` | `types/assets.d.ts` declares `*.svg`, so CI typechecks before Next generates `next-env.d.ts`. | CI failed on the v1.3 PR without it. | `types/assets.d.ts` |

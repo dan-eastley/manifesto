@@ -7,7 +7,7 @@
 import { Pressable, Text, View } from "react-native";
 import { GROWTH_SCORE, GROWTH_STATES, type GrowthState } from "@/config/constants";
 import { tx } from "@/config/i18n";
-import { IconPlaceholder } from "./primitives";
+import { Icon } from "./icons";
 
 export function GrowthScale({
   label,
@@ -36,7 +36,7 @@ export function GrowthScale({
             onPress={() => onChange(score)}
             className={`mx-0.5 min-h-[96px] flex-1 items-center justify-between rounded-2xl px-1 py-3 ${on ? "bg-sage-soft" : "bg-surface"}`}
           >
-            <IconPlaceholder size={32} />
+            <Icon name={s} size={32} />
             <Text className={`mt-1 text-center font-sans text-xs ${on ? "font-semibold text-ink" : "text-muted"}`}>{name}</Text>
             <View
               aria-hidden

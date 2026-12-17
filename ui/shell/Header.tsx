@@ -10,7 +10,7 @@ import type { Author } from "@/config/constants";
 import { t } from "@/config/i18n";
 import { Sheet } from "../components/Sheet";
 import { Icon } from "../components/icons";
-import { Plant } from "../components/Plant";
+import { Logo } from "../components/Logo";
 import { Body, RadioGroup } from "../components/primitives";
 import { authorLabel } from "../lib/copy";
 import { useSession } from "./session";
@@ -61,7 +61,7 @@ export function Header() {
   return (
     <View className="sticky top-0 z-10 w-full bg-paper">
       <View className="w-full max-w-content self-center min-h-[56px] flex-row items-center px-4 py-2">
-        <Plant name="mark" size={32} />
+        <Logo size={32} />
         <Text numberOfLines={1} className="ml-2 flex-1 font-serif text-lg text-ink">
           {s.membership.manifestoName || t("app.defaultManifestoName")}
         </Text>

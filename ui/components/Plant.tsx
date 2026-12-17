@@ -1,7 +1,7 @@
 "use client";
 /**
  * Plant illustrations (ui/svg/plants), used sparingly as quiet accents: the Together /
- * Personal choice, Home's cards and the app mark. Always decorative — the text beside
+ * Personal choice, and Home's cards. Always decorative — the text beside
  * them carries the meaning, so they're hidden from assistive tech.
  */
 import { Image, View } from "react-native";
@@ -10,7 +10,6 @@ import leafy from "../svg/plants/3_6_mcm_plant.svg";
 import potted from "../svg/plants/1_6_mcm_plant.svg";
 import pair from "../svg/plants/2_6_mcm_plant.svg";
 import personal from "../svg/plants/5_6_mcm_plant.svg";
-import snake from "../svg/plants/7_6_mcm_plant.svg";
 import together from "../svg/plants/13_4_mcm_plant.svg";
 
 /** Next's static import gives `{ src, width, height }`; other bundlers may give the URL string. */
@@ -23,7 +22,6 @@ const PLANTS = {
   growing: leafy,
   checkins: potted,
   invite: pair,
-  mark: snake,
 } satisfies Record<string, Asset>;
 
 export type PlantName = keyof typeof PLANTS;

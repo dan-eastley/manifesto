@@ -201,8 +201,12 @@ export const en = {
 
   welcome: {
     title: "Manifesto",
-    tagline: "A shared space to grow — together.",
-    privacy: "Private to the two of you.",
+    tagline: "A private space to grow what matters — together.",
+    points: {
+      aim: "Say what you're growing towards — as one team, and as yourselves.",
+      tend: "Tend it in small moments, with gentle daily, weekly and seasonal Check-Ins.",
+      talk: "Talk kindly about what's thriving and what's drifting — no scorekeeping, no blame.",
+    },
     emailLabel: "Your email",
     emailPlaceholder: "your@email.com",
     continue: "Continue",
