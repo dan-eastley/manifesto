@@ -1,4 +1,4 @@
-import { expect, newPage, signInFresh, startManifesto, t, test, ui } from "../app";
+import { APP_ALERT, expect, newPage, signInFresh, startManifesto, t, test, ui } from "../app";
 
 test.describe("UC-02 Invite & join", { tag: "@UC-02" }, () => {
   test("partner joins with the code; both see each other; the code is single-use", async ({ browser, baseURL }) => {
@@ -39,7 +39,7 @@ test.describe("UC-02 Invite & join", { tag: "@UC-02" }, () => {
     await uc.field(t("onboarding.enterCode")).fill(code);
     await uc.button(t("onboarding.joinCta")).click();
     await expect(uc.heading(t("onboarding.joinTitle"))).toBeVisible();
-    await expect(c.getByRole("alert")).toBeVisible();
+    await expect(c.locator(APP_ALERT)).toBeVisible();
 
     for (const p of [a, b, c]) await p.context().close();
   });
@@ -53,7 +53,7 @@ test.describe("UC-02 Invite & join", { tag: "@UC-02" }, () => {
     await u.button(t("common.continue")).click();
     await u.field(t("onboarding.enterCode")).fill("ABC");
     await u.button(t("onboarding.joinCta")).click();
-    await expect(page.getByRole("alert")).toHaveText(t("onboarding.invalidCode"));
+    await expect(page.locator(APP_ALERT)).toHaveText(t("onboarding.invalidCode"));
   });
 
   test("a new code replaces the old one", async ({ page }) => {

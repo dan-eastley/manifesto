@@ -1,5 +1,5 @@
 import { TEST_CODE, testEmail } from "../clerk";
-import { clerkToken, CODE_PATTERN, expect, newPage, signInWithEmail, t, test, ui } from "../app";
+import { APP_ALERT, clerkToken, CODE_PATTERN, expect, newPage, signInWithEmail, t, test, ui } from "../app";
 
 test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
   test("signs up through the Welcome screen, names first, starts solo", async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
     // Name comes first, and is required.
     await expect(u.heading(t("onboarding.helloTitle"))).toBeVisible();
     await u.button(t("common.continue")).click();
-    await expect(page.getByRole("alert")).toHaveText(t("onboarding.displayNameRequired"));
+    await expect(page.locator(APP_ALERT)).toHaveText(t("onboarding.displayNameRequired"));
     await u.field(t("onboarding.displayNamePrompt")).fill("Sam");
     await u.button(t("common.continue")).click();
 
@@ -33,7 +33,7 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
     await u.button(t("onboarding.create")).click();
 
     // Invite card is offered; going solo is fine.
-    await expect(u.heading(t("onboarding.inviteNow"))).toBeVisible();
+    await expect(u.title(t("onboarding.inviteNow"))).toBeVisible();
     await expect(page.getByText(CODE_PATTERN).first()).toBeVisible();
     await u.button(t("common.continue")).click();
     await page.waitForURL("**/home");
@@ -68,7 +68,7 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
     await u.button(t("welcome.continue")).click();
     await u.field(t("welcome.codeLabel")).fill("000000");
     await u.button(t("welcome.verify")).click();
-    await expect(page.getByRole("alert").first()).toBeVisible();
+    await expect(page.locator(APP_ALERT).first()).toBeVisible();
     await expect(page).toHaveURL(/\/welcome/);
   });
 });

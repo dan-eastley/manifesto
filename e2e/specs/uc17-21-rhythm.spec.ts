@@ -17,7 +17,7 @@ test.describe("UC-17 / UC-21 Rhythm", { tag: ["@UC-17", "@UC-21"] }, () => {
   test("display name and manifesto name can be changed", async ({ solo }) => {
     const u = ui(solo);
     await u.tab("settings").click();
-    await solo.getByRole("button", { name: t("settings.manifestoName") }).click();
+    await solo.getByRole("button", { name: t("settings.manifestoName"), exact: true }).click();
     await solo.getByRole("dialog").getByRole("textbox").fill("The Allotment");
     await solo
       .getByRole("dialog")

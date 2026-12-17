@@ -24,7 +24,7 @@ test.describe("UC-14 Evolve (remove)", { tag: "@UC-14" }, () => {
 
     // Gone from the Tree…
     await u.tab("manifesto").click();
-    await expect(solo.getByText("Stays")).toBeVisible();
+    await expect(solo.getByText("Stays", { exact: true })).toBeVisible();
     for (const name of ["Old Dream", "Old Path", "Old Root"]) await expect(solo.getByText(name, { exact: true })).toHaveCount(0);
     // …and from check-ins (no Roots left → nothing to reflect on)…
     await u.tab("checkins").click();

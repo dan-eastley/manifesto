@@ -18,9 +18,14 @@ test.describe("UC-10 Seasonal, together", { tag: "@UC-10" }, () => {
     // Question views: Skip moves on without answering.
     await expect(u.button(t("checkins.skip"))).toBeVisible();
     await u.button(t("checkins.skip")).click();
-    // Answer the last one "no longer / retire"-style if offered, else any option.
-    await a.getByRole("radiogroup").last().getByRole("radio").last().click();
-    await u.button(t("checkins.finish")).click();
+    // Seasonal walks every Horizon/Path/Root question (11 views here): skip on to the end.
+    const finish = u.button(t("checkins.finish"));
+    for (let step = 3; step < 25; step++) {
+      await expect(a.getByText(new RegExp(`^${step}/\\d+$`))).toBeVisible(); // view has rendered
+      if (await finish.isVisible()) break;
+      await u.button(t("checkins.skip")).click();
+    }
+    await finish.click();
     await expect(u.heading(t("prompts.title"))).toBeVisible();
 
     // A prompt's Open goes to the entry, where Edit is one tap away.

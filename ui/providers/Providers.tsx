@@ -1,7 +1,8 @@
 "use client";
+import { useAuth } from "@clerk/nextjs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import superjson from "superjson";
 import type { AppRouter } from "@/server/routers";
 import { TRPCProvider } from "../trpc";
@@ -16,6 +17,12 @@ function retry(count: number, error: unknown) {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  // Clerk's session JWT lives ~60s and refreshes on a background timer, which browsers
+  // throttle in idle tabs. Asking for the token per request returns the cached one while
+  // fresh and refreshes it when stale, so a request never rides on an expired cookie.
+  const { getToken } = useAuth();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -27,7 +34,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }),
   );
   const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({ links: [httpBatchLink({ url: "/api/trpc", transformer: superjson })] }),
+    createTRPCClient<AppRouter>({
+      links: [
+        httpBatchLink({
+          url: "/api/trpc",
+          transformer: superjson,
+          async headers() {
+            const token = await getTokenRef.current().catch(() => null);
+            return token ? { Authorization: `Bearer ${token}` } : {};
+          },
+        }),
+      ],
+    }),
   );
   return (
     <QueryClientProvider client={queryClient}>

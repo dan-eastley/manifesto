@@ -73,7 +73,7 @@ export default defineConfig({
               },
             ]),
         {
-          command: `npm run db:migrate && ${build}npx next start -p ${port} -H 127.0.0.1`,
+          command: `npm run db:migrate && ${build}npx next start -p ${port}`,
           url: `http://127.0.0.1:${port}/welcome`,
           env: appEnv,
           timeout: 300_000,

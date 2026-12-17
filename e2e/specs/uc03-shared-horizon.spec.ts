@@ -1,4 +1,4 @@
-import { addNode, expect, t, test, ui } from "../app";
+import { APP_ALERT, addNode, expect, t, test, ui } from "../app";
 
 test.describe("UC-03 First shared Horizon", { tag: "@UC-03" }, () => {
   test("first Horizon from the empty Home is shared, in years, and traced for both", async ({ couple }) => {
@@ -18,7 +18,7 @@ test.describe("UC-03 First shared Horizon", { tag: "@UC-03" }, () => {
 
     // Tree: Together, "over the next N years".
     await u.tab("manifesto").click();
-    await expect(a.getByText("Grow Together")).toBeVisible();
+    await expect(ui(a).title("Grow Together")).toBeVisible();
     await expect(a.getByText(/^Together · over the next \d+ years$/)).toBeVisible();
 
     // A's story says "You", B's says the name.
@@ -32,7 +32,7 @@ test.describe("UC-03 First shared Horizon", { tag: "@UC-03" }, () => {
     const u = ui(solo);
     await solo.goto("/manifesto/new?type=strategy");
     await u.button(t("editor.save")).click();
-    await expect(solo.getByRole("alert")).toHaveText(t("editor.nameRequired"));
+    await expect(solo.locator(APP_ALERT)).toHaveText(t("editor.nameRequired"));
     await expect(solo).toHaveURL(/\/manifesto\/new/);
   });
 

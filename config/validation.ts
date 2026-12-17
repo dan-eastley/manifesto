@@ -36,11 +36,25 @@ export const createNodeSchema = nodeFieldsSchema.extend({
   parentId: z.string().uuid().nullable(),
 });
 
+/**
+ * Only the fields the person changed — enables field-level last-write-wins (§4.9).
+ * Spelled out rather than `nodeFieldsSchema.partial()`: zod 4 keeps `.default()`s
+ * under `.partial()`, which would fill unsent fields ("" / null) and overwrite them.
+ */
+export const nodePatchSchema = z.object({
+  name: nodeNameSchema.optional(),
+  statement: nodeTextSchema.optional(),
+  implication: nodeTextSchema.optional(),
+  rationale: nodeTextSchema.optional(),
+  ownership: ownershipSchema.optional(),
+  ownerRef: memberRefSchema.nullable().optional(),
+  horizonValue: z.number().int().positive().optional(),
+});
+
 export const updateNodeSchema = z.object({
   author: authorSchema,
   nodeId: z.string().uuid(),
-  /** Only the fields the person changed — enables field-level last-write-wins (§4.9). */
-  patch: nodeFieldsSchema.partial(),
+  patch: nodePatchSchema,
 });
 
 export const removeNodeSchema = z.object({ author: authorSchema, nodeId: z.string().uuid() });

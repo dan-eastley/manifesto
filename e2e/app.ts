@@ -16,7 +16,9 @@ export const ui = (page: Page) => ({
   button: (name: string | RegExp) => page.getByRole("button", { name, ...exact }),
   field: (name: string) => page.getByRole("textbox", { name, ...exact }),
   radio: (name: string | RegExp) => page.getByRole("radio", { name, ...exact }),
-  heading: (name: string | RegExp) => page.getByRole("heading", { name }),
+  heading: (name: string | RegExp) => page.getByRole("heading", { name, ...exact }),
+  /** The screen title (h1) — sections may repeat the same words as an h2. */
+  title: (name: string | RegExp) => page.getByRole("heading", { name, level: 1 }),
   text: (s: string | RegExp) => page.getByText(s, typeof s === "string" ? exact : undefined),
   tab: (key: "home" | "manifesto" | "checkins" | "activity" | "settings") =>
     page.getByRole("link", { name: t(`nav.${key}` as TKey), ...exact }),
@@ -59,7 +61,7 @@ export async function startManifesto(page: Page, name: string, opts: { manifesto
   if (opts.manifesto) await u.field(t("onboarding.nameIt")).fill(opts.manifesto);
   if (opts.rhythm) await u.radio(tx(`rhythm.${opts.rhythm}.label`)).click();
   await u.button(t("onboarding.create")).click();
-  await expect(u.heading(t("onboarding.inviteNow"))).toBeVisible();
+  await expect(u.title(t("onboarding.inviteNow"))).toBeVisible();
   const code = (await page.getByText(CODE_PATTERN).first().textContent())!.match(CODE_PATTERN)![0];
   await u.button(t("common.continue")).click();
   await page.waitForURL("**/home");
@@ -203,3 +205,6 @@ export const test = base.extend<Fixtures>({
     await b.context().close();
   },
 });
+
+/** App-rendered alerts only — excludes Next.js's always-present (empty) route announcer. */
+export const APP_ALERT = '[role="alert"]:not(#__next-route-announcer__)';
