@@ -21,7 +21,7 @@ export function EmptyState({ title, body, cta, onCta }: { title: string; body: s
   return (
     <View className="mt-6 items-center rounded-3xl bg-surface px-6 py-8">
       <View className="h-16 w-16 items-center justify-center rounded-full bg-sage-soft">
-        <Icon name="sprout" size={32} />
+        <Icon name="sprouting" size={32} />
       </View>
       <View className="mt-4">
         <Heading level={2}>{title}</Heading>
@@ -37,7 +37,7 @@ export function EmptyState({ title, body, cta, onCta }: { title: string; body: s
 export function ErrorState({ onRetry }: { onRetry?: () => void }) {
   return (
     <View role="alert" className="mt-10 items-center px-4">
-      <Icon name="leaf" size={40} />
+      <Icon name="growing" size={40} />
       <View className="mt-3">
         <Heading level={2}>{t("states.errorTitle")}</Heading>
       </View>

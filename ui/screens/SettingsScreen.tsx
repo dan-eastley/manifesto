@@ -7,20 +7,8 @@ import { View } from "react-native";
 import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { LIMITS, displayNameSchema, manifestoNameSchema } from "@/config/validation";
-import {
-  Body,
-  Button,
-  ButtonRow,
-  Card,
-  Divider,
-  IconPlaceholder,
-  Page,
-  PageTitle,
-  RadioGroup,
-  RowLink,
-  Small,
-  TextField,
-} from "../components/primitives";
+import { Body, Button, ButtonRow, Card, Divider, Page, PageTitle, RadioGroup, RowLink, Small, TextField } from "../components/primitives";
+import { Icon } from "../components/icons";
 import { Tutorial } from "../components/Tutorial";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
@@ -130,7 +118,7 @@ export function SettingsScreen() {
             value: r,
             label: tx(`rhythm.${r}.label`),
             description: tx(`rhythm.${r}.desc`),
-            icon: <IconPlaceholder size={24} />,
+            icon: <Icon name="rhythm" size={24} />,
           }))}
         />
         <Small className="mt-2">{t("settings.futureOnlyNote")}</Small>
@@ -174,7 +162,7 @@ export function SettingsScreen() {
         ) : editing === "about" || editing === "privacy" ? (
           <>
             <Body className="mt-3">{editing === "about" ? t("settings.aboutBody") : t("settings.privacyBody")}</Body>
-            <Button className="mt-4" label={t("common.close")} onPress={() => setEditing(null)} />
+            <Button className="mt-4" leadingCarat="close" label={t("common.close")} onPress={() => setEditing(null)} />
           </>
         ) : (
           <View className="mt-2">

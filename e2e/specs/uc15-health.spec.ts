@@ -39,6 +39,6 @@ test.describe("UC-15 Health of the whole", { tag: "@UC-15" }, () => {
   test("Home counts every layer", async ({ solo }) => {
     await addNode(solo, { name: "One" });
     await ui(solo).tab("home").click();
-    await expect(solo.getByText("1 Horizons · 0 Paths · 0 Roots")).toBeVisible();
+    await expect(solo.getByText("1 Horizon · 0 Paths · 0 Roots")).toBeVisible();
   });
 });

@@ -281,7 +281,7 @@ function Editor({
           label={t("fields.whose.label")}
           value={form.ownerRef ?? defaultOwner}
           onChange={(v) => set("ownerRef", v)}
-          options={s.members.map((m) => ({ value: m.memberRef, label: m.displayName, icon: <Icon name="sprout" size={24} /> }))}
+          options={s.members.map((m) => ({ value: m.memberRef, label: m.displayName, icon: <Icon name="sprouting" size={24} /> }))}
         />
       ) : null}
 

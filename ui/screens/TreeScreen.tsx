@@ -78,7 +78,7 @@ export function TreeScreen() {
               onPress={() => setCollapsed((c) => ({ ...c, [n.id]: !shut }))}
               className="h-12 w-8 items-center justify-center"
             >
-              <Icon name={shut ? "arrow" : "chevronDown"} size={16} color={C.muted} />
+              <Icon name={shut ? "chevronRight" : "chevronDown"} size={16} color={C.muted} />
             </Pressable>
           ) : (
             <View className="w-8" />

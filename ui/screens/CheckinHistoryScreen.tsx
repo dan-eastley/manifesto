@@ -10,7 +10,7 @@ import { growthStateFromScore } from "@/config/constants";
 import { findOption } from "@/config/questions";
 import { t, tx } from "@/config/i18n";
 import { Carat, Icon, LEVEL_ICON } from "../components/icons";
-import { Body, Button, Card, Heading, IconPlaceholder, Page, Small } from "../components/primitives";
+import { Body, Button, Card, Heading, Page, Small } from "../components/primitives";
 import { EmptyState, QueryState } from "../components/states";
 import { authorLabel, levelName, promptText } from "../lib/copy";
 import { domainCode } from "../lib/errors";
@@ -110,7 +110,9 @@ export function CheckinHistoryScreen() {
                   key={i}
                   className={`mt-2 flex-row items-start rounded-2xl p-3 ${p.tone === "celebrate" ? "bg-sage-soft" : "bg-paper"}`}
                 >
-                  <IconPlaceholder className="mr-3" />
+                  <View className="mr-3">
+                    <Icon name="prompt" size={24} />
+                  </View>
                   <Body className="flex-1">{promptText(p, d.author)}</Body>
                 </View>
               ))}

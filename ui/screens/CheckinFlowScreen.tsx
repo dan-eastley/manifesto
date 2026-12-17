@@ -16,7 +16,7 @@ import { LEVELS, type Level } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { GrowthScale } from "../components/GrowthScale";
 import { Carat, Icon, NODE_ICON } from "../components/icons";
-import { Body, Button, Card, Heading, IconPlaceholder, RadioGroup, Small, toBullets } from "../components/primitives";
+import { Body, Button, Card, Heading, RadioGroup, Small, toBullets } from "../components/primitives";
 import { Sheet } from "../components/Sheet";
 import { EmptyState, QueryState } from "../components/states";
 import { authorLabel, levelName, nameOf, promptText, termOf, termsOf, timePhrase } from "../lib/copy";
@@ -158,7 +158,9 @@ function Flow({ level }: { level: Level }) {
         {visible.map(({ p, i }) => (
           <Card key={i} className={p.tone === "celebrate" ? "bg-sage-soft" : ""}>
             <View className="flex-row items-start">
-              <IconPlaceholder className="mr-3" />
+              <View className="mr-3">
+                <Icon name="prompt" size={24} />
+              </View>
               <Body className="flex-1">{promptText(p, author)}</Body>
             </View>
             <View className="mt-3 flex-row">
@@ -189,7 +191,7 @@ function Flow({ level }: { level: Level }) {
             onPress={() => setHelp(true)}
             className="ml-2 h-8 w-8 items-center justify-center rounded-full bg-sage-soft"
           >
-            <Text className="font-sans text-sm font-semibold text-moss-deep">?</Text>
+            <Icon name="help" size={20} />
           </Pressable>
         </View>
         <Small>
@@ -389,7 +391,7 @@ function Flow({ level }: { level: Level }) {
 
       <Sheet open={help} onClose={() => setHelp(false)} title={tx(`checkins.about.${level}.title`)}>
         <Body className="mt-2">{tx(`checkins.about.${level}.body`)}</Body>
-        <Button className="mt-4" variant="secondary" label={t("common.close")} onPress={() => setHelp(false)} />
+        <Button className="mt-4" variant="secondary" leadingCarat="close" label={t("common.close")} onPress={() => setHelp(false)} />
       </Sheet>
 
       {item ? (
@@ -404,7 +406,7 @@ function Flow({ level }: { level: Level }) {
               nav.push(routes.node(item.id));
             }}
           />
-          <Button className="mt-2" variant="ghost" label={t("common.close")} onPress={() => setDetails(false)} />
+          <Button className="mt-2" variant="ghost" leadingCarat="close" label={t("common.close")} onPress={() => setDetails(false)} />
         </Sheet>
       ) : null}
 

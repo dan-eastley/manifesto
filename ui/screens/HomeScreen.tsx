@@ -15,7 +15,7 @@ import { Carat, Icon, LEVEL_ICON } from "../components/icons";
 import { Body, Button, Card, Collapsible, Page, PageTitle, Small } from "../components/primitives";
 import { Sparkline } from "../components/Sparkline";
 import { EmptyState, QueryState } from "../components/states";
-import { levelName, nameOf, termsOf, whenPhrase } from "../lib/copy";
+import { levelName, nameOf, termOf, termsOf, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
 import { routes, useNav } from "../platform/nav";
 import { useSession } from "../shell/session";
@@ -41,7 +41,7 @@ export function HomeScreen() {
 
   const d = q.data;
   const total = d ? d.counts.strategy + d.counts.principle + d.counts.guardrail : 0;
-  const count = (n: number, type: "strategy" | "principle" | "guardrail") => `${n} ${termsOf(type)}`;
+  const count = (n: number, type: "strategy" | "principle" | "guardrail") => `${n} ${n === 1 ? termOf(type) : termsOf(type)}`;
 
   const seriesLabel = (key: string) =>
     key === "overall" ? t("home.seriesOverall") : key === "together" ? t("home.seriesTogether") : nameOf(s.members, key as "member_one");
