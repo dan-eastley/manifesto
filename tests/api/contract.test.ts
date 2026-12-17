@@ -102,7 +102,7 @@ describe("serialisation", () => {
       name: "Paged",
       horizonValue: 1,
       statement: "",
-      implication: "",
+
       rationale: "",
       ownerRef: null,
     });

@@ -23,8 +23,6 @@ export const nodeTextSchema = trimmed(LIMITS.text);
 export const nodeFieldsSchema = z.object({
   name: nodeNameSchema,
   statement: nodeTextSchema.default(""),
-  /** Deprecated (v1.2): folded into `statement` by the service. */
-  implication: nodeTextSchema.default(""),
   rationale: nodeTextSchema.default(""),
   ownership: ownershipSchema,
   ownerRef: memberRefSchema.nullable().default(null),

@@ -16,7 +16,7 @@ let path: string;
 let root: string;
 
 const tz = "Europe/London";
-const shared = { ownership: "shared" as const, statement: "", implication: "", rationale: "", ownerRef: null };
+const shared = { ownership: "shared" as const, statement: "", rationale: "", ownerRef: null };
 
 beforeAll(async () => {
   db = await testDb();

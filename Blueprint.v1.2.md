@@ -35,7 +35,7 @@ v1.2 is a **delta**. v1.1 (and v1.0 by reference, per v1.1's own precedence) rem
 - The two descriptive prompts are lists of short points. Return starts a new point; Backspace on an empty point removes it. Stored as newline-separated text, so no schema change.
 - Text fields start one line tall and grow as you write.
 
-**Data note.** The `implication` column is retained but no longer written. Existing text in it is folded into `statement` when read, and the column is cleared the next time that statement is saved (see DECISIONS v1.2-2).
+**Data note.** The `implication` column is dropped (migration `0001_drop_implication`). Any text it held is discarded; the app was not live, so no data is carried over (see DECISIONS v1.2-2).
 
 ---
 

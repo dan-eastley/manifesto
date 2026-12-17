@@ -22,7 +22,7 @@ const code = async (p: Promise<unknown>) => {
   }
 };
 const TZ = "Europe/London";
-const blank = { statement: "", implication: "", rationale: "" };
+const blank = { statement: "", rationale: "" };
 
 async function garden(clock: Clock) {
   const pair = await makePair(db, clock);

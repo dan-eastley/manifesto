@@ -18,7 +18,6 @@ type Path = { name: string; statement: string; root: Root };
 type Horizon = {
   name: string;
   statement: string;
-  implication: string;
   rationale: string;
   owner: MemberRef | null;
   paths: [Path, Path];
@@ -27,8 +26,9 @@ type Horizon = {
 export const SEED: Horizon[] = [
   {
     name: "Strong Marriage",
-    statement: "To have a strong and supportive marriage where we enable each other to be the best person we can.",
-    implication:
+    statement:
+      "To have a strong and supportive marriage where we enable each other to be the best person we can." +
+      "\n" +
       "Ensuring time to talk; being OK with our differences, our strengths and weaknesses; enabling personal and collective growth.",
     rationale:
       "If we can't talk we build a barrier, and it's the wrong dynamic in front of the kids. We must retain our individuality yet be a shared unit — having each other's backs even at the toughest times.",
@@ -48,8 +48,10 @@ export const SEED: Horizon[] = [
   },
   {
     name: "Raise Grounded Children",
-    statement: "To raise children who are kind, resilient, curious, and secure in who they are.",
-    implication: "Consistent parenting, shared values, modelling the behaviour we want to see, presence over perfection.",
+    statement:
+      "To raise children who are kind, resilient, curious, and secure in who they are." +
+      "\n" +
+      "Consistent parenting, shared values, modelling the behaviour we want to see, presence over perfection.",
     rationale: "Our children learn more from what we do than what we say; a united, grounded home lets them thrive.",
     owner: null,
     paths: [
@@ -67,8 +69,10 @@ export const SEED: Horizon[] = [
   },
   {
     name: "Build Financial Security Together",
-    statement: "To build a stable foundation that gives our family freedom, choice, and resilience.",
-    implication: "Shared visibility of finances, living within our means, saving consistently, spending aligned to our values.",
+    statement:
+      "To build a stable foundation that gives our family freedom, choice, and resilience." +
+      "\n" +
+      "Shared visibility of finances, living within our means, saving consistently, spending aligned to our values.",
     rationale: "Money stress strains relationships; security buys options and reduces conflict.",
     owner: null,
     paths: [
@@ -86,8 +90,10 @@ export const SEED: Horizon[] = [
   },
   {
     name: "Be Healthy",
-    statement: "To live a healthy, active lifestyle, day and night, weekday and weekend, all year and on holidays.",
-    implication: "Time for regular exercise, quality food, and mindfulness.",
+    statement:
+      "To live a healthy, active lifestyle, day and night, weekday and weekend, all year and on holidays." +
+      "\n" +
+      "Time for regular exercise, quality food, and mindfulness.",
     rationale: "To live longer, support my children as I age, stave off injury and lethargy, and keep a well-functioning brain.",
     owner: "member_one",
     paths: [
@@ -101,8 +107,10 @@ export const SEED: Horizon[] = [
   },
   {
     name: "Grow Professionally",
-    statement: "To keep growing in capability and impact, without sacrificing what matters most.",
-    implication: "Deliberate learning, seeking challenge, and boundaries so work serves life.",
+    statement:
+      "To keep growing in capability and impact, without sacrificing what matters most." +
+      "\n" +
+      "Deliberate learning, seeking challenge, and boundaries so work serves life.",
     rationale: "Growth keeps work meaningful and secures options; boundaries keep it from consuming everything.",
     owner: "member_one",
     paths: [
@@ -120,8 +128,10 @@ export const SEED: Horizon[] = [
   },
   {
     name: "Cultivate Inner Calm",
-    statement: "To live with a calmer, more present mind, less ruled by stress and reactivity.",
-    implication: "Daily practices that build stillness; noticing triggers early.",
+    statement:
+      "To live with a calmer, more present mind, less ruled by stress and reactivity." +
+      "\n" +
+      "Daily practices that build stillness; noticing triggers early.",
     rationale: "A calm mind makes me a better partner and parent, and lets me enjoy the life we're building.",
     owner: "member_two",
     paths: [
@@ -198,7 +208,6 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
       parentId: null,
       name: h.name,
       statement: h.statement,
-      implication: h.implication,
       rationale: h.rationale,
       ownership,
       ownerRef: h.owner,
@@ -211,7 +220,6 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
         parentId: horizon.id,
         name: p.name,
         statement: p.statement,
-        implication: "",
         rationale: "",
         ownership,
         ownerRef: h.owner,
@@ -222,8 +230,7 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
         type: "guardrail",
         parentId: path.id,
         name: p.root.name,
-        statement: "",
-        implication: "",
+        statement: "" + "\n" + "",
         rationale: "",
         ownership,
         ownerRef: h.owner,

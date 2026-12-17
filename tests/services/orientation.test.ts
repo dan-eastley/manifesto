@@ -58,7 +58,7 @@ describe("invites (§7, §9)", () => {
       parentId: null,
       name: "Be Healthy",
       statement: "",
-      implication: "",
+
       rationale: "",
       ownership: "individual",
       ownerRef: "member_one",
@@ -80,7 +80,7 @@ describe("invites (§7, §9)", () => {
       parentId: null,
       name: "Us",
       statement: "",
-      implication: "",
+
       rationale: "",
       ownership: "shared",
       ownerRef: null,

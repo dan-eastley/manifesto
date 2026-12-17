@@ -17,7 +17,7 @@ beforeAll(async () => {
   db = await testDb();
 });
 
-const base = { statement: "", implication: "", rationale: "", ownership: "shared" as const, ownerRef: null };
+const base = { statement: "", rationale: "", ownership: "shared" as const, ownerRef: null };
 
 describe("UC-06 / UC-07 / UC-16 — who changed what", () => {
   it("every change, join and check-in is in the story with snapshots that survive removal", async () => {
