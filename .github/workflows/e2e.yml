@@ -50,7 +50,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.keys.outputs.ready == 'true'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.keys.outputs.ready == 'true'
         with:
           node-version-file: .nvmrc
@@ -62,7 +62,7 @@ jobs:
       - name: Run use-case specs
         if: steps.keys.outputs.ready == 'true'
         run: npx playwright test --grep-invert @smoke ${{ inputs.grep && format('--grep "{0}"', inputs.grep) || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() && steps.keys.outputs.ready == 'true'
         with:
           name: playwright-report
