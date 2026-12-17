@@ -20,10 +20,10 @@ const tz = { timeZone: "Europe/London" };
 /** A representative valid input for each procedure, so failures are about auth, not validation. */
 const INPUTS: Record<string, unknown> = {
   me: undefined,
-  "onboarding.setDisplayName": { displayName: "Sam" },
-  "onboarding.start": {},
-  "onboarding.preview": { code: "ABCD1234" },
-  "onboarding.join": { code: "ABCD1234" },
+  "orientation.setDisplayName": { displayName: "Sam" },
+  "orientation.start": {},
+  "orientation.preview": { code: "ABCD1234" },
+  "orientation.join": { code: "ABCD1234" },
   "manifesto.overview": tz,
   "manifesto.tree": undefined,
   "manifesto.rename": { name: "Ours" },
@@ -43,7 +43,7 @@ const INPUTS: Record<string, unknown> = {
 };
 
 const ALL = Object.keys(appRouter._def.procedures) as string[];
-const AUTHED_ONLY = ["me", "onboarding.setDisplayName", "onboarding.start", "onboarding.preview", "onboarding.join"];
+const AUTHED_ONLY = ["me", "orientation.setDisplayName", "orientation.start", "orientation.preview", "orientation.join"];
 const MEMBER = ALL.filter((p) => !AUTHED_ONLY.includes(p));
 
 function call(c: ReturnType<typeof callerFor>, path: string) {

@@ -6,8 +6,22 @@ import { useState } from "react";
 import { View } from "react-native";
 import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
-import { displayNameSchema, manifestoNameSchema } from "@/config/validation";
-import { Body, Button, Card, Divider, Heading, RadioGroup, RowLink, Small, TextField } from "../components/primitives";
+import { LIMITS, displayNameSchema, manifestoNameSchema } from "@/config/validation";
+import {
+  Body,
+  Button,
+  ButtonRow,
+  Card,
+  Divider,
+  IconPlaceholder,
+  Page,
+  PageTitle,
+  RadioGroup,
+  RowLink,
+  Small,
+  TextField,
+} from "../components/primitives";
+import { Tutorial } from "../components/Tutorial";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { friendly } from "../lib/errors";
@@ -16,7 +30,7 @@ import { routes, useNav } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
-type EditTarget = "displayName" | "manifestoName" | "about" | "privacy" | null;
+type EditTarget = "displayName" | "manifestoName" | "about" | "privacy" | "tutorial" | null;
 
 export function SettingsScreen() {
   const trpc = useTRPC();
@@ -47,7 +61,7 @@ export function SettingsScreen() {
     try {
       if (editing === "displayName") {
         const v = displayNameSchema.safeParse(draft);
-        if (!v.success) return setError(t("onboarding.displayNameRequired"));
+        if (!v.success) return setError(t("orientation.displayNameRequired"));
         await setName.mutateAsync({ displayName: v.data });
       } else if (editing === "manifestoName") {
         const v = manifestoNameSchema.safeParse(draft);
@@ -64,13 +78,15 @@ export function SettingsScreen() {
   const email = user?.primaryEmailAddress?.emailAddress ?? s.email;
 
   return (
-    <View className="w-full max-w-content self-center px-5 pb-28 pt-4">
-      <Heading>{t("settings.title")}</Heading>
+    <Page>
+      <PageTitle title={t("settings.title")} tagline={t("settings.tagline")} />
 
       <Card title={t("settings.you")}>
         <RowLink
           label={t("settings.displayName")}
           value={s.displayName}
+          carat="pencil"
+          a11yLabel={t("settings.displayName")}
           onPress={online ? () => open("displayName", s.displayName) : undefined}
         />
         <Divider />
@@ -81,6 +97,7 @@ export function SettingsScreen() {
         <RowLink
           label={t("settings.manifestoName")}
           value={s.membership.manifestoName || t("app.defaultManifestoName")}
+          carat="pencil"
           onPress={online ? () => open("manifestoName", s.membership.manifestoName ?? "") : undefined}
         />
         <Divider />
@@ -109,12 +126,19 @@ export function SettingsScreen() {
               toast(t("states.updateFailed"));
             }
           }}
-          options={RHYTHMS.map((r) => ({ value: r, label: tx(`rhythm.${r}.label`), description: tx(`rhythm.${r}.desc`) }))}
+          options={RHYTHMS.map((r) => ({
+            value: r,
+            label: tx(`rhythm.${r}.label`),
+            description: tx(`rhythm.${r}.desc`),
+            icon: <IconPlaceholder size={24} />,
+          }))}
         />
-        <Small>{t("settings.futureOnlyNote")}</Small>
+        <Small className="mt-2">{t("settings.futureOnlyNote")}</Small>
       </Card>
 
       <Card>
+        <RowLink label={t("settings.howItWorks")} onPress={() => open("tutorial")} />
+        <Divider />
         <RowLink label={t("settings.about")} onPress={() => open("about")} />
         <Divider />
         <RowLink label={t("settings.privacy")} onPress={() => open("privacy")} />
@@ -123,6 +147,7 @@ export function SettingsScreen() {
       <Button
         className="mt-6 self-center"
         variant="secondary"
+        carat="arrow"
         label={t("settings.signOut")}
         onPress={() => void signOut({ redirectUrl: routes.welcome })}
       />
@@ -137,18 +162,26 @@ export function SettingsScreen() {
               ? t("settings.manifestoName")
               : editing === "about"
                 ? t("settings.about")
-                : t("settings.privacy")
+                : editing === "tutorial"
+                  ? t("settings.howItWorks")
+                  : t("settings.privacy")
         }
       >
-        {editing === "about" || editing === "privacy" ? (
+        {editing === "tutorial" ? (
+          <View className="mt-2">
+            <Tutorial onDone={() => setEditing(null)} />
+          </View>
+        ) : editing === "about" || editing === "privacy" ? (
           <>
             <Body className="mt-3">{editing === "about" ? t("settings.aboutBody") : t("settings.privacyBody")}</Body>
             <Button className="mt-4" label={t("common.close")} onPress={() => setEditing(null)} />
           </>
         ) : (
-          <View className="mt-3">
+          <View className="mt-2">
             <TextField
               label={editing === "displayName" ? t("settings.displayName") : t("settings.manifestoName")}
+              hideLabel
+              maxLength={editing === "displayName" ? LIMITS.displayName : LIMITS.manifestoName}
               value={draft}
               onChangeText={(v) => {
                 setDraft(v);
@@ -158,16 +191,18 @@ export function SettingsScreen() {
               autoFocus
               onSubmitEditing={() => void saveText()}
             />
-            <Button
-              className="mt-4"
-              label={t("settings.save")}
-              busy={setName.isPending || rename.isPending}
-              onPress={() => void saveText()}
-            />
-            <Button className="mt-2" variant="ghost" label={t("common.cancel")} onPress={() => setEditing(null)} />
+            <ButtonRow>
+              <Button className="flex-1" variant="secondary" label={t("common.cancel")} onPress={() => setEditing(null)} />
+              <Button
+                className="flex-1"
+                label={t("settings.save")}
+                busy={setName.isPending || rename.isPending}
+                onPress={() => void saveText()}
+              />
+            </ButtonRow>
           </View>
         )}
       </Sheet>
-    </View>
+    </Page>
   );
 }

@@ -2,7 +2,30 @@
 /** Simple line icons. Always paired with visible text or an a11y label by callers (§9). */
 import Svg, { Circle, Line, Path } from "react-native-svg";
 
-export type IconName = "home" | "tree" | "checkins" | "activity" | "cog" | "horizon" | "path" | "root" | "sprout" | "leaf" | "plus";
+export type IconName =
+  | "home"
+  | "tree"
+  | "checkins"
+  | "activity"
+  | "cog"
+  | "horizon"
+  | "path"
+  | "root"
+  | "sprout"
+  | "leaf"
+  | "plus"
+  // Carats: small inline accents (bullets, button arrows, breadcrumbs, edit).
+  | "pencil"
+  | "arrow"
+  | "back"
+  | "bullet"
+  | "calendar"
+  | "heart"
+  | "chevronDown"
+  | "chevronUp";
+
+/** Sage accent used for carats. Decorative only — always paired with text. */
+export const CARAT_COLOR = "#7A9656";
 
 const stroke = {
   stroke: "currentColor",
@@ -12,7 +35,7 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
-export function Icon({ name, size = 22, color = "#4F6B47" }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 24, color = "#4C6640" }: { name: IconName; size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" color={color} aria-hidden>
       {name === "home" && <Path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" {...stroke} />}
@@ -66,8 +89,26 @@ export function Icon({ name, size = 22, color = "#4F6B47" }: { name: IconName; s
         </>
       )}
       {name === "plus" && <Path d="M12 5v14M5 12h14" {...stroke} />}
+      {name === "pencil" && <Path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3" {...stroke} />}
+      {name === "arrow" && <Path d="M5 12h14M13 6l6 6-6 6" {...stroke} />}
+      {name === "back" && <Path d="M15 5l-7 7 7 7" {...stroke} />}
+      {name === "bullet" && <Path d="M6 18C6 11 10 7 18 6c-1 8-5 12-12 12z" {...stroke} />}
+      {name === "calendar" && (
+        <>
+          <Path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" {...stroke} />
+          <Path d="M4 10h16M8 3v4M16 3v4" {...stroke} />
+        </>
+      )}
+      {name === "heart" && <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" {...stroke} />}
+      {name === "chevronDown" && <Path d="M6 9l6 6 6-6" {...stroke} />}
+      {name === "chevronUp" && <Path d="M6 15l6-6 6 6" {...stroke} />}
     </Svg>
   );
+}
+
+/** A small sage carat (16px by default, on the 8px grid). */
+export function Carat({ name, size = 16, color = CARAT_COLOR }: { name: IconName; size?: number; color?: string }) {
+  return <Icon name={name} size={size} color={color} />;
 }
 
 export const NODE_ICON = { strategy: "horizon", principle: "path", guardrail: "root" } as const;

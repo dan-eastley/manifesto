@@ -8,7 +8,7 @@ import type { Level, MemberRef } from "../config/constants";
 import { memoryEmitter } from "../server/events";
 import { recordSession } from "../server/services/checkins";
 import { createNode, listLiveNodes } from "../server/services/nodes";
-import { ensureUser, setDisplayName, startManifesto } from "../server/services/onboarding";
+import { ensureUser, setDisplayName, startManifesto } from "../server/services/orientation";
 import { loadScope, type Scope } from "../server/services/scope";
 import type { Db } from "./client";
 import { activity, manifestoMembers, manifestos } from "./schema";

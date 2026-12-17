@@ -10,13 +10,13 @@ export function domainCode(err: unknown): string | null {
 export function friendly(err: unknown): string {
   switch (domainCode(err)) {
     case "INVITE_INVALID":
-      return t("onboarding.invalidCode");
+      return t("orientation.invalidCode");
     case "MANIFESTO_FULL":
-      return t("onboarding.alreadyFull");
+      return t("orientation.alreadyFull");
     case "ALREADY_MEMBER":
-      return t("onboarding.alreadyMember");
+      return t("orientation.alreadyMember");
     case "OWN_INVITE":
-      return t("onboarding.ownCode");
+      return t("orientation.ownCode");
     case "NOT_FOUND":
       return t("node.notFound");
     default:

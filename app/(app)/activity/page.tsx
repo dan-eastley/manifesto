@@ -1,5 +1,6 @@
-import { ActivityScreen } from "@/ui/screens/ActivityScreen";
+import { redirect } from "next/navigation";
 
+/** Activity now lives at the bottom of the Manifesto page (Blueprint v1.2). Old links land there. */
 export default function Page() {
-  return <ActivityScreen />;
+  redirect("/manifesto?section=activity");
 }

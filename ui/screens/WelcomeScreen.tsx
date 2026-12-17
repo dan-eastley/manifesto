@@ -136,8 +136,8 @@ export function WelcomeScreen() {
   }
 
   return (
-    <View className="min-h-screen flex-1 items-center justify-center bg-paper px-6 py-10">
-      <View className="w-full max-w-[420px]">
+    <View className="w-full flex-1 bg-paper px-4 pb-16 pt-16">
+      <View className="w-full max-w-[480px] self-center">
         {step === "email" ? (
           <>
             <View className="items-center">
@@ -165,7 +165,7 @@ export function WelcomeScreen() {
               onSubmitEditing={sendCode}
               error={error}
             />
-            <Button className="mt-5" label={t("welcome.continue")} onPress={sendCode} busy={busy} disabled={!ready} />
+            <Button className="mt-6" label={t("welcome.continue")} carat="arrow" onPress={sendCode} busy={busy} disabled={!ready} />
             <Small className="mt-3 text-center">{t("welcome.weEmail")}</Small>
             {/* Clerk bot protection mounts here when enabled. */}
             <View nativeID="clerk-captcha" />
@@ -192,7 +192,7 @@ export function WelcomeScreen() {
               error={error}
               style={{ letterSpacing: 8, fontSize: 22, textAlign: "center" }}
             />
-            <Button className="mt-5" label={t("welcome.verify")} onPress={verify} busy={busy} />
+            <Button className="mt-6" label={t("welcome.verify")} carat="arrow" onPress={verify} busy={busy} />
             <Button
               className="mt-2"
               variant="ghost"

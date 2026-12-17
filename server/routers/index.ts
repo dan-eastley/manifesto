@@ -18,7 +18,7 @@ import { hub, recordSession, sessionItems } from "../services/checkins";
 import { overview } from "../services/home";
 import { currentInvite, previewInvite, redeemInvite, regenerateInvite } from "../services/invites";
 import { createNode, getNode, getTree, removeNode, updateNode } from "../services/nodes";
-import { ensureUser, getUser, me, setDisplayName, startManifesto } from "../services/onboarding";
+import { ensureUser, getUser, me, setDisplayName, startManifesto } from "../services/orientation";
 import { renameManifesto, signalEditing, updateRhythm } from "../services/settings";
 import { authedProcedure, memberProcedure, router } from "../trpc";
 import { TRPCError } from "@trpc/server";
@@ -37,7 +37,7 @@ export const appRouter = router({
     return me(ctx.db, ctx.userId);
   }),
 
-  onboarding: router({
+  orientation: router({
     setDisplayName: authedProcedure
       .input(z.object({ displayName: displayNameSchema }))
       .mutation(({ ctx, input }) => setDisplayName(ctx.db, ctx.userId, input.displayName)),

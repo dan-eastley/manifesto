@@ -7,7 +7,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from "next/navigat
 
 export const routes = {
   welcome: "/welcome",
-  onboarding: "/onboarding",
+  orientation: "/orientation",
   home: "/home",
   manifesto: "/manifesto",
   node: (id: string) => `/manifesto/node/${id}`,
@@ -16,7 +16,7 @@ export const routes = {
     `/manifesto/new?type=${type}${parentId ? `&parent=${parentId}` : ""}`,
   checkins: "/checkins",
   checkin: (level: string) => `/checkins/${level}`,
-  activity: "/activity",
+  activity: "/manifesto?section=activity",
   settings: "/settings",
   invite: "/settings/invite",
 } as const;

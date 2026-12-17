@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
-import { Icon, LEVEL_ICON } from "../components/icons";
-import { Body, Button, Card, Heading, Small } from "../components/primitives";
+import { Carat, Icon, LEVEL_ICON } from "../components/icons";
+import { Body, Button, Card, Page, PageTitle, Small } from "../components/primitives";
 import { Sparkline } from "../components/Sparkline";
 import { EmptyState, QueryState } from "../components/states";
 import { levelName, nameOf, termsOf, traceLine, whenPhrase } from "../lib/copy";
@@ -41,29 +41,31 @@ export function HomeScreen() {
     key === "overall" ? t("home.seriesOverall") : key === "together" ? t("home.seriesTogether") : nameOf(s.members, key as "member_one");
 
   return (
-    <View className="w-full max-w-content self-center px-5 pb-28 pt-4">
+    <Page>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={5}>
         {d && total === 0 ? (
           <>
-            <Heading>{t("home.firstRunTitle")}</Heading>
+            <PageTitle title={t("home.firstRunTitle")} tagline={t("home.firstRunTagline")} />
             <EmptyState
               title={t("empty.treeTitle")}
               body={t("home.firstRunBody")}
               cta={t("home.firstHorizon")}
               onCta={() => nav.push(routes.newNode("strategy"))}
             />
-            {!s.paired ? <InviteCard /> : null}
+            {!s.paired ? <InviteCard title={t("invite.title")} /> : null}
           </>
         ) : d ? (
           <>
             {showOverdue ? (
-              <View role="status" className="mb-3 flex-row items-center rounded-xl bg-earth-soft px-3 py-2">
+              <View role="status" className="mb-4 flex-row items-center rounded-2xl bg-earth-soft px-4 py-2">
                 <Small className="flex-1 text-ink">{t("home.overdue")}</Small>
                 <Button variant="ghost" label={t("home.dismiss")} onPress={() => setShowOverdue(false)} />
               </View>
             ) : null}
-            <Heading>{s.paired ? t("home.welcomeBack") : t("home.welcome")}</Heading>
-            <Body muted>{s.paired ? t("home.subtitle") : t("home.soloSubtitle")}</Body>
+            <PageTitle
+              title={s.paired ? t("home.welcomeBack") : t("home.welcome")}
+              tagline={s.paired ? t("home.subtitle") : t("home.soloSubtitle")}
+            />
 
             <Card title={t("home.yourManifesto")}>
               <View className="flex-row items-center justify-between">
@@ -74,14 +76,20 @@ export function HomeScreen() {
                     r: count(d.counts.guardrail, "guardrail"),
                   })}
                 </Body>
-                <Button variant="secondary" label={t("home.open")} onPress={() => nav.push(routes.manifesto)} />
+                <Button variant="secondary" label={t("home.open")} carat="arrow" onPress={() => nav.push(routes.manifesto)} />
               </View>
             </Card>
 
             {!s.paired ? (
               <Card title={t("home.inviteTitle")}>
-                <Pressable role="button" onPress={() => setInviteOpen((v) => !v)} className="min-h-[44px] justify-center">
+                <Pressable
+                  role="button"
+                  aria-expanded={inviteOpen}
+                  onPress={() => setInviteOpen((v) => !v)}
+                  className="min-h-[48px] flex-row items-center justify-between"
+                >
                   <Body className="text-moss-deep">{t("home.inviteBody")}</Body>
+                  <Carat name={inviteOpen ? "chevronUp" : "arrow"} />
                 </Pressable>
                 {inviteOpen ? <InviteCard /> : null}
               </Card>
@@ -108,9 +116,11 @@ export function HomeScreen() {
             <Card title={t("home.checkinsTitle")}>
               {d.checkin.ready ? (
                 <View className="flex-row items-center">
-                  <Icon name={LEVEL_ICON[d.checkin.ready]} />
-                  <Body className="ml-2 flex-1">{t("home.ready", { level: levelName(d.checkin.ready) })}</Body>
-                  <Button label={t("home.begin")} onPress={() => nav.push(routes.checkin(d.checkin.ready!))} />
+                  <View className="h-10 w-10 items-center justify-center rounded-full bg-sage-soft">
+                    <Icon name={LEVEL_ICON[d.checkin.ready]} />
+                  </View>
+                  <Body className="ml-4 flex-1">{t("home.ready", { level: levelName(d.checkin.ready) })}</Body>
+                  <Button label={t("home.begin")} carat="arrow" onPress={() => nav.push(routes.checkin(d.checkin.ready!))} />
                 </View>
               ) : d.checkin.upcoming ? (
                 <Body muted>
@@ -129,9 +139,12 @@ export function HomeScreen() {
                     role={r.nodeId && r.action !== "removed" ? "link" : undefined}
                     disabled={!r.nodeId || r.action === "removed"}
                     onPress={() => r.nodeId && nav.push(routes.node(r.nodeId))}
-                    className="min-h-[36px] justify-center"
+                    className="min-h-[40px] flex-row items-center"
                   >
-                    <Body>{traceLine(s.members, r, s.activeAuthor)}</Body>
+                    <View className="mr-2">
+                      <Carat name="bullet" />
+                    </View>
+                    <Body className="flex-1">{traceLine(s.members, r, s.activeAuthor)}</Body>
                   </Pressable>
                 ))}
               </Card>
@@ -139,6 +152,6 @@ export function HomeScreen() {
           </>
         ) : null}
       </QueryState>
-    </View>
+    </Page>
   );
 }

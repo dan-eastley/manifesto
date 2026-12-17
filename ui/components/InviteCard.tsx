@@ -10,7 +10,7 @@ import { Body, Button, Card, Small } from "./primitives";
 import { QueryState } from "./states";
 import { useToast } from "./Toast";
 
-export function InviteCard({ members }: { members?: { displayName: string }[] }) {
+export function InviteCard({ members, title }: { members?: { displayName: string }[]; title?: string }) {
   const trpc = useTRPC();
   const qc = useQueryClient();
   const toast = useToast();
@@ -41,7 +41,7 @@ export function InviteCard({ members }: { members?: { displayName: string }[] })
   };
 
   return (
-    <Card title={t("invite.title")}>
+    <Card title={title}>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()}>
         {invite ? (
           <View className="items-center">
@@ -62,7 +62,7 @@ export function InviteCard({ members }: { members?: { displayName: string }[] })
             <Small>{t("invite.expires", { date: new Date(invite.expiresAt).toLocaleDateString() })}</Small>
             <View className="mt-4 flex-row">
               <Button variant="secondary" label={copied ? t("invite.copied") : t("invite.copy")} onPress={copy} className="mr-2" />
-              <Button variant="secondary" label={t("invite.share")} onPress={share} />
+              <Button variant="secondary" label={t("invite.share")} carat="arrow" onPress={share} />
             </View>
             <Button
               className="mt-2"

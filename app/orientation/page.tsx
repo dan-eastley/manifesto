@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { OnboardingScreen } from "@/ui/screens/OnboardingScreen";
+import { OrientationScreen } from "@/ui/screens/OrientationScreen";
 
 export default function Page() {
   return (
     <Suspense>
-      <OnboardingScreen />
+      <OrientationScreen />
     </Suspense>
   );
 }
