@@ -8,12 +8,16 @@
  * ALL CAPS letter-spaced buttons, small olive "carats", and an 8px spacing grid
  * (spacing classes are even steps: 2 = 8px, 4 = 16px, 6 = 24px…).
  */
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+
 import { Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
 import { Carat, Icon, type IconName } from "./icons";
 import { Plant, type PlantName } from "./Plant";
 import { usePersistentState } from "../lib/persist";
 import { C } from "@/ui/palette";
+
+/** A TextInput instance (works with both class and function-component react-native typings). */
+type TextInputRef = ComponentRef<typeof TextInput>;
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -230,7 +234,7 @@ export function RowLink({
 }
 
 /** On web, grow a multiline input to fit its content (native does this itself). */
-function useAutoGrow(ref: React.RefObject<TextInput | null>, value: unknown, enabled: boolean) {
+function useAutoGrow(ref: React.RefObject<TextInputRef | null>, value: unknown, enabled: boolean) {
   useIsoLayoutEffect(() => {
     if (!enabled || Platform.OS !== "web") return;
     const node = ref.current as unknown as HTMLTextAreaElement | null;
@@ -255,12 +259,12 @@ type FieldProps = TextInputProps & {
   autoGrow?: boolean;
 };
 
-export const TextField = forwardRef<TextInput, FieldProps>(function TextField(
+export const TextField = forwardRef<TextInputRef, FieldProps>(function TextField(
   { label, helper, error, example, hideLabel, autoGrow, ...input },
   ref,
 ) {
-  const inner = useRef<TextInput>(null);
-  useImperativeHandle(ref, () => inner.current as TextInput);
+  const inner = useRef<TextInputRef>(null);
+  useImperativeHandle(ref, () => inner.current as TextInputRef);
   useAutoGrow(inner, input.value, !!autoGrow);
   return (
     <View className="mt-4">
@@ -319,7 +323,7 @@ export function BulletListField({
     const l = value.split("\n").map((x) => x.replace(/^\s*[•\-*]\s*/, ""));
     return l.length ? l : [""];
   });
-  const refs = useRef<(TextInput | null)[]>([]);
+  const refs = useRef<(TextInputRef | null)[]>([]);
   const focusNext = useRef<number | null>(null);
 
   // Adopt external resets (e.g. "Save & add another" clears the form).
@@ -380,7 +384,7 @@ export function BulletListField({
 }
 
 const BulletRow = forwardRef<
-  TextInput,
+  TextInputRef,
   {
     a11yLabel: string;
     placeholder?: string;
@@ -390,8 +394,8 @@ const BulletRow = forwardRef<
     onBackspaceEmpty: () => void;
   }
 >(function BulletRow({ a11yLabel, placeholder, value, onChangeText, onEnter, onBackspaceEmpty }, ref) {
-  const inner = useRef<TextInput>(null);
-  useImperativeHandle(ref, () => inner.current as TextInput);
+  const inner = useRef<TextInputRef>(null);
+  useImperativeHandle(ref, () => inner.current as TextInputRef);
   useAutoGrow(inner, value, true);
   return (
     <View role="listitem" className="flex-row items-start">
