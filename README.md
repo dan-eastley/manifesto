@@ -14,13 +14,16 @@ ui/             screens, shell, components (RN primitives; no next/* outside ui/
 server/         tRPC routers → services (the ONLY code that mutates data) → events → realtime
 db/             Drizzle schema, migrations, seed (Appendix A)
 config/         constants, cadence, questions, validation, locale (all copy)
-tests/          unit + service tests against real Postgres (PGlite)
+tests/          unit, service and API tests against real Postgres (PGlite)
+e2e/            Playwright browser suite (one spec per use case) + smoke
 docs/           VERCEL_SETUP.md, ACCEPTANCE.md
 DECISIONS.md    calls made where the Blueprint was open
 ```
 
 ## Commands
-`npm run dev` · `npm test` · `npm run typecheck` · `npm run lint` · `npm run build` · `npm run db:migrate` · `npm run db:seed`
+`npm run dev` · `npm run verify` (format + lint + types + tests) · `npm run test:e2e` · `npm run test:smoke` · `npm run build` · `npm run db:migrate` · `npm run db:seed`
+
+Testing layers, CI and how to run one use case at a time: [docs/TESTING.md](docs/TESTING.md).
 
 ## Deploy
 See [docs/VERCEL_SETUP.md](docs/VERCEL_SETUP.md).
