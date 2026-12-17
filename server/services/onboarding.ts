@@ -32,10 +32,7 @@ export async function me(db: Db, userId: string) {
   if (!user) return { user: null, membership: null } as const;
   const membership = await findMembership(db, userId);
   if (!membership) return { user, membership: null } as const;
-  const [members, settings] = await Promise.all([
-    loadMembers(db, membership.manifestoId),
-    getSettings(db, membership.manifestoId),
-  ]);
+  const [members, settings] = await Promise.all([loadMembers(db, membership.manifestoId), getSettings(db, membership.manifestoId)]);
   return {
     user,
     membership: {

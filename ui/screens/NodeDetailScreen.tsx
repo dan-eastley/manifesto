@@ -31,7 +31,12 @@ export function NodeDetailScreen() {
   if (q.isError && domainCode(q.error) === "NOT_FOUND") {
     return (
       <View className="w-full max-w-content self-center px-5 pt-4">
-        <EmptyState title={t("states.errorTitle")} body={t("node.notFound")} cta={t("empty.checkinsCta")} onCta={() => nav.replace(routes.manifesto)} />
+        <EmptyState
+          title={t("states.errorTitle")}
+          body={t("node.notFound")}
+          cta={t("empty.checkinsCta")}
+          onCta={() => nav.replace(routes.manifesto)}
+        />
       </View>
     );
   }
@@ -46,7 +51,13 @@ export function NodeDetailScreen() {
         <Button variant="ghost" label={`‹ ${t("node.back")}`} onPress={() => nav.back(routes.manifesto)} />
         {d ? (
           <View className="flex-row">
-            <Button variant="secondary" label={t("node.edit")} disabled={!online} onPress={() => nav.push(routes.editNode(d.node.id))} className="mr-2" />
+            <Button
+              variant="secondary"
+              label={t("node.edit")}
+              disabled={!online}
+              onPress={() => nav.push(routes.editNode(d.node.id))}
+              className="mr-2"
+            />
             <Button variant="ghost" label={t("node.remove")} disabled={!online} onPress={() => setConfirm(true)} />
           </View>
         ) : null}
@@ -89,7 +100,12 @@ export function NodeDetailScreen() {
               <Card title={tx(`node.within.${d.node.type}`)}>
                 {d.children.length === 0 ? <Body muted>{tx(`empty.children.${d.node.type}`)}</Body> : null}
                 {d.children.map((c) => (
-                  <Pressable key={c.id} role="link" onPress={() => nav.push(routes.node(c.id))} className="min-h-[44px] flex-row items-center">
+                  <Pressable
+                    key={c.id}
+                    role="link"
+                    onPress={() => nav.push(routes.node(c.id))}
+                    className="min-h-[44px] flex-row items-center"
+                  >
                     <Icon name={NODE_ICON[c.type]} size={18} />
                     <Body className="ml-2 flex-1">{c.name}</Body>
                     <Text className="text-muted">→</Text>

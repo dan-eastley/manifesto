@@ -55,7 +55,11 @@ export function TreeScreen() {
     const childType = CHILD_TYPE[n.type];
     const dim = filter !== "all" && !matches(n, filter);
     return (
-      <View key={n.id} className={depth === 0 ? "mt-4 rounded-2xl border border-line bg-surface p-3" : "ml-4 border-l-2 border-sage pl-3 pt-2"} style={depth ? { borderBottomLeftRadius: 14 } : undefined}>
+      <View
+        key={n.id}
+        className={depth === 0 ? "mt-4 rounded-2xl border border-line bg-surface p-3" : "ml-4 border-l-2 border-sage pl-3 pt-2"}
+        style={depth ? { borderBottomLeftRadius: 14 } : undefined}
+      >
         <View className="flex-row items-center">
           {n.children.length ? (
             <Pressable
@@ -70,18 +74,31 @@ export function TreeScreen() {
           ) : (
             <View className="w-8" />
           )}
-          <Pressable role="link" onPress={() => nav.push(routes.node(n.id))} className={`min-h-[44px] flex-1 flex-row items-center ${dim ? "opacity-60" : ""}`}>
+          <Pressable
+            role="link"
+            onPress={() => nav.push(routes.node(n.id))}
+            className={`min-h-[44px] flex-1 flex-row items-center ${dim ? "opacity-60" : ""}`}
+          >
             <Icon name={NODE_ICON[n.type]} size={20} />
             <View className="ml-2 flex-1">
               <Text className={`font-serif text-ink ${depth === 0 ? "text-lg" : "text-base"}`}>
                 {n.name}
-                {shut && n.children.length ? <Text className="font-sans text-sm text-muted"> {t("tree.collapsedCount", { count: countAll(n) })}</Text> : null}
+                {shut && n.children.length ? (
+                  <Text className="font-sans text-sm text-muted"> {t("tree.collapsedCount", { count: countAll(n) })}</Text>
+                ) : null}
               </Text>
-              {depth === 0 ? <Small>{`${ownershipLabel(s.members, n.ownership, n.ownerRef, s.paired)} · ${timePhrase(n.type, n.horizonValue)}`}</Small> : null}
+              {depth === 0 ? (
+                <Small>{`${ownershipLabel(s.members, n.ownership, n.ownerRef, s.paired)} · ${timePhrase(n.type, n.horizonValue)}`}</Small>
+              ) : null}
             </View>
           </Pressable>
           {childType ? (
-            <Pressable role="button" aria-label={t(n.type === "strategy" ? "tree.addPathHere" : "tree.addRootHere")} onPress={() => setAddFor(n)} className="h-11 w-11 items-center justify-center">
+            <Pressable
+              role="button"
+              aria-label={t(n.type === "strategy" ? "tree.addPathHere" : "tree.addRootHere")}
+              onPress={() => setAddFor(n)}
+              className="h-11 w-11 items-center justify-center"
+            >
               <Icon name="plus" size={18} />
             </Pressable>
           ) : null}
@@ -102,7 +119,12 @@ export function TreeScreen() {
       </View>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {all.length === 0 ? (
-          <EmptyState title={t("empty.treeTitle")} body={t("empty.tree")} cta={t("empty.treeCta")} onCta={() => nav.push(routes.newNode("strategy"))} />
+          <EmptyState
+            title={t("empty.treeTitle")}
+            body={t("empty.tree")}
+            cta={t("empty.treeCta")}
+            onCta={() => nav.push(routes.newNode("strategy"))}
+          />
         ) : (
           <>
             <Segmented
@@ -112,12 +134,25 @@ export function TreeScreen() {
               options={(["all", "together", "personal"] as const).map((f) => ({ value: f, label: t(`tree.filter.${f}`) }))}
             />
             <Small className="mt-2 text-center">{t("tree.balance", { together, personal })}</Small>
-            {tree.length ? tree.map((n) => renderNode(n, 0)) : <Body muted className="mt-6 text-center">{t("tree.noMatch")}</Body>}
+            {tree.length ? (
+              tree.map((n) => renderNode(n, 0))
+            ) : (
+              <Body muted className="mt-6 text-center">
+                {t("tree.noMatch")}
+              </Body>
+            )}
           </>
         )}
       </QueryState>
 
-      <AddSheet target={addFor} onClose={() => setAddFor(null)} onGo={(href) => { setAddFor(null); nav.push(href); }} />
+      <AddSheet
+        target={addFor}
+        onClose={() => setAddFor(null)}
+        onGo={(href) => {
+          setAddFor(null);
+          nav.push(href);
+        }}
+      />
     </View>
   );
 }

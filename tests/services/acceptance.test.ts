@@ -25,13 +25,32 @@ describe("UC-06 / UC-07 / UC-16 — who changed what", () => {
     const tick = () => (clock.at = new Date(clock.at.getTime() + 60_000));
     const { s1, s2 } = await makePair(db, clock);
     tick();
-    const h = await createNode(s1, { ...base, author: "together", type: "strategy", parentId: null, name: "Strong Marriage", horizonValue: 10 });
+    const h = await createNode(s1, {
+      ...base,
+      author: "together",
+      type: "strategy",
+      parentId: null,
+      name: "Strong Marriage",
+      horizonValue: 10,
+    });
     tick();
-    const p = await createNode(s2, { ...base, author: "member_two", type: "principle", parentId: h.id, name: "Protect Time", horizonValue: 6 });
+    const p = await createNode(s2, {
+      ...base,
+      author: "member_two",
+      type: "principle",
+      parentId: h.id,
+      name: "Protect Time",
+      horizonValue: 6,
+    });
     tick();
     await updateNode(s2, { author: "member_two", nodeId: p.id, patch: { rationale: "Busy weeks" } });
     tick();
-    await recordSession(s1, { level: "retrospective", author: "member_one", timeZone: "Europe/London", entries: [{ nodeId: p.id, growth: 1 }] });
+    await recordSession(s1, {
+      level: "retrospective",
+      author: "member_one",
+      timeZone: "Europe/London",
+      entries: [{ nodeId: p.id, growth: 1 }],
+    });
     tick();
     await removeNode(s1, { author: "member_one", nodeId: p.id });
 
@@ -56,7 +75,14 @@ describe("UC-06 / UC-07 / UC-16 — who changed what", () => {
 describe("UC-18 — two devices, one manifesto", () => {
   it("edits emit change signals; presence is advisory; nothing intimate leaves in a signal", async () => {
     const { s1, s2 } = await makePair(db);
-    const h = await createNode(s1, { ...base, author: "member_one", type: "strategy", parentId: null, name: "Be Healthy", horizonValue: 5 });
+    const h = await createNode(s1, {
+      ...base,
+      author: "member_one",
+      type: "strategy",
+      parentId: null,
+      name: "Be Healthy",
+      horizonValue: 5,
+    });
 
     await signalEditing(s2, { nodeId: h.id, author: "member_two", editing: true });
     // Presence never locks: member one can still save meanwhile.

@@ -60,7 +60,19 @@ export function OfflineBanner() {
 }
 
 /** Wraps query states so every screen handles loading / error consistently. */
-export function QueryState({ isPending, isError, refetch, children, lines }: { isPending: boolean; isError: boolean; refetch: () => void; children: React.ReactNode; lines?: number }) {
+export function QueryState({
+  isPending,
+  isError,
+  refetch,
+  children,
+  lines,
+}: {
+  isPending: boolean;
+  isError: boolean;
+  refetch: () => void;
+  children: React.ReactNode;
+  lines?: number;
+}) {
   if (isPending) return <Skeleton lines={lines} />;
   if (isError) return <ErrorState onRetry={refetch} />;
   return <>{children}</>;

@@ -4,14 +4,22 @@ import { addMonths, localDate } from "../../server/services/time";
 
 describe("cadence & due (§2.9, §2.12)", () => {
   it("a level with no nodes has no check-in", () => {
-    expect(dueState({ rhythm: "steady", level: "seasonal", today: "2026-03-10", lastCheckinDate: null, firstNodeDate: null }).available).toBe(false);
+    expect(
+      dueState({ rhythm: "steady", level: "seasonal", today: "2026-03-10", lastCheckinDate: null, firstNodeDate: null }).available,
+    ).toBe(false);
   });
   it("never checked in → ready from the day the layer was planted", () => {
     const s = dueState({ rhythm: "steady", level: "reflection", today: "2026-03-10", lastCheckinDate: null, firstNodeDate: "2026-03-10" });
     expect(s).toMatchObject({ available: true, ready: true, dueDate: "2026-03-10", overdue: false });
   });
   it("due = last check-in + cadence; not ready before then", () => {
-    const s = dueState({ rhythm: "steady", level: "retrospective", today: "2026-03-12", lastCheckinDate: "2026-03-09", firstNodeDate: "2026-01-01" });
+    const s = dueState({
+      rhythm: "steady",
+      level: "retrospective",
+      today: "2026-03-12",
+      lastCheckinDate: "2026-03-09",
+      firstNodeDate: "2026-01-01",
+    });
     expect(s.dueDate).toBe("2026-03-16");
     expect(s.ready).toBe(false);
   });
@@ -21,8 +29,20 @@ describe("cadence & due (§2.9, §2.12)", () => {
     expect(dueState({ ...base, today: "2026-03-15" }).overdue).toBe(true);
   });
   it("rhythm change is forward-only: it only moves the next due date", () => {
-    const g = dueState({ rhythm: "gentle", level: "reflection", today: "2026-03-03", lastCheckinDate: "2026-03-02", firstNodeDate: "2026-01-01" });
-    const a = dueState({ rhythm: "active", level: "reflection", today: "2026-03-03", lastCheckinDate: "2026-03-02", firstNodeDate: "2026-01-01" });
+    const g = dueState({
+      rhythm: "gentle",
+      level: "reflection",
+      today: "2026-03-03",
+      lastCheckinDate: "2026-03-02",
+      firstNodeDate: "2026-01-01",
+    });
+    const a = dueState({
+      rhythm: "active",
+      level: "reflection",
+      today: "2026-03-03",
+      lastCheckinDate: "2026-03-02",
+      firstNodeDate: "2026-01-01",
+    });
     expect(g.dueDate).toBe("2026-03-09");
     expect(a.dueDate).toBe("2026-03-03");
   });

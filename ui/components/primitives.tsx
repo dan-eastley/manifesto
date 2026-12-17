@@ -178,7 +178,17 @@ export function RadioGroup<V extends string>({
 }
 
 /** Compact segmented control (filters). */
-export function Segmented<V extends string>({ label, options, value, onChange }: { label: string; options: Option<V>[]; value: V; onChange: (v: V) => void }) {
+export function Segmented<V extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Option<V>[];
+  value: V;
+  onChange: (v: V) => void;
+}) {
   return (
     <View role="radiogroup" aria-label={label} className="mt-3 flex-row flex-wrap rounded-full bg-sage-soft p-1">
       {options.map((o) => {

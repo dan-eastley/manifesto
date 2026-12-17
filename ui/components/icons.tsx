@@ -4,7 +4,13 @@ import Svg, { Circle, Line, Path } from "react-native-svg";
 
 export type IconName = "home" | "tree" | "checkins" | "activity" | "cog" | "horizon" | "path" | "root" | "sprout" | "leaf" | "plus";
 
-const stroke = { stroke: "currentColor", strokeWidth: 1.8, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const stroke = {
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  fill: "none",
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
 
 export function Icon({ name, size = 22, color = "#4F6B47" }: { name: IconName; size?: number; color?: string }) {
   return (
@@ -27,7 +33,10 @@ export function Icon({ name, size = 22, color = "#4F6B47" }: { name: IconName; s
       {name === "cog" && (
         <>
           <Circle cx={12} cy={12} r={3} {...stroke} />
-          <Path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" {...stroke} />
+          <Path
+            d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"
+            {...stroke}
+          />
         </>
       )}
       {name === "horizon" && (

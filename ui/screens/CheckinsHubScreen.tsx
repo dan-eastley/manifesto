@@ -37,7 +37,12 @@ export function CheckinsHubScreen() {
       <Heading>{t("checkins.title")}</Heading>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()}>
         {levels.length === 0 ? (
-          <EmptyState title={t("checkins.title")} body={t("empty.checkins")} cta={t("empty.checkinsCta")} onCta={() => nav.push(routes.manifesto)} />
+          <EmptyState
+            title={t("checkins.title")}
+            body={t("empty.checkins")}
+            cta={t("empty.checkinsCta")}
+            onCta={() => nav.push(routes.manifesto)}
+          />
         ) : (
           <>
             <Body muted>{t("checkins.subtitle")}</Body>
@@ -46,12 +51,18 @@ export function CheckinsHubScreen() {
                 <View className="flex-row items-center">
                   <Icon name={LEVEL_ICON[l.level]} />
                   <View className="ml-2 flex-1">
-                    <Body>{l.ready ? t("checkins.readyNow", { level: levelName(l.level) }) : t("checkins.dueIn", { level: levelName(l.level), when: whenPhrase(l.daysUntil) })}</Body>
+                    <Body>
+                      {l.ready
+                        ? t("checkins.readyNow", { level: levelName(l.level) })
+                        : t("checkins.dueIn", { level: levelName(l.level), when: whenPhrase(l.daysUntil) })}
+                    </Body>
                     <Body muted>{tx(`checkins.levelDesc.${l.level}`)}</Body>
                   </View>
                   {l.ready ? <Button label={t("checkins.begin")} onPress={() => begin(l.level)} /> : null}
                 </View>
-                {!l.ready ? <Button className="mt-2 self-start" variant="ghost" label={t("checkins.early")} onPress={() => begin(l.level)} /> : null}
+                {!l.ready ? (
+                  <Button className="mt-2 self-start" variant="ghost" label={t("checkins.early")} onPress={() => begin(l.level)} />
+                ) : null}
               </Card>
             ))}
           </>

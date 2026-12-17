@@ -8,10 +8,7 @@ import { assertAuthor, type Scope } from "./scope";
 /** One cadence for the whole manifesto; forward-only by construction (due is never pre-scheduled). */
 export async function updateRhythm(scope: Scope, rhythm: Rhythm) {
   const now = scope.now();
-  await scope.db
-    .update(manifestoSettings)
-    .set({ rhythm, updatedAt: now })
-    .where(eq(manifestoSettings.manifestoId, scope.manifestoId));
+  await scope.db.update(manifestoSettings).set({ rhythm, updatedAt: now }).where(eq(manifestoSettings.manifestoId, scope.manifestoId));
   await scope.emit([{ type: "settings.updated", payload: { manifestoId: scope.manifestoId, rhythm, at: now.toISOString() } }]);
 }
 

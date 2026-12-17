@@ -20,7 +20,15 @@ import { routes, useNav, useParam, useSearchParam } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
-type Form = { name: string; statement: string; implication: string; rationale: string; ownership: Ownership; ownerRef: MemberRef | null; horizonValue: string };
+type Form = {
+  name: string;
+  statement: string;
+  implication: string;
+  rationale: string;
+  ownership: Ownership;
+  ownerRef: MemberRef | null;
+  horizonValue: string;
+};
 
 export function NodeEditorScreen() {
   const editId = useParam("id");
@@ -33,7 +41,9 @@ export function NodeEditorScreen() {
     return (
       <Wrap>
         <QueryState isPending={existing.isPending} isError={existing.isError} refetch={() => void existing.refetch()} lines={6}>
-          {existing.data ? <Editor type={existing.data.node.type} parentId={existing.data.node.parentId} original={existing.data.node} /> : null}
+          {existing.data ? (
+            <Editor type={existing.data.node.type} parentId={existing.data.node.parentId} original={existing.data.node} />
+          ) : null}
         </QueryState>
       </Wrap>
     );
@@ -46,9 +56,19 @@ export function NodeEditorScreen() {
   );
 }
 
-const Wrap = ({ children }: { children: React.ReactNode }) => <View className="w-full max-w-content self-center px-5 pb-28 pt-2">{children}</View>;
+const Wrap = ({ children }: { children: React.ReactNode }) => (
+  <View className="w-full max-w-content self-center px-5 pb-28 pt-2">{children}</View>
+);
 
-function Editor({ type, parentId, original }: { type: NodeType; parentId: string | null; original?: Omit<Form, "horizonValue"> & { id: string; horizonValue: number } }) {
+function Editor({
+  type,
+  parentId,
+  original,
+}: {
+  type: NodeType;
+  parentId: string | null;
+  original?: Omit<Form, "horizonValue"> & { id: string; horizonValue: number };
+}) {
   const trpc = useTRPC();
   const qc = useQueryClient();
   const nav = useNav();
@@ -62,7 +82,15 @@ function Editor({ type, parentId, original }: { type: NodeType; parentId: string
   const [form, setForm] = useState<Form>(() =>
     original
       ? { ...original, horizonValue: String(original.horizonValue) }
-      : { name: "", statement: "", implication: "", rationale: "", ownership: "shared", ownerRef: null, horizonValue: String(layer.defaultValue) },
+      : {
+          name: "",
+          statement: "",
+          implication: "",
+          rationale: "",
+          ownership: "shared",
+          ownerRef: null,
+          horizonValue: String(layer.defaultValue),
+        },
   );
   const [expanded, setExpanded] = useState(!!original);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
@@ -149,7 +177,11 @@ function Editor({ type, parentId, original }: { type: NodeType; parentId: string
   return (
     <>
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" label={`‹ ${t("editor.cancel")}`} onPress={() => nav.back(original ? routes.node(original.id) : routes.manifesto)} />
+        <Button
+          variant="ghost"
+          label={`‹ ${t("editor.cancel")}`}
+          onPress={() => nav.back(original ? routes.node(original.id) : routes.manifesto)}
+        />
       </View>
       <Heading>{original ? t("editor.editTitle", { term }) : t("editor.newTitle", { term })}</Heading>
 
@@ -176,7 +208,16 @@ function Editor({ type, parentId, original }: { type: NodeType; parentId: string
       </View>
 
       <View className="mt-4">
-        <TextField label={t("fields.name.label")} example={t("fields.name.example")} value={form.name} onChangeText={(v) => set("name", v)} error={errors.name} maxLength={LIMITS.name + 20} autoFocus={!original} onSubmitEditing={() => void save()} />
+        <TextField
+          label={t("fields.name.label")}
+          example={t("fields.name.example")}
+          value={form.name}
+          onChangeText={(v) => set("name", v)}
+          error={errors.name}
+          maxLength={LIMITS.name + 20}
+          autoFocus={!original}
+          onSubmitEditing={() => void save()}
+        />
       </View>
 
       {expanded ? (
@@ -212,13 +253,20 @@ function Editor({ type, parentId, original }: { type: NodeType; parentId: string
         </>
       ) : null}
 
-      {formError ? (
-        <Body className="mt-3 text-earth" >
-          {formError}
-        </Body>
-      ) : null}
-      <Button className="mt-5" label={busy ? t("editor.saving") : t("editor.save")} busy={busy} disabled={!online} onPress={() => void save()} />
-      <Button className="mt-2" variant="ghost" label={expanded ? t("editor.lessDetail") : t("editor.addDetail")} onPress={() => setExpanded((v) => !v)} />
+      {formError ? <Body className="mt-3 text-earth">{formError}</Body> : null}
+      <Button
+        className="mt-5"
+        label={busy ? t("editor.saving") : t("editor.save")}
+        busy={busy}
+        disabled={!online}
+        onPress={() => void save()}
+      />
+      <Button
+        className="mt-2"
+        variant="ghost"
+        label={expanded ? t("editor.lessDetail") : t("editor.addDetail")}
+        onPress={() => setExpanded((v) => !v)}
+      />
     </>
   );
 }

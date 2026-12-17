@@ -33,7 +33,10 @@ export function ActivityScreen() {
   const s = useSession();
   const [filter, setFilter] = useState<"all" | Author>("all");
   const q = useInfiniteQuery(
-    trpc.activity.list.infiniteQueryOptions({ author: filter === "all" ? null : filter }, { getNextPageParam: (p) => p.nextCursor ?? undefined }),
+    trpc.activity.list.infiniteQueryOptions(
+      { author: filter === "all" ? null : filter },
+      { getNextPageParam: (p) => p.nextCursor ?? undefined },
+    ),
   );
 
   const groups = useMemo(() => {
@@ -83,7 +86,15 @@ export function ActivityScreen() {
                     </Text>
                     <View className="flex-1">
                       <Body>{traceLine(s.members, item, s.activeAuthor)}</Body>
-                      <Small>{new Date(item.at).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" })}</Small>
+                      <Small>
+                        {new Date(item.at).toLocaleString(undefined, {
+                          weekday: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </Small>
                     </View>
                   </Pressable>
                 );
@@ -91,7 +102,15 @@ export function ActivityScreen() {
             </View>
           ))
         )}
-        {q.hasNextPage ? <Button className="mt-4" variant="secondary" label={t("activity.showMore")} busy={q.isFetchingNextPage} onPress={() => void q.fetchNextPage()} /> : null}
+        {q.hasNextPage ? (
+          <Button
+            className="mt-4"
+            variant="secondary"
+            label={t("activity.showMore")}
+            busy={q.isFetchingNextPage}
+            onPress={() => void q.fetchNextPage()}
+          />
+        ) : null}
       </QueryState>
     </View>
   );

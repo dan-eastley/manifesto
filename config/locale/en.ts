@@ -38,10 +38,18 @@ export const en = {
   },
 
   fields: {
-    name: { label: "Name", helper: "Give it a short, clear name.", example: "e.g. \"Communicate Openly\"" },
-    statement: { label: "What we mean", helper: "Describe it in your own words.", example: "e.g. \"We share honestly and promptly, even when it's hard.\"" },
-    implication: { label: "What it means for us", helper: "What this looks like in everyday life.", example: "e.g. \"We talk things through the same day.\"" },
-    rationale: { label: "Why it matters", helper: "The reason behind it.", example: "e.g. \"Silence builds walls between us.\"" },
+    name: { label: "Name", helper: "Give it a short, clear name.", example: 'e.g. "Communicate Openly"' },
+    statement: {
+      label: "What we mean",
+      helper: "Describe it in your own words.",
+      example: 'e.g. "We share honestly and promptly, even when it\'s hard."',
+    },
+    implication: {
+      label: "What it means for us",
+      helper: "What this looks like in everyday life.",
+      example: 'e.g. "We talk things through the same day."',
+    },
+    rationale: { label: "Why it matters", helper: "The reason behind it.", example: 'e.g. "Silence builds walls between us."' },
     horizonValue: { label: "Time horizon" },
     belongsTo: { label: "This belongs to:" },
     whose: { label: "Whose is it?" },
@@ -51,7 +59,8 @@ export const en = {
     shared: "Together",
     individual: "Personal",
     personalOf: "Personal · {name}",
-    clarify: "\"Personal\" means it's about you — your partner can still see and tend it with you. Nothing here is private from each other; that's the point.",
+    clarify:
+      "\"Personal\" means it's about you — your partner can still see and tend it with you. Nothing here is private from each other; that's the point.",
   },
 
   author: { together: "Together", you: "You", youBoth: "You both", unknown: "Someone" },
@@ -72,10 +81,10 @@ export const en = {
 
   actions: { created: "added", updated: "updated", removed: "removed" },
   trace: {
-    created: "{who} added {term} \"{name}\"",
-    updated: "{who} updated {term} \"{name}\"",
-    removed: "{who} removed {term} \"{name}\"",
-    removedWithChildren: "{who} removed {term} \"{name}\" and what grew beneath it",
+    created: '{who} added {term} "{name}"',
+    updated: '{who} updated {term} "{name}"',
+    removed: '{who} removed {term} "{name}"',
+    removedWithChildren: '{who} removed {term} "{name}" and what grew beneath it',
     joined: "{who} joined the manifesto",
     checked_in: "{who} completed a {level}",
     termArticle: { strategy: "a Horizon", principle: "a Path", guardrail: "a Root" },
@@ -87,17 +96,17 @@ export const en = {
     none: "Nothing stood out this time. Thank you for tending it.",
     open: "Open",
     notNow: "Not now",
-    mismatch: "You each saw \"{name}\" a little differently — curious to hear each other?",
-    wilting: "\"{name}\" has drifted — revisit together?",
-    thriving: "You're thriving at \"{name}\" — worth celebrating.",
-    thrivingTogether: "You're both thriving at \"{name}\" — worth celebrating.",
+    mismatch: 'You each saw "{name}" a little differently — curious to hear each other?',
+    wilting: '"{name}" has drifted — revisit together?',
+    thriving: 'You\'re thriving at "{name}" — worth celebrating.',
+    thrivingTogether: 'You\'re both thriving at "{name}" — worth celebrating.',
     divergence: "One of you seems to be flourishing while the other's finding it harder lately — a gentle check-in with each other?",
-    each_other: "Something between you got in the way of \"{name}\" — worth talking about?",
-    no_longer: "\"{name}\" may be changing — revisit it together?",
-    one_carrying_more: "One of you may be carrying more of \"{name}\" — worth a chat?",
-    tension: "There's some tension around \"{name}\" — name it together?",
-    be_retired: "Is it time to let \"{name}\" go? That's healthy.",
-    rethink: "The Paths beneath \"{name}\" might want a rethink — revisit them together?",
+    each_other: 'Something between you got in the way of "{name}" — worth talking about?',
+    no_longer: '"{name}" may be changing — revisit it together?',
+    one_carrying_more: 'One of you may be carrying more of "{name}" — worth a chat?',
+    tension: 'There\'s some tension around "{name}" — name it together?',
+    be_retired: 'Is it time to let "{name}" go? That\'s healthy.',
+    rethink: 'The Paths beneath "{name}" might want a rethink — revisit them together?',
   },
 
   questions: {
@@ -107,7 +116,13 @@ export const en = {
     },
     blocker: {
       text: "What got in the way most?",
-      options: { nothing_flowed: "Nothing — it flowed", time: "Time", energy_motivation: "Energy or motivation", circumstances: "Circumstances", each_other: "Each other" },
+      options: {
+        nothing_flowed: "Nothing — it flowed",
+        time: "Time",
+        energy_motivation: "Energy or motivation",
+        circumstances: "Circumstances",
+        each_other: "Each other",
+      },
     },
     still_true: {
       text: "Does this Horizon still feel true for us?",
@@ -127,7 +142,12 @@ export const en = {
     },
     neglected: {
       text: "What's been most neglected?",
-      options: { time_together: "Time together", communication: "Communication", follow_through: "Follow-through", nothing_major: "Nothing major" },
+      options: {
+        time_together: "Time together",
+        communication: "Communication",
+        follow_through: "Follow-through",
+        nothing_major: "Nothing major",
+      },
     },
     tension: {
       text: "Has this created any tension?",
@@ -135,7 +155,12 @@ export const en = {
     },
     pride: {
       text: "What can you feel proud of here?",
-      options: { real_progress: "Real progress", small_wins: "Small wins", showing_up: "Showing up", hard_season: "Getting through a hard season" },
+      options: {
+        real_progress: "Real progress",
+        small_wins: "Small wins",
+        showing_up: "Showing up",
+        hard_season: "Getting through a hard season",
+      },
     },
     change_paths: {
       text: "Should the Paths beneath this change?",
@@ -143,11 +168,22 @@ export const en = {
     },
     next_season: {
       text: "Going into the next season, this should…",
-      options: { stay_the_focus: "Stay the focus", grow_in_importance: "Grow in importance", ease_off: "Ease off", be_retired: "Be retired" },
+      options: {
+        stay_the_focus: "Stay the focus",
+        grow_in_importance: "Grow in importance",
+        ease_off: "Ease off",
+        be_retired: "Be retired",
+      },
     },
     support: {
       text: "What would help most next season?",
-      options: { more_time: "More time", more_honesty: "More honesty", more_patience: "More patience", more_fun: "More fun", more_structure: "More structure" },
+      options: {
+        more_time: "More time",
+        more_honesty: "More honesty",
+        more_patience: "More patience",
+        more_fun: "More fun",
+        more_structure: "More structure",
+      },
     },
   },
 
@@ -194,7 +230,7 @@ export const en = {
     scanUnavailable: "Scanning works in the phone app — for now, type the code.",
     joinCta: "Join",
     confirmTitle: "Join this manifesto?",
-    confirmBody: "You'll share \"{manifesto}\" with {partner} — two equals, tending one shared space.",
+    confirmBody: 'You\'ll share "{manifesto}" with {partner} — two equals, tending one shared space.',
     confirmCta: "Yes, join",
     back: "Back",
     invalidCode: "That code didn't work — it may have been used or expired. Ask for a fresh one.",
@@ -232,7 +268,12 @@ export const en = {
     open: "Open",
     growingTitle: "How we're growing",
     growingEmpty: "Your growth story begins with your first check-in.",
-    position: { above: "Above the line — flourishing", on: "On the line — steady", below: "Below the line — needs a little tending", none: "Not enough yet to see a shape" },
+    position: {
+      above: "Above the line — flourishing",
+      on: "On the line — steady",
+      below: "Below the line — needs a little tending",
+      none: "Not enough yet to see a shape",
+    },
     seriesOverall: "Us",
     seriesTogether: "Together",
     checkinsTitle: "Check-ins",
@@ -257,7 +298,7 @@ export const en = {
     collapsedCount: "({count})",
     expandA11y: "Expand {name}",
     collapseA11y: "Collapse {name}",
-    addToTitle: "Add to \"{parent}\"?",
+    addToTitle: 'Add to "{parent}"?',
     addPathHere: "A Path under this Horizon",
     addRootHere: "A Root under this Path",
     addHorizon: "A new Horizon",
@@ -371,8 +412,10 @@ export const en = {
     signOut: "Sign out",
     save: "Save",
     saved: "Saved.",
-    aboutBody: "Manifesto is a calm, shared space where two people say out loud what they're building together — and gently tend it, season after season.",
-    privacyBody: "What you write here is intimate, and it stays between the two of you. We don't analyse your content, share it with anyone, or keep it in our logs. Fuller privacy and legal information will appear here before launch.",
+    aboutBody:
+      "Manifesto is a calm, shared space where two people say out loud what they're building together — and gently tend it, season after season.",
+    privacyBody:
+      "What you write here is intimate, and it stays between the two of you. We don't analyse your content, share it with anyone, or keep it in our logs. Fuller privacy and legal information will appear here before launch.",
   },
 
   rhythm: {

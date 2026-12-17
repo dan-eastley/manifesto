@@ -64,7 +64,14 @@ export function InviteCard({ members }: { members?: { displayName: string }[] })
               <Button variant="secondary" label={copied ? t("invite.copied") : t("invite.copy")} onPress={copy} className="mr-2" />
               <Button variant="secondary" label={t("invite.share")} onPress={share} />
             </View>
-            <Button className="mt-2" variant="ghost" label={t("invite.newCode")} busy={regen.isPending} disabled={!online} onPress={() => regen.mutate()} />
+            <Button
+              className="mt-2"
+              variant="ghost"
+              label={t("invite.newCode")}
+              busy={regen.isPending}
+              disabled={!online}
+              onPress={() => regen.mutate()}
+            />
           </View>
         ) : (
           <View>

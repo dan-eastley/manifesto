@@ -71,12 +71,7 @@ export const SEASONAL_QUESTIONS: Question[] = [
   },
   {
     key: "neglected",
-    options: [
-      { key: "time_together" },
-      { key: "communication" },
-      { key: "follow_through" },
-      { key: "nothing_major" },
-    ],
+    options: [{ key: "time_together" }, { key: "communication" }, { key: "follow_through" }, { key: "nothing_major" }],
   },
   {
     key: "tension",
@@ -92,22 +87,11 @@ export const SEASONAL_QUESTIONS: Question[] = [
   },
   {
     key: "next_season",
-    options: [
-      { key: "stay_the_focus" },
-      { key: "grow_in_importance" },
-      { key: "ease_off" },
-      { key: "be_retired", prompt: "be_retired" },
-    ],
+    options: [{ key: "stay_the_focus" }, { key: "grow_in_importance" }, { key: "ease_off" }, { key: "be_retired", prompt: "be_retired" }],
   },
   {
     key: "support",
-    options: [
-      { key: "more_time" },
-      { key: "more_honesty" },
-      { key: "more_patience" },
-      { key: "more_fun" },
-      { key: "more_structure" },
-    ],
+    options: [{ key: "more_time" }, { key: "more_honesty" }, { key: "more_patience" }, { key: "more_fun" }, { key: "more_structure" }],
   },
 ];
 

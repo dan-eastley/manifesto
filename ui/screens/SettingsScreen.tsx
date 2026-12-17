@@ -68,7 +68,11 @@ export function SettingsScreen() {
       <Heading>{t("settings.title")}</Heading>
 
       <Card title={t("settings.you")}>
-        <RowLink label={t("settings.displayName")} value={s.displayName} onPress={online ? () => open("displayName", s.displayName) : undefined} />
+        <RowLink
+          label={t("settings.displayName")}
+          value={s.displayName}
+          onPress={online ? () => open("displayName", s.displayName) : undefined}
+        />
         <Divider />
         <RowLink label={t("settings.email")} value={email} />
       </Card>
@@ -116,12 +120,25 @@ export function SettingsScreen() {
         <RowLink label={t("settings.privacy")} onPress={() => open("privacy")} />
       </Card>
 
-      <Button className="mt-6 self-center" variant="secondary" label={t("settings.signOut")} onPress={() => void signOut({ redirectUrl: routes.welcome })} />
+      <Button
+        className="mt-6 self-center"
+        variant="secondary"
+        label={t("settings.signOut")}
+        onPress={() => void signOut({ redirectUrl: routes.welcome })}
+      />
 
       <Sheet
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing === "displayName" ? t("settings.displayName") : editing === "manifestoName" ? t("settings.manifestoName") : editing === "about" ? t("settings.about") : t("settings.privacy")}
+        title={
+          editing === "displayName"
+            ? t("settings.displayName")
+            : editing === "manifestoName"
+              ? t("settings.manifestoName")
+              : editing === "about"
+                ? t("settings.about")
+                : t("settings.privacy")
+        }
       >
         {editing === "about" || editing === "privacy" ? (
           <>
@@ -133,12 +150,20 @@ export function SettingsScreen() {
             <TextField
               label={editing === "displayName" ? t("settings.displayName") : t("settings.manifestoName")}
               value={draft}
-              onChangeText={(v) => { setDraft(v); setError(null); }}
+              onChangeText={(v) => {
+                setDraft(v);
+                setError(null);
+              }}
               error={error}
               autoFocus
               onSubmitEditing={() => void saveText()}
             />
-            <Button className="mt-4" label={t("settings.save")} busy={setName.isPending || rename.isPending} onPress={() => void saveText()} />
+            <Button
+              className="mt-4"
+              label={t("settings.save")}
+              busy={setName.isPending || rename.isPending}
+              onPress={() => void saveText()}
+            />
             <Button className="mt-2" variant="ghost" label={t("common.cancel")} onPress={() => setEditing(null)} />
           </View>
         )}

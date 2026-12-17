@@ -1,11 +1,7 @@
 import { en, type Locale } from "./locale/en";
 
 type Leaves<T, P extends string = ""> = {
-  [K in keyof T & string]: T[K] extends string
-    ? `${P}${K}`
-    : T[K] extends Record<string, unknown>
-      ? Leaves<T[K], `${P}${K}.`>
-      : never;
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : T[K] extends Record<string, unknown> ? Leaves<T[K], `${P}${K}.`> : never;
 }[keyof T & string];
 
 /** Every valid translation key, e.g. "home.welcomeBack". */

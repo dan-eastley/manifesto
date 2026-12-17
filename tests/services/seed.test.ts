@@ -20,7 +20,11 @@ describe("Appendix A seed", () => {
       "Cultivate Inner Calm",
     ]);
     expect(tree.every((h) => h.children.length === 2 && h.children.every((p) => p.children.length === 1))).toBe(true);
-    expect(tree.find((h) => h.name === "Cultivate Inner Calm")).toMatchObject({ ownership: "individual", ownerRef: "member_two", horizonValue: 5 });
+    expect(tree.find((h) => h.name === "Cultivate Inner Calm")).toMatchObject({
+      ownership: "individual",
+      ownerRef: "member_two",
+      horizonValue: 5,
+    });
     expect(tree[0]).toMatchObject({ ownership: "shared", horizonValue: 10 });
     const o = await overview(s, "Europe/London");
     expect(o.counts).toMatchObject({ strategy: 6, principle: 12, guardrail: 12 });

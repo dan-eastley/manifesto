@@ -17,8 +17,7 @@ export async function overview(scope: Scope, timeZone: string) {
     recentScored(scope),
   ]);
   const ready = levels.find((l) => l.available && l.ready) ?? null;
-  const upcoming =
-    levels.filter((l) => l.available && !l.ready).sort((a, b) => (a.daysUntil ?? 0) - (b.daysUntil ?? 0))[0] ?? null;
+  const upcoming = levels.filter((l) => l.available && !l.ready).sort((a, b) => (a.daysUntil ?? 0) - (b.daysUntil ?? 0))[0] ?? null;
   return {
     paired,
     counts,

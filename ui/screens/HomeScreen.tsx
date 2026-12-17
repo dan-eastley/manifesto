@@ -46,7 +46,12 @@ export function HomeScreen() {
         {d && total === 0 ? (
           <>
             <Heading>{t("home.firstRunTitle")}</Heading>
-            <EmptyState title={t("empty.treeTitle")} body={t("home.firstRunBody")} cta={t("home.firstHorizon")} onCta={() => nav.push(routes.newNode("strategy"))} />
+            <EmptyState
+              title={t("empty.treeTitle")}
+              body={t("home.firstRunBody")}
+              cta={t("home.firstHorizon")}
+              onCta={() => nav.push(routes.newNode("strategy"))}
+            />
             {!s.paired ? <InviteCard /> : null}
           </>
         ) : d ? (
@@ -63,7 +68,11 @@ export function HomeScreen() {
             <Card title={t("home.yourManifesto")}>
               <View className="flex-row items-center justify-between">
                 <Body>
-                  {t("home.counts", { h: count(d.counts.strategy, "strategy"), p: count(d.counts.principle, "principle"), r: count(d.counts.guardrail, "guardrail") })}
+                  {t("home.counts", {
+                    h: count(d.counts.strategy, "strategy"),
+                    p: count(d.counts.principle, "principle"),
+                    r: count(d.counts.guardrail, "guardrail"),
+                  })}
                 </Body>
                 <Button variant="secondary" label={t("home.open")} onPress={() => nav.push(routes.manifesto)} />
               </View>
@@ -104,7 +113,9 @@ export function HomeScreen() {
                   <Button label={t("home.begin")} onPress={() => nav.push(routes.checkin(d.checkin.ready!))} />
                 </View>
               ) : d.checkin.upcoming ? (
-                <Body muted>{t("home.allTended", { level: levelName(d.checkin.upcoming.level), when: whenPhrase(d.checkin.upcoming.daysUntil) })}</Body>
+                <Body muted>
+                  {t("home.allTended", { level: levelName(d.checkin.upcoming.level), when: whenPhrase(d.checkin.upcoming.daysUntil) })}
+                </Body>
               ) : (
                 <Body muted>{t("empty.checkins")}</Body>
               )}
