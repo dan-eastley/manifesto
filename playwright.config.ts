@@ -17,6 +17,8 @@ import { config as loadEnv } from "dotenv";
 
 loadEnv({ path: ".env.e2e.local", quiet: true });
 
+// One id per run, inherited by workers and teardown, so test users are scoped to this run (e2e/clerk.ts).
+process.env.E2E_RUN_ID ??= process.env.GITHUB_RUN_ID ?? Date.now().toString(36);
 const remote = process.env.PLAYWRIGHT_BASE_URL;
 const port = Number(process.env.E2E_PORT ?? 3100);
 const dbPort = Number(process.env.E2E_DB_PORT ?? 54329);
