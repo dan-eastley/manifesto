@@ -3,7 +3,7 @@
  * Swipe-through primer: Horizons → Paths → Roots → Check-Ins. Shown once after orientation
  * and any time from Settings. Swipe, or use Next / Back; Skip leaves at any point.
  */
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { Icon, type IconName } from "./icons";
@@ -17,7 +17,7 @@ const SLIDES: { key: string; icon: IconName }[] = [
 ];
 
 export function Tutorial({ onDone }: { onDone: () => void }) {
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const last = index === SLIDES.length - 1;
