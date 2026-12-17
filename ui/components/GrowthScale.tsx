@@ -4,7 +4,17 @@ import { Pressable, Text, View } from "react-native";
 import { GROWTH_ICON, GROWTH_SCORE, GROWTH_STATES, type GrowthState } from "@/config/constants";
 import { tx } from "@/config/i18n";
 
-export function GrowthScale({ label, value, onChange, together }: { label: string; value: number | null | undefined; onChange: (score: number) => void; together?: boolean }) {
+export function GrowthScale({
+  label,
+  value,
+  onChange,
+  together,
+}: {
+  label: string;
+  value: number | null | undefined;
+  onChange: (score: number) => void;
+  together?: boolean;
+}) {
   return (
     <View role="radiogroup" aria-label={label} className="mt-3 flex-row justify-between">
       {GROWTH_STATES.map((s: GrowthState) => {

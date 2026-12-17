@@ -63,7 +63,10 @@ export async function regenerateInvite(scope: Scope) {
 }
 
 async function resolveInvite(db: Db, userId: string, code: string, now: Date) {
-  const [invite] = await db.select().from(invites).where(and(eq(invites.code, code), activeWhere(now)));
+  const [invite] = await db
+    .select()
+    .from(invites)
+    .where(and(eq(invites.code, code), activeWhere(now)));
   if (!invite) return fail("INVITE_INVALID");
   const mine = await findMembership(db, userId);
   if (mine?.manifestoId === invite.manifestoId) fail("OWN_INVITE");

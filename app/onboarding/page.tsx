@@ -1,10 +1,6 @@
-import { Suspense } from "react";
-import { OnboardingScreen } from "@/ui/screens/OnboardingScreen";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return (
-    <Suspense>
-      <OnboardingScreen />
-    </Suspense>
-  );
+/** v1.2: "Orientation" became "Orientation". Keep old links working. */
+export default function LegacyOrientationRedirect() {
+  redirect("/orientation");
 }

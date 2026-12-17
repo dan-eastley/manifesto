@@ -17,12 +17,11 @@ import type { DomainEvent } from "../events";
 import { nodeHistory, recordActivity } from "./activity";
 import { assertAuthor, memberByRef, type Scope } from "./scope";
 
-type EditableField = "name" | "statement" | "implication" | "rationale" | "ownership" | "ownerRef" | "horizonValue";
+type EditableField = "name" | "statement" | "rationale" | "ownership" | "ownerRef" | "horizonValue";
 
 export type NodeFields = {
   name: string;
   statement: string;
-  implication: string;
   rationale: string;
   ownership: Ownership;
   ownerRef: MemberRef | null;
@@ -33,7 +32,10 @@ export type NodeView = Omit<Node, "ownerId"> & { ownerRef: MemberRef | null };
 
 export function toView(scope: Pick<Scope, "members">, n: Node): NodeView {
   const { ownerId, ...rest } = n;
-  return { ...rest, ownerRef: scope.members.find((m) => m.id === ownerId)?.memberRef ?? null };
+  return {
+    ...rest,
+    ownerRef: scope.members.find((m) => m.id === ownerId)?.memberRef ?? null,
+  };
 }
 
 function assertValue(type: NodeType, value: number) {
@@ -57,7 +59,13 @@ async function liveNode(db: Db, manifestoId: string, id: string) {
   return n ?? null;
 }
 
-function nodeEvent(type: "node.created" | "node.updated" | "node.removed", n: Node, author: Author, at: Date, changes?: { fields?: string[]; cascade?: number }): DomainEvent {
+function nodeEvent(
+  type: "node.created" | "node.updated" | "node.removed",
+  n: Node,
+  author: Author,
+  at: Date,
+  changes?: { fields?: string[]; cascade?: number },
+): DomainEvent {
   return {
     type,
     payload: { manifestoId: n.manifestoId, nodeId: n.id, nodeType: n.type, nodeName: n.name, author, at: at.toISOString(), changes },
@@ -91,7 +99,6 @@ export async function createNode(
         parentId: input.parentId,
         name: input.name,
         statement: input.statement,
-        implication: input.implication,
         rationale: input.rationale,
         ownership: input.ownership,
         ownerId,
@@ -122,10 +129,7 @@ export async function createNode(
  * Field-level last-write-wins (§4.9): only the fields the person actually changed
  * are written, so two partners editing different fields both keep their edits.
  */
-export async function updateNode(
-  scope: Scope,
-  input: { author: Author; nodeId: string; patch: Partial<NodeFields> },
-): Promise<NodeView> {
+export async function updateNode(scope: Scope, input: { author: Author; nodeId: string; patch: Partial<NodeFields> }): Promise<NodeView> {
   const author = assertAuthor(scope, input.author);
   const now = scope.now();
   const events: DomainEvent[] = [];
@@ -137,8 +141,8 @@ export async function updateNode(
     const set: Partial<typeof nodes.$inferInsert> = {};
     const changed: EditableField[] = [];
 
-    for (const f of ["name", "statement", "implication", "rationale"] as const) {
-      if (p[f] !== undefined && p[f] !== current[f]) {
+    for (const f of ["name", "statement", "rationale"] as const) {
+      if (p[f] !== undefined && p[f] !== view[f]) {
         set[f] = p[f];
         changed.push(f);
       }
@@ -150,7 +154,7 @@ export async function updateNode(
     }
     if (p.ownership !== undefined || p.ownerRef !== undefined) {
       const ownership = p.ownership ?? current.ownership;
-      const ownerRef = ownership === "shared" ? null : (p.ownerRef !== undefined ? p.ownerRef : view.ownerRef);
+      const ownerRef = ownership === "shared" ? null : p.ownerRef !== undefined ? p.ownerRef : view.ownerRef;
       const ownerId = resolveOwner(scope, ownership, ownerRef);
       if (ownership !== current.ownership || ownerId !== current.ownerId) {
         set.ownership = ownership;
@@ -251,8 +255,7 @@ export async function getTree(scope: Scope): Promise<TreeNode[]> {
     list.push({ ...n, children: [] });
     byParent.set(n.parentId, list);
   }
-  const attach = (list: TreeNode[]): TreeNode[] =>
-    list.map((n) => ({ ...n, children: attach(byParent.get(n.id) ?? []) }));
+  const attach = (list: TreeNode[]): TreeNode[] => list.map((n) => ({ ...n, children: attach(byParent.get(n.id) ?? []) }));
   return attach((byParent.get(null) ?? []).filter((n) => n.type === "strategy"));
 }
 

@@ -46,8 +46,13 @@ export function CheckinFlowScreen() {
   const nav = useNav();
   if (!level) {
     return (
-      <View className="w-full max-w-content self-center px-5 pt-4">
-        <EmptyState title={t("states.errorTitle")} body={t("states.errorBody")} cta={t("checkins.close")} onCta={() => nav.replace(routes.checkins)} />
+      <View className="w-full max-w-content self-center px-4 pt-4">
+        <EmptyState
+          title={t("states.errorTitle")}
+          body={t("states.errorBody")}
+          cta={t("checkins.close")}
+          onCta={() => nav.replace(routes.checkins)}
+        />
       </View>
     );
   }
@@ -140,7 +145,12 @@ function Flow({ level }: { level: Level }) {
               <Body className="flex-1">{promptText(p, author)}</Body>
             </View>
             <View className="mt-3 flex-row">
-              <Button variant="secondary" className="mr-2" label={t("prompts.open")} onPress={() => nav.push(p.nodeId ? routes.node(p.nodeId) : routes.manifesto)} />
+              <Button
+                variant="secondary"
+                className="mr-2"
+                label={t("prompts.open")}
+                onPress={() => nav.push(p.nodeId ? routes.node(p.nodeId) : routes.manifesto)}
+              />
               <Button variant="ghost" label={t("prompts.notNow")} onPress={() => setDismissed((d) => new Set(d).add(i))} />
             </View>
           </Card>
@@ -153,24 +163,49 @@ function Flow({ level }: { level: Level }) {
   return (
     <Wrap>
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" label={`‹ ${t("checkins.close")}`} onPress={close} />
+        <Button variant="ghost" leadingCarat="back" label={t("checkins.close")} onPress={close} />
         <Text className="font-serif text-lg text-ink">{levelName(level)}</Text>
-        <Small>{steps.length ? t("checkins.progress", { current: Math.min(draft.step + 1, steps.length), total: steps.length }) : ""}</Small>
+        <Small>
+          {steps.length ? t("checkins.progress", { current: Math.min(draft.step + 1, steps.length), total: steps.length }) : ""}
+        </Small>
       </View>
 
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={4}>
         {resumable ? (
           <Card title={t("checkins.resumeTitle")}>
             <View className="flex-row">
-              <Button className="mr-2" label={t("checkins.resume")} onPress={() => { setDraft(resumable); setResumable(null); }} />
-              <Button variant="secondary" label={t("checkins.startOver")} onPress={() => { localStorage.removeItem(key); setResumable(null); }} />
+              <Button
+                className="mr-2"
+                label={t("checkins.resume")}
+                onPress={() => {
+                  setDraft(resumable);
+                  setResumable(null);
+                }}
+              />
+              <Button
+                variant="secondary"
+                label={t("checkins.startOver")}
+                onPress={() => {
+                  localStorage.removeItem(key);
+                  setResumable(null);
+                }}
+              />
             </View>
           </Card>
         ) : data && data.items.length === 0 ? (
-          <EmptyState title={levelName(level)} body={t("checkins.nothingForAuthor", { who: authorLabel(s.members, author) })} cta={t("checkins.close")} onCta={() => nav.replace(routes.checkins)} />
+          <EmptyState
+            title={levelName(level)}
+            body={t("checkins.nothingForAuthor", { who: authorLabel(s.members, author) })}
+            cta={t("checkins.close")}
+            onCta={() => nav.replace(routes.checkins)}
+          />
         ) : data && item && step ? (
           <View>
-            {level === "seasonal" ? <Body muted className="mt-2">{t("checkins.seasonalIntro")}</Body> : null}
+            {level === "seasonal" ? (
+              <Body muted className="mt-2">
+                {t("checkins.seasonalIntro")}
+              </Body>
+            ) : null}
             {item.parentName ? <Small className="mt-3">{item.parentName}</Small> : null}
             <View className="mt-1 flex-row items-center">
               <Icon name={NODE_ICON[level === "reflection" ? "guardrail" : level === "retrospective" ? "principle" : "strategy"]} />
@@ -182,7 +217,11 @@ function Flow({ level }: { level: Level }) {
             {step.kind !== "question" ? (
               <>
                 <Body className="mt-4 font-semibold">
-                  {level === "reflection" ? t("checkins.howFeeling") : level === "retrospective" ? t("checkins.overall") : t("checkins.stillTrue")}
+                  {level === "reflection"
+                    ? t("checkins.howFeeling")
+                    : level === "retrospective"
+                      ? t("checkins.overall")
+                      : t("checkins.stillTrue")}
                 </Body>
                 <GrowthScale
                   label={item.name}
@@ -221,14 +260,17 @@ function Flow({ level }: { level: Level }) {
                   label={tx(`questions.${step.question}.text`)}
                   value={entry.answers[step.question] ?? ""}
                   onChange={(v) => setEntry({ answers: { ...entry.answers, [step.question!]: v } })}
-                  options={(data.questions.find((x) => x.key === step.question)?.options ?? []).map((o) => ({ value: o, label: tx(`questions.${step.question}.options.${o}`) }))}
+                  options={(data.questions.find((x) => x.key === step.question)?.options ?? []).map((o) => ({
+                    value: o,
+                    label: tx(`questions.${step.question}.options.${o}`),
+                  }))}
                 />
               </View>
             ) : null}
 
             {level === "seasonal" ? (
               <Pressable role="link" onPress={() => nav.push(routes.node(item.id))} className="mt-3 min-h-[44px] justify-center">
-                <Small className="text-moss-deep underline">{t("checkins.revisit", { term: termOf("strategy") })}</Small>
+                <Small className="text-moss-deep">{t("checkins.revisit", { term: termOf("strategy") })}</Small>
               </Pressable>
             ) : null}
 
@@ -260,13 +302,21 @@ function Flow({ level }: { level: Level }) {
               ) : null}
               {step.kind === "question" && !atEnd ? <Button variant="ghost" label={t("checkins.skip")} onPress={() => go(1)} /> : null}
               {!atEnd && level !== "reflection" ? (
-                <Button label={t("checkins.next")} disabled={step.kind !== "question" && entry.growth === undefined} onPress={() => go(1)} />
+                <Button
+                  label={t("checkins.next")}
+                  disabled={step.kind !== "question" && entry.growth === undefined}
+                  onPress={() => go(1)}
+                />
               ) : null}
             </View>
 
             {atEnd ? (
               <>
-                {record.isError ? <View role="alert"><Body className="mt-3 text-earth">{t("checkins.saveFailed")}</Body></View> : null}
+                {record.isError ? (
+                  <View role="alert">
+                    <Body className="mt-3 text-earth">{t("checkins.saveFailed")}</Body>
+                  </View>
+                ) : null}
                 <Button
                   className="mt-4"
                   label={record.isError ? t("states.retry") : t("checkins.finish")}
@@ -282,12 +332,29 @@ function Flow({ level }: { level: Level }) {
 
       <Sheet open={leaving} onClose={() => setLeaving(false)} title={t("checkins.leaveTitle")}>
         <Body className="mt-2">{t("checkins.leaveBody")}</Body>
-        <Button className="mt-4" label={t("checkins.leaveSave")} onPress={() => { localStorage.setItem(key, JSON.stringify(draft)); nav.replace(routes.checkins); }} />
+        <Button
+          className="mt-4"
+          label={t("checkins.leaveSave")}
+          onPress={() => {
+            localStorage.setItem(key, JSON.stringify(draft));
+            nav.replace(routes.checkins);
+          }}
+        />
         <Button className="mt-2" variant="secondary" label={t("checkins.leaveStay")} onPress={() => setLeaving(false)} />
-        <Button className="mt-2" variant="ghost" label={t("checkins.leaveDiscard")} onPress={() => { localStorage.removeItem(key); nav.replace(routes.checkins); }} />
+        <Button
+          className="mt-2"
+          variant="ghost"
+          label={t("checkins.leaveDiscard")}
+          onPress={() => {
+            localStorage.removeItem(key);
+            nav.replace(routes.checkins);
+          }}
+        />
       </Sheet>
     </Wrap>
   );
 }
 
-const Wrap = ({ children }: { children: React.ReactNode }) => <View className="w-full max-w-content self-center px-5 pb-28 pt-2">{children}</View>;
+const Wrap = ({ children }: { children: React.ReactNode }) => (
+  <View className="w-full max-w-content self-center px-4 pb-32 pt-4">{children}</View>
+);

@@ -1,16 +1,20 @@
 "use client";
-/** B4 Manifesto / Tree: empty · populated · large (collapse with counts). Organic connectors, not an org chart. */
+/**
+ * B4 Manifesto / Tree: empty · populated · large (collapse with counts). Organic connectors, not an org chart.
+ * v1.2: "+" adds directly (Horizon → Path, Path → Root; top Add → Horizon), "Manifesto Harmony"
+ * stats, and the activity feed as a collapsible section at the foot.
+ */
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { NodeType } from "@/config/constants";
-import { t } from "@/config/i18n";
+import type { MemberRef, NodeType } from "@/config/constants";
+import { t, tx } from "@/config/i18n";
+import { ActivityFeed } from "../components/ActivityFeed";
 import { Icon, NODE_ICON } from "../components/icons";
-import { Body, Button, Heading, RadioGroup, Segmented, Small } from "../components/primitives";
-import { Sheet } from "../components/Sheet";
+import { Body, Button, Card, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
 import { EmptyState, QueryState } from "../components/states";
-import { ownershipLabel, timePhrase } from "../lib/copy";
-import { routes, useNav } from "../platform/nav";
+import { ownershipLabel, termOf, termsOf, timePhrase } from "../lib/copy";
+import { routes, useNav, useSearchParam } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 import type { AppRouter } from "@/server/routers";
@@ -41,21 +45,31 @@ export function TreeScreen() {
   const nav = useNav();
   const s = useSession();
   const q = useQuery(trpc.manifesto.tree.queryOptions());
+  const section = useSearchParam("section");
   const [filter, setFilter] = useState<Filter>("all");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const [addFor, setAddFor] = useState<TNode | "root" | null>(null);
 
   const tree = useMemo(() => prune(q.data ?? [], filter), [q.data, filter]);
   const all = useMemo(() => flatten(q.data ?? []), [q.data]);
   // Large manifestos start with Horizons collapsed beyond the first two.
   const isCollapsed = (n: TNode, depth: number) => collapsed[n.id] ?? (depth === 0 && all.length > 30 && tree.indexOf(n) > 1);
 
+  // Deep link (old /activity route): open and scroll to the activity section.
+  useEffect(() => {
+    if (section !== "activity" || !q.data) return;
+    document.getElementById("manifesto-activity")?.scrollIntoView({ block: "start" });
+  }, [section, q.data]);
+
   const renderNode = (n: TNode, depth: number) => {
     const shut = isCollapsed(n, depth);
     const childType = CHILD_TYPE[n.type];
     const dim = filter !== "all" && !matches(n, filter);
     return (
-      <View key={n.id} className={depth === 0 ? "mt-4 rounded-2xl border border-line bg-surface p-3" : "ml-4 border-l-2 border-sage pl-3 pt-2"} style={depth ? { borderBottomLeftRadius: 14 } : undefined}>
+      <View
+        key={n.id}
+        className={depth === 0 ? "mt-4 rounded-3xl bg-surface p-2" : "ml-4 border-l-2 border-sage pl-2 pt-2"}
+        style={depth ? { borderBottomLeftRadius: 16 } : undefined}
+      >
         <View className="flex-row items-center">
           {n.children.length ? (
             <Pressable
@@ -63,26 +77,41 @@ export function TreeScreen() {
               aria-expanded={!shut}
               aria-label={shut ? t("tree.expandA11y", { name: n.name }) : t("tree.collapseA11y", { name: n.name })}
               onPress={() => setCollapsed((c) => ({ ...c, [n.id]: !shut }))}
-              className="h-11 w-8 items-center justify-center"
+              className="h-12 w-8 items-center justify-center"
             >
-              <Text className="text-muted">{shut ? "▸" : "▾"}</Text>
+              <Icon name={shut ? "arrow" : "chevronDown"} size={16} color="#5D6058" />
             </Pressable>
           ) : (
             <View className="w-8" />
           )}
-          <Pressable role="link" onPress={() => nav.push(routes.node(n.id))} className={`min-h-[44px] flex-1 flex-row items-center ${dim ? "opacity-60" : ""}`}>
-            <Icon name={NODE_ICON[n.type]} size={20} />
+          <Pressable
+            role="link"
+            onPress={() => nav.push(routes.node(n.id))}
+            className={`min-h-[48px] flex-1 flex-row items-center ${dim ? "opacity-60" : ""}`}
+          >
+            <Icon name={NODE_ICON[n.type]} size={depth === 0 ? 24 : 16} />
             <View className="ml-2 flex-1">
               <Text className={`font-serif text-ink ${depth === 0 ? "text-lg" : "text-base"}`}>
                 {n.name}
-                {shut && n.children.length ? <Text className="font-sans text-sm text-muted"> {t("tree.collapsedCount", { count: countAll(n) })}</Text> : null}
+                {shut && n.children.length ? (
+                  <Text className="font-sans text-sm text-muted"> {t("tree.collapsedCount", { count: countAll(n) })}</Text>
+                ) : null}
               </Text>
-              {depth === 0 ? <Small>{`${ownershipLabel(s.members, n.ownership, n.ownerRef, s.paired)} · ${timePhrase(n.type, n.horizonValue)}`}</Small> : null}
+              {depth === 0 ? (
+                <Small>{`${ownershipLabel(s.members, n.ownership, n.ownerRef, s.paired)} · ${timePhrase(n.type, n.horizonValue)}`}</Small>
+              ) : null}
             </View>
           </Pressable>
           {childType ? (
-            <Pressable role="button" aria-label={t(n.type === "strategy" ? "tree.addPathHere" : "tree.addRootHere")} onPress={() => setAddFor(n)} className="h-11 w-11 items-center justify-center">
-              <Icon name="plus" size={18} />
+            <Pressable
+              role="button"
+              aria-label={t(n.type === "strategy" ? "tree.addPathA11y" : "tree.addRootA11y", { parent: n.name })}
+              onPress={() => nav.push(routes.newNode(childType, n.id))}
+              className="h-12 w-12 items-center justify-center"
+            >
+              <View className="h-8 w-8 items-center justify-center rounded-full bg-sage-soft">
+                <Icon name="plus" size={16} />
+              </View>
             </Pressable>
           ) : null}
         </View>
@@ -91,18 +120,31 @@ export function TreeScreen() {
     );
   };
 
-  const together = all.filter((n) => n.ownership === "shared").length;
-  const personal = all.length - together;
-
   return (
-    <View className="w-full max-w-content self-center px-5 pb-28 pt-4">
-      <View className="flex-row items-center justify-between">
-        <Heading>{s.membership.manifestoName || t("tree.title")}</Heading>
-        {all.length ? <Button variant="secondary" label={t("tree.add")} onPress={() => setAddFor("root")} /> : null}
-      </View>
+    <Page>
+      <PageTitle
+        title={s.membership.manifestoName || t("tree.title")}
+        tagline={t("tree.tagline")}
+        right={
+          all.length ? (
+            <Button
+              variant="primary"
+              label={t("tree.add")}
+              a11yLabel={t("tree.addHorizonA11y")}
+              leadingCarat="plus"
+              onPress={() => nav.push(routes.newNode("strategy"))}
+            />
+          ) : null
+        }
+      />
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {all.length === 0 ? (
-          <EmptyState title={t("empty.treeTitle")} body={t("empty.tree")} cta={t("empty.treeCta")} onCta={() => nav.push(routes.newNode("strategy"))} />
+          <EmptyState
+            title={t("empty.treeTitle")}
+            body={t("empty.tree")}
+            cta={t("empty.treeCta")}
+            onCta={() => nav.push(routes.newNode("strategy"))}
+          />
         ) : (
           <>
             <Segmented
@@ -111,37 +153,78 @@ export function TreeScreen() {
               onChange={setFilter}
               options={(["all", "together", "personal"] as const).map((f) => ({ value: f, label: t(`tree.filter.${f}`) }))}
             />
-            <Small className="mt-2 text-center">{t("tree.balance", { together, personal })}</Small>
-            {tree.length ? tree.map((n) => renderNode(n, 0)) : <Body muted className="mt-6 text-center">{t("tree.noMatch")}</Body>}
+            {tree.length ? (
+              tree.map((n) => renderNode(n, 0))
+            ) : (
+              <Body muted className="mt-6 text-center">
+                {t("tree.noMatch")}
+              </Body>
+            )}
+            <Harmony nodes={all} />
           </>
         )}
       </QueryState>
-
-      <AddSheet target={addFor} onClose={() => setAddFor(null)} onGo={(href) => { setAddFor(null); nav.push(href); }} />
-    </View>
+      <Collapsible id="manifesto-activity" title={t("tree.activity")} defaultOpen={section === "activity"}>
+        <ActivityFeed />
+      </Collapsible>
+    </Page>
   );
 }
 
-function AddSheet({ target, onClose, onGo }: { target: TNode | "root" | null; onClose: () => void; onGo: (href: string) => void }) {
-  const options =
-    target === null
-      ? []
-      : target === "root"
-        ? [{ value: "h", label: t("tree.addHorizon") }]
-        : [{ value: "c", label: t(target.type === "strategy" ? "tree.addPathHere" : "tree.addRootHere") }];
-  const title = target && target !== "root" ? t("tree.addToTitle", { parent: target.name }) : t("tree.add");
+const TYPES: NodeType[] = ["strategy", "principle", "guardrail"];
+
+/** "Manifesto Harmony": per layer, how many are Together and how many are each person's own. */
+function Harmony({ nodes }: { nodes: TNode[] }) {
+  const s = useSession();
+  const cols: { key: string; label: string; match: (n: TNode) => boolean }[] = [
+    { key: "together", label: t("tree.harmonyTogether"), match: (n) => n.ownership === "shared" },
+    ...(s.paired
+      ? s.members.map((m) => ({
+          key: m.memberRef,
+          label: m.displayName,
+          match: (n: TNode) => n.ownership === "individual" && n.ownerRef === (m.memberRef as MemberRef),
+        }))
+      : [{ key: "personal", label: t("tree.harmonyPersonal"), match: (n: TNode) => n.ownership === "individual" }]),
+  ];
   return (
-    <Sheet open={target !== null} onClose={onClose} title={title}>
-      <RadioGroup label={title} options={options} value={options[0]?.value ?? ""} onChange={() => {}} />
-      <Button
-        className="mt-4"
-        label={t("common.continue")}
-        onPress={() => {
-          if (target === "root") onGo(routes.newNode("strategy"));
-          else if (target) onGo(routes.newNode(CHILD_TYPE[target.type]!, target.id));
-        }}
-      />
-      <Button className="mt-2" variant="ghost" label={t("common.cancel")} onPress={onClose} />
-    </Sheet>
+    <Card title={t("tree.harmony")}>
+      <Small>{t("tree.harmonyTagline")}</Small>
+      <View role="table" aria-label={t("tree.harmony")} className="mt-4">
+        <View role="row" className="flex-row">
+          <View className="w-24" />
+          {cols.map((c) => (
+            <Text
+              key={c.key}
+              role="columnheader"
+              numberOfLines={1}
+              className="flex-1 text-center font-sans text-xs font-semibold uppercase tracking-widest text-muted"
+            >
+              {c.label}
+            </Text>
+          ))}
+        </View>
+        {TYPES.map((type) => (
+          <View key={type} role="row" className="mt-2 flex-row items-center">
+            <View role="rowheader" className="w-24 flex-row items-center">
+              <Icon name={NODE_ICON[type]} size={16} />
+              <Text className="ml-2 font-sans text-sm text-ink">{termsOf(type)}</Text>
+            </View>
+            {cols.map((c) => {
+              const count = nodes.filter((n) => n.type === type && c.match(n)).length;
+              return (
+                <View
+                  key={c.key}
+                  role="cell"
+                  aria-label={tx("tree.harmonyA11y", { count, term: count === 1 ? termOf(type) : termsOf(type), owner: c.label })}
+                  className="mx-1 flex-1 items-center rounded-2xl bg-paper py-2"
+                >
+                  <Text className="font-serif text-lg text-ink">{count}</Text>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </Card>
   );
 }

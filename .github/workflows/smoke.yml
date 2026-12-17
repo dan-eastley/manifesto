@@ -1,0 +1,46 @@
+# Post-deploy smoke (layer 5): signed-out, read-only checks against every successful
+# Vercel deployment (and production daily). Preview URLs sit behind Vercel's protection:
+# add repo secret VERCEL_AUTOMATION_BYPASS_SECRET to reach them.
+name: Smoke
+
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Base URL to check"
+        required: true
+        default: "https://manifesto-orcin.vercel.app"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: "true"
+      PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.target_url || github.event.deployment_status.environment_url || inputs.url || 'https://manifesto-orcin.vercel.app' }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke ${{ env.PLAYWRIGHT_BASE_URL }}
+        run: npx playwright test --grep @smoke
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

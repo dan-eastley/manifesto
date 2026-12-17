@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { AUTHORS, LEVELS, MEMBER_REFS, NODE_TYPES, OWNERSHIP, RHYTHMS } from "./constants";
 
-export const LIMITS = { name: 80, text: 2000, displayName: 40, manifestoName: 60 } as const;
+export const LIMITS = { name: 80, text: 2000, displayName: 40, manifestoName: 50 } as const;
 
 export const authorSchema = z.enum(AUTHORS);
 export const memberRefSchema = z.enum(MEMBER_REFS);
@@ -23,7 +23,6 @@ export const nodeTextSchema = trimmed(LIMITS.text);
 export const nodeFieldsSchema = z.object({
   name: nodeNameSchema,
   statement: nodeTextSchema.default(""),
-  implication: nodeTextSchema.default(""),
   rationale: nodeTextSchema.default(""),
   ownership: ownershipSchema,
   ownerRef: memberRefSchema.nullable().default(null),
@@ -36,11 +35,24 @@ export const createNodeSchema = nodeFieldsSchema.extend({
   parentId: z.string().uuid().nullable(),
 });
 
+/**
+ * Only the fields the person changed — enables field-level last-write-wins (§4.9).
+ * Spelled out rather than `nodeFieldsSchema.partial()`: zod 4 keeps `.default()`s
+ * under `.partial()`, which would fill unsent fields ("" / null) and overwrite them.
+ */
+export const nodePatchSchema = z.object({
+  name: nodeNameSchema.optional(),
+  statement: nodeTextSchema.optional(),
+  rationale: nodeTextSchema.optional(),
+  ownership: ownershipSchema.optional(),
+  ownerRef: memberRefSchema.nullable().optional(),
+  horizonValue: z.number().int().positive().optional(),
+});
+
 export const updateNodeSchema = z.object({
   author: authorSchema,
   nodeId: z.string().uuid(),
-  /** Only the fields the person changed — enables field-level last-write-wins (§4.9). */
-  patch: nodeFieldsSchema.partial(),
+  patch: nodePatchSchema,
 });
 
 export const removeNodeSchema = z.object({ author: authorSchema, nodeId: z.string().uuid() });

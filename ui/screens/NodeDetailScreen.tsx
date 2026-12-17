@@ -1,11 +1,11 @@
 "use client";
-/** B5 Node Detail (+ advisory presence; soft remove with cascade note). */
+/** B5 Node Detail (+ advisory presence; soft remove with cascade note). v1.2: bullet fields, collapsible "{Term} Activity". */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { t, tx } from "@/config/i18n";
-import { Icon, NODE_ICON } from "../components/icons";
-import { Body, Button, Card, Heading, Small } from "../components/primitives";
+import { Carat, Icon, NODE_ICON } from "../components/icons";
+import { Body, Breadcrumb, Button, Card, Collapsible, Heading, Small, toBullets } from "../components/primitives";
 import { Sheet } from "../components/Sheet";
 import { EmptyState, QueryState } from "../components/states";
 import { useToast } from "../components/Toast";
@@ -30,8 +30,13 @@ export function NodeDetailScreen() {
 
   if (q.isError && domainCode(q.error) === "NOT_FOUND") {
     return (
-      <View className="w-full max-w-content self-center px-5 pt-4">
-        <EmptyState title={t("states.errorTitle")} body={t("node.notFound")} cta={t("empty.checkinsCta")} onCta={() => nav.replace(routes.manifesto)} />
+      <View className="w-full max-w-content self-center px-4 pt-4">
+        <EmptyState
+          title={t("states.errorTitle")}
+          body={t("node.notFound")}
+          cta={t("empty.checkinsCta")}
+          onCta={() => nav.replace(routes.manifesto)}
+        />
       </View>
     );
   }
@@ -41,12 +46,19 @@ export function NodeDetailScreen() {
   const term = d ? termOf(d.node.type) : "";
 
   return (
-    <View className="w-full max-w-content self-center px-5 pb-28 pt-2">
+    <View className="w-full max-w-content self-center px-4 pb-32 pt-4">
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" label={`‹ ${t("node.back")}`} onPress={() => nav.back(routes.manifesto)} />
+        <Button variant="ghost" leadingCarat="back" label={t("node.back")} onPress={() => nav.back(routes.manifesto)} />
         {d ? (
           <View className="flex-row">
-            <Button variant="secondary" label={t("node.edit")} disabled={!online} onPress={() => nav.push(routes.editNode(d.node.id))} className="mr-2" />
+            <Button
+              variant="secondary"
+              leadingCarat="pencil"
+              label={t("node.edit")}
+              disabled={!online}
+              onPress={() => nav.push(routes.editNode(d.node.id))}
+              className="mr-2"
+            />
             <Button variant="ghost" label={t("node.remove")} disabled={!online} onPress={() => setConfirm(true)} />
           </View>
         ) : null}
@@ -55,49 +67,74 @@ export function NodeDetailScreen() {
         {d ? (
           <>
             {d.parent ? (
-              <Pressable role="link" onPress={() => nav.push(routes.node(d.parent!.id))} className="min-h-[32px] justify-center">
-                <Small>{`${termOf(d.parent.type)} · ${d.parent.name}`}</Small>
-              </Pressable>
+              <Breadcrumb label={`${termOf(d.parent.type)} · ${d.parent.name}`} onPress={() => nav.push(routes.node(d.parent!.id))} />
             ) : null}
             <View className="mt-2 flex-row items-center">
               <Icon name={NODE_ICON[d.node.type]} />
               <Small className="ml-2">{ownershipLabel(s.members, d.node.ownership, d.node.ownerRef, s.paired)}</Small>
             </View>
-            <View className="mt-1">
+            <View className="mt-2">
               <Heading>{d.node.name}</Heading>
             </View>
-            <Body muted>{timePhrase(d.node.type, d.node.horizonValue)}</Body>
+            <View className="mt-2 flex-row items-center">
+              <Carat name="calendar" />
+              <Small className="ml-2">{timePhrase(d.node.type, d.node.horizonValue)}</Small>
+            </View>
 
             {presence ? (
-              <View role="status" className="mt-3 rounded-xl bg-sage-soft px-3 py-2">
+              <View role="status" className="mt-4 rounded-2xl bg-sage-soft px-4 py-2">
                 <Small className="text-ink">{t("node.tending", { name: authorLabel(s.members, presence.author), term })}</Small>
               </View>
             ) : null}
 
-            {(["statement", "implication", "rationale"] as const).map((f) => (
-              <View key={f} className="mt-4">
-                <Text role="heading" aria-level={3} className="font-sans text-sm font-semibold text-muted">
-                  {tx(`fields.${f}.label`)}
-                </Text>
-                <Body muted={!d.node[f]} className="mt-1">
-                  {d.node[f] || t("node.emptyField")}
-                </Body>
-              </View>
-            ))}
+            <Card>
+              {(["statement", "rationale"] as const).map((f, i) => {
+                const bullets = toBullets(d.node[f]);
+                return (
+                  <View key={f} className={i ? "mt-4" : ""}>
+                    <Text role="heading" aria-level={2} className="font-sans text-xs font-semibold uppercase tracking-widest text-muted">
+                      {tx(`fields.${f}.label.${d.node.ownership === "individual" ? "individual" : "shared"}`)}
+                    </Text>
+                    {bullets.length ? (
+                      <View role="list" className="mt-2">
+                        {bullets.map((b, j) => (
+                          <View key={j} role="listitem" className="mb-1 flex-row items-start">
+                            <View className="mr-2 pt-1">
+                              <Carat name="bullet" />
+                            </View>
+                            <Body className="flex-1">{b}</Body>
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <Body muted className="mt-2">
+                        {t("node.emptyField")}
+                      </Body>
+                    )}
+                  </View>
+                );
+              })}
+            </Card>
 
             {d.node.type !== "guardrail" ? (
               <Card title={tx(`node.within.${d.node.type}`)}>
                 {d.children.length === 0 ? <Body muted>{tx(`empty.children.${d.node.type}`)}</Body> : null}
                 {d.children.map((c) => (
-                  <Pressable key={c.id} role="link" onPress={() => nav.push(routes.node(c.id))} className="min-h-[44px] flex-row items-center">
-                    <Icon name={NODE_ICON[c.type]} size={18} />
+                  <Pressable
+                    key={c.id}
+                    role="link"
+                    onPress={() => nav.push(routes.node(c.id))}
+                    className="min-h-[48px] flex-row items-center"
+                  >
+                    <Icon name={NODE_ICON[c.type]} size={16} />
                     <Body className="ml-2 flex-1">{c.name}</Body>
-                    <Text className="text-muted">→</Text>
+                    <Carat name="arrow" />
                   </Pressable>
                 ))}
                 <Button
                   className="mt-2"
                   variant="soft"
+                  leadingCarat="plus"
                   disabled={!online}
                   label={tx(`node.addChild.${d.node.type}`)}
                   onPress={() => nav.push(routes.newNode(d.node.type === "strategy" ? "principle" : "guardrail", d.node.id))}
@@ -105,14 +142,17 @@ export function NodeDetailScreen() {
               </Card>
             ) : null}
 
-            <Card title={t("node.history")}>
+            <Collapsible title={t("node.history", { term })}>
               {d.history.length === 0 ? <Body muted>{t("node.historyEmpty")}</Body> : null}
               {d.history.map((h) => (
-                <Small key={h.id} className="mb-1 text-ink">
-                  {`${traceLine(s.members, h, s.activeAuthor)} · ${shortDate(new Date(h.at))}`}
-                </Small>
+                <View key={h.id} className="mb-2 flex-row items-start">
+                  <View className="mr-2 pt-1">
+                    <Carat name="bullet" />
+                  </View>
+                  <Small className="flex-1 text-ink">{`${traceLine(s.members, h, s.activeAuthor)} · ${shortDate(new Date(h.at))}`}</Small>
+                </View>
               ))}
-            </Card>
+            </Collapsible>
           </>
         ) : null}
       </QueryState>
@@ -122,7 +162,7 @@ export function NodeDetailScreen() {
           <Body className="mt-2">{t("remove.body")}</Body>
           {d.descendantCount ? <Body className="mt-2">{t("remove.cascadeNote", { count: d.descendantCount })}</Body> : null}
           <Small className="mt-2">{t("remove.keepNote")}</Small>
-          <View className="mt-4 flex-row">
+          <View className="mt-6 flex-row">
             <Button
               label={t("remove.cta")}
               busy={remove.isPending}

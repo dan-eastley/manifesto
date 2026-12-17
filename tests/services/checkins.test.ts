@@ -22,16 +22,61 @@ const code = async (p: Promise<unknown>) => {
   }
 };
 const TZ = "Europe/London";
-const blank = { statement: "", implication: "", rationale: "" };
+const blank = { statement: "", rationale: "" };
 
 async function garden(clock: Clock) {
   const pair = await makePair(db, clock);
   const s = pair.s1;
-  const h = await createNode(s, { ...blank, author: "together", type: "strategy", parentId: null, name: "Strong Marriage", ownership: "shared", ownerRef: null, horizonValue: 10 });
-  const p = await createNode(s, { ...blank, author: "together", type: "principle", parentId: h.id, name: "Communicate Openly", ownership: "shared", ownerRef: null, horizonValue: 6 });
-  const shared = await createNode(s, { ...blank, author: "together", type: "guardrail", parentId: p.id, name: "No unresolved arguments", ownership: "shared", ownerRef: null, horizonValue: 1 });
-  const mine = await createNode(s, { ...blank, author: "member_one", type: "guardrail", parentId: p.id, name: "Run 3x", ownership: "individual", ownerRef: "member_one", horizonValue: 7 });
-  const theirs = await createNode(s, { ...blank, author: "member_two", type: "guardrail", parentId: p.id, name: "Mindfulness", ownership: "individual", ownerRef: "member_two", horizonValue: 1 });
+  const h = await createNode(s, {
+    ...blank,
+    author: "together",
+    type: "strategy",
+    parentId: null,
+    name: "Strong Marriage",
+    ownership: "shared",
+    ownerRef: null,
+    horizonValue: 10,
+  });
+  const p = await createNode(s, {
+    ...blank,
+    author: "together",
+    type: "principle",
+    parentId: h.id,
+    name: "Communicate Openly",
+    ownership: "shared",
+    ownerRef: null,
+    horizonValue: 6,
+  });
+  const shared = await createNode(s, {
+    ...blank,
+    author: "together",
+    type: "guardrail",
+    parentId: p.id,
+    name: "No unresolved arguments",
+    ownership: "shared",
+    ownerRef: null,
+    horizonValue: 1,
+  });
+  const mine = await createNode(s, {
+    ...blank,
+    author: "member_one",
+    type: "guardrail",
+    parentId: p.id,
+    name: "Run 3x",
+    ownership: "individual",
+    ownerRef: "member_one",
+    horizonValue: 7,
+  });
+  const theirs = await createNode(s, {
+    ...blank,
+    author: "member_two",
+    type: "guardrail",
+    parentId: p.id,
+    name: "Mindfulness",
+    ownership: "individual",
+    ownerRef: "member_two",
+    horizonValue: 1,
+  });
   return { ...pair, h, p, shared, mine, theirs };
 }
 
@@ -44,11 +89,16 @@ describe("check-ins (§2.6–§2.12)", () => {
 
   it("each voice reviews Together + their own Personal; Together reviews Together only", async () => {
     const g = await garden({ at: new Date("2026-03-10T09:00:00Z") });
-    const names = async (author: "member_one" | "member_two" | "together") => (await sessionItems(g.s1, { level: "reflection", author })).items.map((i) => i.name).sort();
+    const names = async (author: "member_one" | "member_two" | "together") =>
+      (await sessionItems(g.s1, { level: "reflection", author })).items.map((i) => i.name).sort();
     expect(await names("member_one")).toEqual(["No unresolved arguments", "Run 3x"]);
     expect(await names("member_two")).toEqual(["Mindfulness", "No unresolved arguments"]);
     expect(await names("together")).toEqual(["No unresolved arguments"]);
-    expect(await code(recordSession(g.s1, { level: "reflection", author: "member_one", timeZone: TZ, entries: [{ nodeId: g.theirs.id, growth: 1 }] }))).toBe("INVALID_INPUT");
+    expect(
+      await code(
+        recordSession(g.s1, { level: "reflection", author: "member_one", timeZone: TZ, entries: [{ nodeId: g.theirs.id, growth: 1 }] }),
+      ),
+    ).toBe("INVALID_INPUT");
   });
 
   it("records weighted scores, upserts within a period, writes one trace, and becomes not-ready", async () => {
@@ -56,7 +106,12 @@ describe("check-ins (§2.6–§2.12)", () => {
     const g = await garden(clock);
     expect((await hub(g.s1, TZ)).find((l) => l.level === "reflection")).toMatchObject({ available: true, ready: true });
 
-    await recordSession(g.s1, { level: "retrospective", author: "member_one", timeZone: TZ, entries: [{ nodeId: g.p.id, growth: -1, answers: { blocker: "time" } }] });
+    await recordSession(g.s1, {
+      level: "retrospective",
+      author: "member_one",
+      timeZone: TZ,
+      entries: [{ nodeId: g.p.id, growth: -1, answers: { blocker: "time" } }],
+    });
     await recordSession(g.s1, { level: "retrospective", author: "member_one", timeZone: TZ, entries: [{ nodeId: g.p.id, growth: 1 }] });
     const rows = await db.select().from(checkins).where(eq(checkins.nodeId, g.p.id));
     expect(rows).toHaveLength(1);
@@ -64,7 +119,16 @@ describe("check-ins (§2.6–§2.12)", () => {
 
     const retro = (await hub(g.s1, TZ)).find((l) => l.level === "retrospective")!;
     expect(retro).toMatchObject({ ready: false, dueDate: "2026-03-17", daysUntil: 7 });
-    expect(await code(recordSession(g.s1, { level: "retrospective", author: "member_one", timeZone: TZ, entries: [{ nodeId: g.p.id, growth: 0, answers: { nope: "x" } }] }))).toBe("INVALID_INPUT");
+    expect(
+      await code(
+        recordSession(g.s1, {
+          level: "retrospective",
+          author: "member_one",
+          timeZone: TZ,
+          entries: [{ nodeId: g.p.id, growth: 0, answers: { nope: "x" } }],
+        }),
+      ),
+    ).toBe("INVALID_INPUT");
   });
 
   it("partner mismatch, wilting and thriving prompts on completion", async () => {
@@ -92,7 +156,9 @@ describe("check-ins (§2.6–§2.12)", () => {
     await recordSession(g.s1, { level: "reflection", author: "member_one", timeZone: TZ, entries: [{ nodeId: g.mine.id, growth: -2 }] });
     expect((await overview(g.s1, TZ)).trends[0]!.position).toBe("below");
     await removeNode(g.s1, { author: "member_one", nodeId: g.mine.id });
-    expect((await sessionItems(g.s1, { level: "reflection", author: "member_one" })).items.map((i) => i.name)).toEqual(["No unresolved arguments"]);
+    expect((await sessionItems(g.s1, { level: "reflection", author: "member_one" })).items.map((i) => i.name)).toEqual([
+      "No unresolved arguments",
+    ]);
     expect((await overview(g.s1, TZ)).trends).toEqual([]);
   });
 

@@ -1,12 +1,16 @@
 "use client";
-/** B11 Activity: "Your story" — grouped by day, filterable by person when paired, load-more. */
+/**
+ * B11 Activity feed — grouped by day, filterable by person when paired, load-more.
+ * Shown as the collapsible "Manifesto Activity" section at the foot of the Manifesto page (v1.2).
+ */
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Author } from "@/config/constants";
 import { t } from "@/config/i18n";
-import { Body, Button, Heading, Segmented, Small } from "../components/primitives";
-import { EmptyState, QueryState } from "../components/states";
+import { Carat } from "./icons";
+import { Body, Button, Segmented, Small } from "./primitives";
+import { QueryState } from "./states";
 import { traceLine } from "../lib/copy";
 import { routes, useNav } from "../platform/nav";
 import { useSession } from "../shell/session";
@@ -16,7 +20,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 
 type Item = inferRouterOutputs<AppRouter>["activity"]["list"]["items"][number];
 
-const MARK = { created: "+", updated: "~", removed: "–", joined: "+", checked_in: "✓" } as const;
+const MARK = { created: "plus", updated: "pencil", removed: "back", joined: "heart", checked_in: "calendar" } as const;
 
 function groupOf(at: Date, now: Date) {
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -27,13 +31,16 @@ function groupOf(at: Date, now: Date) {
   return "activity.earlier" as const;
 }
 
-export function ActivityScreen() {
+export function ActivityFeed() {
   const trpc = useTRPC();
   const nav = useNav();
   const s = useSession();
   const [filter, setFilter] = useState<"all" | Author>("all");
   const q = useInfiniteQuery(
-    trpc.activity.list.infiniteQueryOptions({ author: filter === "all" ? null : filter }, { getNextPageParam: (p) => p.nextCursor ?? undefined }),
+    trpc.activity.list.infiniteQueryOptions(
+      { author: filter === "all" ? null : filter },
+      { getNextPageParam: (p) => p.nextCursor ?? undefined },
+    ),
   );
 
   const groups = useMemo(() => {
@@ -55,17 +62,18 @@ export function ActivityScreen() {
   ];
 
   return (
-    <View className="w-full max-w-content self-center px-5 pb-28 pt-4">
-      <Heading>{t("activity.title")}</Heading>
-      <Body muted>{t("activity.subtitle")}</Body>
-      {s.paired ? <Segmented label={t("activity.title")} value={filter} onChange={setFilter} options={options} /> : null}
+    <View>
+      <Small>{t("activity.subtitle")}</Small>
+      {s.paired ? <Segmented label={t("activity.filterA11y")} value={filter} onChange={setFilter} options={options} /> : null}
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {groups.length === 0 ? (
-          <EmptyState title={t("activity.title")} body={t("empty.activity")} />
+          <Body muted className="mt-4">
+            {t("empty.activity")}
+          </Body>
         ) : (
           groups.map((g, gi) => (
-            <View key={`${g.key}-${gi}`} className="mt-5">
-              <Text role="heading" aria-level={2} className="font-sans text-sm font-semibold uppercase tracking-wide text-muted">
+            <View key={`${g.key}-${gi}`} className="mt-4">
+              <Text role="heading" aria-level={3} className="font-sans text-xs font-semibold uppercase tracking-widest text-muted">
                 {t(g.key)}
               </Text>
               {g.items.map((item) => {
@@ -76,14 +84,22 @@ export function ActivityScreen() {
                     role={linkable ? "link" : undefined}
                     disabled={!linkable}
                     onPress={() => item.nodeId && nav.push(routes.node(item.nodeId))}
-                    className="min-h-[44px] flex-row items-center border-b border-line/60 py-2"
+                    className="min-h-[48px] flex-row items-center border-b border-line py-2"
                   >
-                    <Text aria-hidden className="w-6 text-center font-sans text-moss">
-                      {MARK[item.action]}
-                    </Text>
-                    <View className="flex-1">
+                    <View className="w-6">
+                      <Carat name={MARK[item.action]} />
+                    </View>
+                    <View className="ml-2 flex-1">
                       <Body>{traceLine(s.members, item, s.activeAuthor)}</Body>
-                      <Small>{new Date(item.at).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" })}</Small>
+                      <Small>
+                        {new Date(item.at).toLocaleString(undefined, {
+                          weekday: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </Small>
                     </View>
                   </Pressable>
                 );
@@ -91,7 +107,15 @@ export function ActivityScreen() {
             </View>
           ))
         )}
-        {q.hasNextPage ? <Button className="mt-4" variant="secondary" label={t("activity.showMore")} busy={q.isFetchingNextPage} onPress={() => void q.fetchNextPage()} /> : null}
+        {q.hasNextPage ? (
+          <Button
+            className="mt-4"
+            variant="secondary"
+            label={t("activity.showMore")}
+            busy={q.isFetchingNextPage}
+            onPress={() => void q.fetchNextPage()}
+          />
+        ) : null}
       </QueryState>
     </View>
   );

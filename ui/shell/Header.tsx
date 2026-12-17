@@ -1,14 +1,16 @@
 "use client";
 /**
- * Quiet header: manifesto name + "You're here as…" (two members only, UC-06).
- * Never reads "Editing as"; switching never changes the login.
+ * Sticky top bar on every screen: logo mark + Manifesto name (one line, ellipsis) +
+ * "You're here as…" (two members only, UC-06). Never reads "Editing as"; switching
+ * never changes the login.
  */
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Author } from "@/config/constants";
 import { t } from "@/config/i18n";
 import { Sheet } from "../components/Sheet";
-import { Body, RadioGroup } from "../components/primitives";
+import { Icon } from "../components/icons";
+import { Body, IconPlaceholder, RadioGroup } from "../components/primitives";
 import { authorLabel } from "../lib/copy";
 import { useSession } from "./session";
 
@@ -27,10 +29,13 @@ export function AuthorSwitch() {
         role="button"
         aria-label={t("activeAuthor.switchA11y", { name: current })}
         onPress={() => setOpen(true)}
-        className="min-h-[44px] flex-row items-center"
+        className="ml-2 min-h-[40px] flex-row items-center rounded-full bg-surface px-4"
       >
-        <Text className="font-sans text-sm text-muted">{t("activeAuthor.label")}: </Text>
-        <Text className="font-sans text-sm font-semibold text-ink">{current} ▾</Text>
+        <Text className="font-sans text-xs text-muted">{t("activeAuthor.label")}: </Text>
+        <Text className="font-sans text-xs font-semibold text-ink">{current}</Text>
+        <View className="ml-1">
+          <Icon name="chevronDown" size={16} />
+        </View>
       </Pressable>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("activeAuthor.chooseTitle")}>
         <Body muted className="mt-2">
@@ -53,11 +58,14 @@ export function AuthorSwitch() {
 export function Header() {
   const s = useSession();
   return (
-    <View className="w-full max-w-content self-center flex-row items-center justify-between px-5 pt-4">
-      <Text numberOfLines={1} className="flex-1 font-serif text-base text-moss-deep">
-        {s.membership.manifestoName || t("app.defaultManifestoName")}
-      </Text>
-      <AuthorSwitch />
+    <View className="sticky top-0 z-10 w-full bg-paper">
+      <View className="w-full max-w-content self-center min-h-[56px] flex-row items-center px-4 py-2">
+        <IconPlaceholder size={32} />
+        <Text numberOfLines={1} className="ml-2 flex-1 font-serif text-lg text-ink">
+          {s.membership.manifestoName || t("app.defaultManifestoName")}
+        </Text>
+        <AuthorSwitch />
+      </View>
     </View>
   );
 }

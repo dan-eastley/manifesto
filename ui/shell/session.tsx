@@ -41,7 +41,15 @@ export function useSession() {
 
 const storageKey = (m: Membership, userId: string) => `manifesto:author:${m.manifestoId}:${userId}`;
 
-export function SessionProvider({ user, membership, children }: { user: { id: string; email: string; displayName: string | null }; membership: Membership; children: React.ReactNode }) {
+export function SessionProvider({
+  user,
+  membership,
+  children,
+}: {
+  user: { id: string; email: string; displayName: string | null };
+  membership: Membership;
+  children: React.ReactNode;
+}) {
   const paired = membership.members.length >= 2;
   const [stored, setStored] = useState<Author | null>(null);
   useEffect(() => {

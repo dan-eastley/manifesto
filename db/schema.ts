@@ -23,16 +23,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import {
-  ACTIVITY_ACTIONS,
-  AUTHORS,
-  HORIZON_UNITS,
-  LEVELS,
-  MEMBER_REFS,
-  NODE_TYPES,
-  OWNERSHIP,
-  RHYTHMS,
-} from "../config/constants";
+import { ACTIVITY_ACTIONS, AUTHORS, HORIZON_UNITS, LEVELS, MEMBER_REFS, NODE_TYPES, OWNERSHIP, RHYTHMS } from "../config/constants";
 
 export const nodeType = pgEnum("node_type", NODE_TYPES);
 export const horizonUnit = pgEnum("horizon_unit", HORIZON_UNITS);
@@ -98,7 +89,6 @@ export const nodes = pgTable(
     parentId: uuid("parent_id"),
     name: text("name").notNull(),
     statement: text("statement").notNull().default(""),
-    implication: text("implication").notNull().default(""),
     rationale: text("rationale").notNull().default(""),
     ownership: ownership("ownership").notNull().default("shared"),
     ownerId: uuid("owner_id").references(() => manifestoMembers.id, { onDelete: "set null" }),
@@ -109,7 +99,9 @@ export const nodes = pgTable(
     removedAt: timestamp("removed_at", { withTimezone: true }),
   },
   (t) => [
-    index("nodes_manifesto_type_live_idx").on(t.manifestoId, t.type).where(sql`${t.removedAt} is null`),
+    index("nodes_manifesto_type_live_idx")
+      .on(t.manifestoId, t.type)
+      .where(sql`${t.removedAt} is null`),
     index("nodes_parent_idx").on(t.parentId),
     foreignKey({ columns: [t.parentId], foreignColumns: [t.id], name: "nodes_parent_fk" }).onDelete("cascade"),
     check("nodes_horizon_value_positive", sql`${t.horizonValue} > 0`),
@@ -131,10 +123,7 @@ export const activity = pgTable(
     changes: jsonb("changes").$type<ActivityChanges>(),
     createdAt: createdAt(),
   },
-  (t) => [
-    index("activity_manifesto_created_idx").on(t.manifestoId, t.createdAt),
-    index("activity_node_idx").on(t.nodeId),
-  ],
+  (t) => [index("activity_manifesto_created_idx").on(t.manifestoId, t.createdAt), index("activity_node_idx").on(t.nodeId)],
 );
 
 export type ActivityChanges = {

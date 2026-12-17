@@ -9,7 +9,7 @@ import { memoryEmitter } from "../../server/events";
 import { listActivity } from "../../server/services/activity";
 import { createNode } from "../../server/services/nodes";
 import { currentInvite, generateCode, previewInvite, redeemInvite, regenerateInvite } from "../../server/services/invites";
-import { ensureUser, me, startManifesto } from "../../server/services/onboarding";
+import { ensureUser, me, startManifesto } from "../../server/services/orientation";
 import { makeSolo, makeUser, scopeFor, testDb } from "../helpers/db";
 
 let db: Db;
@@ -26,7 +26,7 @@ const code = async (p: Promise<unknown>) => {
 };
 const raw = (c: string) => inviteCodeSchema.parse(c);
 
-describe("onboarding (§7)", () => {
+describe("orientation (§7)", () => {
   it("needs a display name before starting; one manifesto per person", async () => {
     await ensureUser(db, { id: "nameless", email: "n@example.com" });
     expect(await code(startManifesto(db, "nameless", {}))).toBe("NEEDS_DISPLAY_NAME");
@@ -52,7 +52,18 @@ describe("invites (§7, §9)", () => {
   it("preview → join: solo becomes paired, earlier entries keep their attribution, Together appears", async () => {
     const clock = { at: new Date() };
     const { one, s1 } = await makeSolo(db, clock);
-    const n = await createNode(s1, { author: "member_one", type: "strategy", parentId: null, name: "Be Healthy", statement: "", implication: "", rationale: "", ownership: "individual", ownerRef: "member_one", horizonValue: 5 });
+    const n = await createNode(s1, {
+      author: "member_one",
+      type: "strategy",
+      parentId: null,
+      name: "Be Healthy",
+      statement: "",
+
+      rationale: "",
+      ownership: "individual",
+      ownerRef: "member_one",
+      horizonValue: 5,
+    });
     const invite = (await currentInvite(s1))!;
     const two = await makeUser(db, "Jo");
     expect(await previewInvite(db, two, raw(invite.code))).toEqual({ manifestoName: null, partnerName: "Sam" });
@@ -63,7 +74,18 @@ describe("invites (§7, §9)", () => {
     const paired = await scopeFor(db, one);
     expect(paired.members.map((m) => m.memberRef)).toEqual(["member_one", "member_two"]);
     expect(await currentInvite(paired)).toBeNull();
-    await createNode(paired, { author: "together", type: "strategy", parentId: null, name: "Us", statement: "", implication: "", rationale: "", ownership: "shared", ownerRef: null, horizonValue: 10 });
+    await createNode(paired, {
+      author: "together",
+      type: "strategy",
+      parentId: null,
+      name: "Us",
+      statement: "",
+
+      rationale: "",
+      ownership: "shared",
+      ownerRef: null,
+      horizonValue: 10,
+    });
     const { items } = await listActivity(paired, {});
     expect(items.map((i) => [i.action, i.author])).toEqual([
       ["created", "together"],
@@ -95,7 +117,10 @@ describe("invites (§7, §9)", () => {
     expect(second).not.toBe(first);
     expect(await code(previewInvite(db, joiner, first))).toBe("INVITE_INVALID");
     expect(await previewInvite(db, joiner, second)).toMatchObject({ partnerName: "Sam" });
-    const [row] = await db.select().from(invites).where(and(eq(invites.code, first)));
+    const [row] = await db
+      .select()
+      .from(invites)
+      .where(and(eq(invites.code, first)));
     expect(row?.revokedAt).not.toBeNull();
   });
 

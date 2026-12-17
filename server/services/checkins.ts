@@ -7,12 +7,7 @@
  * A period is never "forced" complete; mismatch/divergence only fire with two voices.
  */
 import { and, desc, eq, gte, inArray, isNull, min, ne, sql } from "drizzle-orm";
-import {
-  LEVELS,
-  LEVEL_NODE_TYPE,
-  type Author,
-  type Level,
-} from "../../config/constants";
+import { LEVELS, LEVEL_NODE_TYPE, type Author, type Level } from "../../config/constants";
 import { QUESTIONS } from "../../config/questions";
 import { checkins, nodes } from "../../db/schema";
 import { fail } from "../errors";
@@ -64,9 +59,7 @@ export async function hub(scope: Scope, timeZone: string): Promise<LevelStatus[]
       lastCheckinDate: last ? localDate(last, timeZone) : null,
       firstNodeDate: first ? localDate(new Date(first), timeZone) : null,
     });
-    const daysUntil = state.dueDate
-      ? Math.max(0, Math.round((Date.parse(state.dueDate) - Date.parse(today)) / 86_400_000))
-      : null;
+    const daysUntil = state.dueDate ? Math.max(0, Math.round((Date.parse(state.dueDate) - Date.parse(today)) / 86_400_000)) : null;
     return { level, ...state, daysUntil };
   });
 }
@@ -88,7 +81,12 @@ export async function sessionItems(scope: Scope, input: { level: Level; author: 
       ownerRef: n.ownerRef,
       parentName: n.parentId ? (byId.get(n.parentId)?.name ?? null) : null,
     }));
-  return { level: input.level, author, items, questions: QUESTIONS[input.level].map((q) => ({ key: q.key, options: q.options.map((o) => o.key) })) };
+  return {
+    level: input.level,
+    author,
+    items,
+    questions: QUESTIONS[input.level].map((q) => ({ key: q.key, options: q.options.map((o) => o.key) })),
+  };
 }
 
 function validateAnswers(level: Level, answers: Record<string, string> | undefined) {
@@ -153,7 +151,15 @@ export async function recordSession(
         });
       events.push({
         type: "checkin.recorded",
-        payload: { manifestoId: scope.manifestoId, level: input.level, nodeId: node.id, author, growth, weightedScore: ws, at: now.toISOString() },
+        payload: {
+          manifestoId: scope.manifestoId,
+          level: input.level,
+          nodeId: node.id,
+          author,
+          growth,
+          weightedScore: ws,
+          at: now.toISOString(),
+        },
       });
     }
     await recordActivity(tx, {

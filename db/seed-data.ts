@@ -8,7 +8,7 @@ import type { Level, MemberRef } from "../config/constants";
 import { memoryEmitter } from "../server/events";
 import { recordSession } from "../server/services/checkins";
 import { createNode, listLiveNodes } from "../server/services/nodes";
-import { ensureUser, setDisplayName, startManifesto } from "../server/services/onboarding";
+import { ensureUser, setDisplayName, startManifesto } from "../server/services/orientation";
 import { loadScope, type Scope } from "../server/services/scope";
 import type { Db } from "./client";
 import { activity, manifestoMembers, manifestos } from "./schema";
@@ -18,7 +18,6 @@ type Path = { name: string; statement: string; root: Root };
 type Horizon = {
   name: string;
   statement: string;
-  implication: string;
   rationale: string;
   owner: MemberRef | null;
   paths: [Path, Path];
@@ -27,69 +26,125 @@ type Horizon = {
 export const SEED: Horizon[] = [
   {
     name: "Strong Marriage",
-    statement: "To have a strong and supportive marriage where we enable each other to be the best person we can.",
-    implication: "Ensuring time to talk; being OK with our differences, our strengths and weaknesses; enabling personal and collective growth.",
+    statement:
+      "To have a strong and supportive marriage where we enable each other to be the best person we can." +
+      "\n" +
+      "Ensuring time to talk; being OK with our differences, our strengths and weaknesses; enabling personal and collective growth.",
     rationale:
       "If we can't talk we build a barrier, and it's the wrong dynamic in front of the kids. We must retain our individuality yet be a shared unit — having each other's backs even at the toughest times.",
     owner: null,
     paths: [
-      { name: "Protect Time Together", statement: "We ring-fence distraction-free time.", root: { name: "One device-free evening together per week", days: 7 } },
-      { name: "Communicate Openly", statement: "We share honestly and promptly, even when hard.", root: { name: "Never go to bed on an unresolved argument", days: 1 } },
+      {
+        name: "Protect Time Together",
+        statement: "We ring-fence distraction-free time.",
+        root: { name: "One device-free evening together per week", days: 7 },
+      },
+      {
+        name: "Communicate Openly",
+        statement: "We share honestly and promptly, even when hard.",
+        root: { name: "Never go to bed on an unresolved argument", days: 1 },
+      },
     ],
   },
   {
     name: "Raise Grounded Children",
-    statement: "To raise children who are kind, resilient, curious, and secure in who they are.",
-    implication: "Consistent parenting, shared values, modelling the behaviour we want to see, presence over perfection.",
+    statement:
+      "To raise children who are kind, resilient, curious, and secure in who they are." +
+      "\n" +
+      "Consistent parenting, shared values, modelling the behaviour we want to see, presence over perfection.",
     rationale: "Our children learn more from what we do than what we say; a united, grounded home lets them thrive.",
     owner: null,
     paths: [
-      { name: "Parent as a United Front", statement: "Aligned decisions; back each other up.", root: { name: "Never undermine the other parent in front of the children", days: 1 } },
-      { name: "Be Present", statement: "Full attention at key daily moments.", root: { name: "Devices away during family mealtimes", days: 1 } },
+      {
+        name: "Parent as a United Front",
+        statement: "Aligned decisions; back each other up.",
+        root: { name: "Never undermine the other parent in front of the children", days: 1 },
+      },
+      {
+        name: "Be Present",
+        statement: "Full attention at key daily moments.",
+        root: { name: "Devices away during family mealtimes", days: 1 },
+      },
     ],
   },
   {
     name: "Build Financial Security Together",
-    statement: "To build a stable foundation that gives our family freedom, choice, and resilience.",
-    implication: "Shared visibility of finances, living within our means, saving consistently, spending aligned to our values.",
+    statement:
+      "To build a stable foundation that gives our family freedom, choice, and resilience." +
+      "\n" +
+      "Shared visibility of finances, living within our means, saving consistently, spending aligned to our values.",
     rationale: "Money stress strains relationships; security buys options and reduces conflict.",
     owner: null,
     paths: [
-      { name: "Decide Money Together", statement: "Significant decisions made jointly.", root: { name: "Discuss any spend over an agreed threshold before committing", days: 1 } },
-      { name: "Save Consistently", statement: "Pay our future selves first.", root: { name: "Transfer to savings every month without fail", days: 30 } },
+      {
+        name: "Decide Money Together",
+        statement: "Significant decisions made jointly.",
+        root: { name: "Discuss any spend over an agreed threshold before committing", days: 1 },
+      },
+      {
+        name: "Save Consistently",
+        statement: "Pay our future selves first.",
+        root: { name: "Transfer to savings every month without fail", days: 30 },
+      },
     ],
   },
   {
     name: "Be Healthy",
-    statement: "To live a healthy, active lifestyle, day and night, weekday and weekend, all year and on holidays.",
-    implication: "Time for regular exercise, quality food, and mindfulness.",
+    statement:
+      "To live a healthy, active lifestyle, day and night, weekday and weekend, all year and on holidays." +
+      "\n" +
+      "Time for regular exercise, quality food, and mindfulness.",
     rationale: "To live longer, support my children as I age, stave off injury and lethargy, and keep a well-functioning brain.",
     owner: "member_one",
     paths: [
-      { name: "Exercise Regularly", statement: "Consistent movement, strength, and stamina.", root: { name: "Run at least 3 times per week", days: 7 } },
+      {
+        name: "Exercise Regularly",
+        statement: "Consistent movement, strength, and stamina.",
+        root: { name: "Run at least 3 times per week", days: 7 },
+      },
       { name: "Eat Well", statement: "Mostly quality, unprocessed food.", root: { name: "No takeaways on weeknights", days: 1 } },
     ],
   },
   {
     name: "Grow Professionally",
-    statement: "To keep growing in capability and impact, without sacrificing what matters most.",
-    implication: "Deliberate learning, seeking challenge, and boundaries so work serves life.",
+    statement:
+      "To keep growing in capability and impact, without sacrificing what matters most." +
+      "\n" +
+      "Deliberate learning, seeking challenge, and boundaries so work serves life.",
     rationale: "Growth keeps work meaningful and secures options; boundaries keep it from consuming everything.",
     owner: "member_one",
     paths: [
-      { name: "Keep Learning", statement: "Continuous investment in skills.", root: { name: "Spend at least 2 hours learning each week", days: 7 } },
-      { name: "Protect Boundaries", statement: "Work has a defined place.", root: { name: "No work emails after 6pm on weekdays", days: 1 } },
+      {
+        name: "Keep Learning",
+        statement: "Continuous investment in skills.",
+        root: { name: "Spend at least 2 hours learning each week", days: 7 },
+      },
+      {
+        name: "Protect Boundaries",
+        statement: "Work has a defined place.",
+        root: { name: "No work emails after 6pm on weekdays", days: 1 },
+      },
     ],
   },
   {
     name: "Cultivate Inner Calm",
-    statement: "To live with a calmer, more present mind, less ruled by stress and reactivity.",
-    implication: "Daily practices that build stillness; noticing triggers early.",
+    statement:
+      "To live with a calmer, more present mind, less ruled by stress and reactivity." +
+      "\n" +
+      "Daily practices that build stillness; noticing triggers early.",
     rationale: "A calm mind makes me a better partner and parent, and lets me enjoy the life we're building.",
     owner: "member_two",
     paths: [
-      { name: "Practice Mindfulness", statement: "Daily space for stillness.", root: { name: "10 minutes of mindfulness every day", days: 1 } },
-      { name: "Protect Rest", statement: "Prioritise sleep and genuine downtime.", root: { name: "In bed by 10:30pm on weeknights", days: 1 } },
+      {
+        name: "Practice Mindfulness",
+        statement: "Daily space for stillness.",
+        root: { name: "10 minutes of mindfulness every day", days: 1 },
+      },
+      {
+        name: "Protect Rest",
+        statement: "Prioritise sleep and genuine downtime.",
+        root: { name: "In bed by 10:30pm on weeknights", days: 1 },
+      },
     ],
   },
 ];
@@ -135,7 +190,9 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
     await setDisplayName(db, m.id, m.displayName);
   }
   const { manifestoId } = await startManifesto(db, one.id, { name: "Our Manifesto", rhythm: "steady" });
-  await db.insert(manifestoMembers).values({ manifestoId, userId: two.id, memberRef: "member_two", joinedAt: new Date(start.getTime() + DAY) });
+  await db
+    .insert(manifestoMembers)
+    .values({ manifestoId, userId: two.id, memberRef: "member_two", joinedAt: new Date(start.getTime() + DAY) });
   await db.insert(activity).values({ manifestoId, action: "joined", author: "member_two", createdAt: new Date(start.getTime() + DAY) });
 
   const scopeAt = async (at: Date, userId = one.id): Promise<Scope> => ({ ...(await loadScope(db, userId, emit)), now: () => at });
@@ -151,7 +208,6 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
       parentId: null,
       name: h.name,
       statement: h.statement,
-      implication: h.implication,
       rationale: h.rationale,
       ownership,
       ownerRef: h.owner,
@@ -164,7 +220,6 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
         parentId: horizon.id,
         name: p.name,
         statement: p.statement,
-        implication: "",
         rationale: "",
         ownership,
         ownerRef: h.owner,
@@ -175,8 +230,7 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
         type: "guardrail",
         parentId: path.id,
         name: p.root.name,
-        statement: "",
-        implication: "",
+        statement: "" + "\n" + "",
         rationale: "",
         ownership,
         ownerRef: h.owner,
