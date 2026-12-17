@@ -78,11 +78,14 @@ export function Card({
   children,
   className = "",
   plant,
+  footer,
 }: {
   title?: string;
   children: ReactNode;
   className?: string;
   plant?: PlantName;
+  /** Full-width content under the plant row (e.g. a chart that needs the card's whole width). */
+  footer?: ReactNode;
 }) {
   const body = (
     <>
@@ -104,6 +107,7 @@ export function Card({
       ) : (
         body
       )}
+      {footer}
     </View>
   );
 }

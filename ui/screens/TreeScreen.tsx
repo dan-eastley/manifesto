@@ -13,6 +13,7 @@ import { t, tx } from "@/config/i18n";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { Icon, NODE_ICON } from "../components/icons";
 import { Body, Button, Card, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
+import { ShareBar, ShareSwatch, type ShareKind } from "../components/ShareBar";
 import { EmptyState, QueryState } from "../components/states";
 import { ownershipLabel, termOf, termsOf, timePhrase } from "../lib/copy";
 import { routes, useNav, useSearchParam } from "../platform/nav";
@@ -176,9 +177,10 @@ const TYPES: NodeType[] = ["strategy", "principle", "guardrail"];
 function Harmony({ nodes }: { nodes: TNode[] }) {
   const s = useSession();
   // Together, then Personal broken down per member, each named (v1.3).
-  const cols: { key: string; kicker: string; label: string; a11y: string; match: (n: TNode) => boolean }[] = [
+  const cols: { key: string; kind: ShareKind; kicker: string; label: string; a11y: string; match: (n: TNode) => boolean }[] = [
     {
       key: "together",
+      kind: "together",
       kicker: "",
       label: t("tree.harmonyTogether"),
       a11y: t("tree.harmonyTogether"),
@@ -186,6 +188,7 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
     },
     ...s.members.map((m) => ({
       key: m.memberRef,
+      kind: "personal" as const,
       kicker: t("tree.harmonyPersonal"),
       label: m.displayName,
       a11y: t("ownership.personalOf", { name: m.displayName }),
@@ -195,6 +198,9 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
   return (
     <Card title={t("tree.harmony")}>
       <Small>{t("tree.harmonyTagline")}</Small>
+      <View className="mt-4">
+        <ShareBar parts={cols.map((c) => ({ key: c.key, kind: c.kind, count: nodes.filter(c.match).length }))} />
+      </View>
       <View role="table" aria-label={t("tree.harmony")} className="mt-4">
         <View role="row" className="flex-row items-end pb-2">
           <View className="w-24" />
@@ -205,9 +211,12 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
                   {c.kicker}
                 </Text>
               ) : null}
-              <Text numberOfLines={1} className="font-sans text-xs font-semibold text-ink">
-                {c.label}
-              </Text>
+              <View className="flex-row items-center">
+                <ShareSwatch kind={c.kind} />
+                <Text numberOfLines={1} className="ml-1 font-sans text-xs font-semibold text-ink">
+                  {c.label}
+                </Text>
+              </View>
             </View>
           ))}
         </View>

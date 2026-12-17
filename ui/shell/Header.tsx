@@ -1,6 +1,6 @@
 "use client";
 /**
- * Sticky top bar on every screen: logo mark + Manifesto name (one line, ellipsis) +
+ * Sticky full-width top bar on every screen (a quiet surface band, like the tab bar): logo mark + Manifesto name (one line, ellipsis) +
  * "You're here as…" (two members only, UC-06). Never reads "Editing as"; switching
  * never changes the login.
  */
@@ -30,7 +30,7 @@ export function AuthorSwitch() {
         role="button"
         aria-label={t("activeAuthor.switchA11y", { name: current })}
         onPress={() => setOpen(true)}
-        className="ml-2 min-h-[40px] flex-row items-center rounded-full bg-surface px-4"
+        className="ml-2 min-h-[40px] flex-row items-center rounded-full bg-paper px-4"
       >
         <Text className="font-sans text-xs text-muted">{t("activeAuthor.label")}: </Text>
         <Text className="font-sans text-xs font-semibold text-ink">{current}</Text>
@@ -59,7 +59,7 @@ export function AuthorSwitch() {
 export function Header() {
   const s = useSession();
   return (
-    <View className="sticky top-0 z-10 w-full bg-paper">
+    <View className="sticky top-0 z-10 w-full border-b border-line bg-surface">
       <View className="w-full max-w-content self-center min-h-[56px] flex-row items-center px-4 py-2">
         <Logo size={32} />
         <Text numberOfLines={1} className="ml-2 flex-1 font-serif text-lg text-ink">

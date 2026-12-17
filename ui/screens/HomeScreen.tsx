@@ -102,17 +102,7 @@ export function HomeScreen() {
             ) : null}
 
             {d.trends.length ? (
-              <Card title={t("home.growingTitle")} plant="growing">
-                {d.trends.map((series) => (
-                  <View key={series.key} className="mb-3">
-                    <View className="flex-row justify-between">
-                      <Small className="font-semibold text-ink">{seriesLabel(series.key)}</Small>
-                      <Small>{tx(`home.position.${series.position}`)}</Small>
-                    </View>
-                    <Sparkline shape={series.shape} a11yLabel={`${seriesLabel(series.key)}: ${tx(`home.position.${series.position}`)}`} />
-                  </View>
-                ))}
-              </Card>
+              <GrowingCard trends={d.trends} label={seriesLabel} />
             ) : (
               <Card title={t("home.growingTitle")} plant="growing">
                 <Body muted>{t("home.growingEmpty")}</Body>
@@ -148,5 +138,48 @@ export function HomeScreen() {
         ) : null}
       </QueryState>
     </Page>
+  );
+}
+
+type Trend = { key: string; shape: number[]; position: string };
+
+/**
+ * "How we're growing": the Home page's one rich moment (DECISIONS P-6). "Us" is drawn as a small
+ * landscape across the card; Together and each person follow as quieter hills. Shape only.
+ */
+function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) => string }) {
+  const [lead, ...rest] = trends;
+  if (!lead) return null;
+  const position = (s: Trend) => tx(`home.position.${s.position}`);
+  return (
+    <Card
+      title={t("home.growingTitle")}
+      plant="growing"
+      footer={
+        <>
+          <View className="mt-4">
+            <Sparkline variant="hero" shape={lead.shape} a11yLabel={`${label(lead.key)}: ${position(lead)}`} />
+          </View>
+          {rest.map((series) => (
+            <View key={series.key} className="mt-4 border-t border-line pt-4">
+              <View className="flex-row items-baseline justify-between">
+                <Small className="font-semibold text-ink">{label(series.key)}</Small>
+                <Small>{position(series)}</Small>
+              </View>
+              <View className="mt-2">
+                <Sparkline
+                  shape={series.shape}
+                  tone={series.key === "together" ? "together" : "personal"}
+                  a11yLabel={`${label(series.key)}: ${position(series)}`}
+                />
+              </View>
+            </View>
+          ))}
+        </>
+      }
+    >
+      <Body className="text-ink">{label(lead.key)}</Body>
+      <Small>{position(lead)}</Small>
+    </Card>
   );
 }
