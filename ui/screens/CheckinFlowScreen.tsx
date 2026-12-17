@@ -182,14 +182,14 @@ function Flow({ level }: { level: Level }) {
   return (
     <Wrap>
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" leadingCarat="back" label={t("checkins.close")} onPress={close} />
+        <Button variant="ghost" leadingCarat="close" label={t("checkins.close")} onPress={close} />
         <View className="flex-row items-center">
           <Text className="font-serif text-lg text-ink">{levelName(level)}</Text>
           <Pressable
             role="button"
             aria-label={t("checkins.helpA11y", { level: levelName(level) })}
             onPress={() => setHelp(true)}
-            className="ml-2 h-8 w-8 items-center justify-center rounded-full bg-sage-soft"
+            className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-sage-soft"
           >
             <Icon name="help" size={20} />
           </Pressable>
@@ -341,7 +341,11 @@ function Flow({ level }: { level: Level }) {
             </View>
 
             <View className="mt-4 flex-row items-center justify-between">
-              <Button variant="ghost" label={t("checkins.backOne")} disabled={draft.step === 0} onPress={() => go(-1)} />
+              {draft.step > 0 ? (
+                <Button variant="ghost" leadingCarat="back" label={t("checkins.backOne")} onPress={() => go(-1)} />
+              ) : (
+                <View />
+              )}
               {level === "reflection" && lastTap !== null ? (
                 <Button
                   variant="ghost"

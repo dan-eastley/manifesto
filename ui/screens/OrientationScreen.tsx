@@ -71,15 +71,7 @@ export function OrientationScreen() {
     }
   }, [step, preview.isError, preview.error]);
 
-  if (!step) {
-    return (
-      <View className="w-full flex-1 px-4 pt-8">
-        <View className="w-full max-w-[480px] self-center">
-          <Skeleton />
-        </View>
-      </View>
-    );
-  }
+  if (!step) return <OrientationLoading />;
 
   const rhythmOptions = RHYTHMS.map((r) => ({
     value: r,
@@ -89,7 +81,7 @@ export function OrientationScreen() {
   }));
 
   return (
-    <View className="w-full flex-1 px-4 pb-16 pt-8">
+    <View className="w-full flex-1 px-4 pb-64 pt-8">
       <View className="w-full max-w-[480px] self-center">
         {step === "name" && (
           <>
@@ -158,7 +150,7 @@ export function OrientationScreen() {
             <PageTitle title={t("orientation.startTitle")} tagline={t("orientation.startTagline")} />
             <TextField
               label={t("orientation.nameIt")}
-              helper={`${t("orientation.nameItHelper")} ${t("orientation.nameLimit", { max: LIMITS.manifestoName })}`}
+              helper={t("orientation.nameItHelper", { max: LIMITS.manifestoName })}
               value={manifestoName}
               onChangeText={setManifestoName}
               maxLength={LIMITS.manifestoName}
@@ -276,6 +268,17 @@ export function OrientationScreen() {
             }}
           />
         )}
+      </View>
+    </View>
+  );
+}
+
+/** Shown while sign-in settles: a calm skeleton rather than a blank page. */
+export function OrientationLoading() {
+  return (
+    <View className="w-full flex-1 px-4 pt-8">
+      <View className="w-full max-w-[480px] self-center">
+        <Skeleton />
       </View>
     </View>
   );

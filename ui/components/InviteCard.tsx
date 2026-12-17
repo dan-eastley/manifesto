@@ -58,8 +58,9 @@ export function InviteCard({ members, title }: { members?: { displayName: string
             <Text selectable className="font-serif text-3xl tracking-widest text-ink">
               {invite.code}
             </Text>
-            <Small className="mt-1">{t("invite.meta")}</Small>
-            <Small>{t("invite.expires", { date: new Date(invite.expiresAt).toLocaleDateString() })}</Small>
+            <Small className="mt-1">
+              {t("invite.meta", { date: new Date(invite.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) })}
+            </Small>
             <View className="mt-4 flex-row">
               <Button variant="secondary" label={copied ? t("invite.copied") : t("invite.copy")} onPress={copy} className="mr-2" />
               <Button variant="secondary" label={t("invite.share")} carat="arrow" onPress={share} />

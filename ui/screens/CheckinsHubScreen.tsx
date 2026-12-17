@@ -11,7 +11,7 @@ import { t, tx } from "@/config/i18n";
 import type { Author } from "@/config/constants";
 import { ActivityRow } from "../components/ActivityFeed";
 import { Icon, LEVEL_ICON } from "../components/icons";
-import { Body, Button, Card, Collapsible, Page, PageTitle, RadioGroup, Small } from "../components/primitives";
+import { Body, Button, Card, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
 import { EmptyState, QueryState } from "../components/states";
 import { levelName, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
@@ -40,7 +40,7 @@ export function CheckinsHubScreen() {
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()}>
         {levels.length === 0 ? (
           <EmptyState
-            title={t("checkins.title")}
+            title={t("empty.checkinsTitle")}
             body={t("empty.checkins")}
             cta={t("empty.checkinsCta")}
             onCta={() => nav.push(routes.manifesto)}
@@ -52,19 +52,18 @@ export function CheckinsHubScreen() {
                 <Text role="heading" aria-level={2} className="font-serif text-lg text-ink">
                   {t("checkins.voiceTitle")}
                 </Text>
-                <RadioGroup<Author>
+                <Segmented<Author>
                   label={t("checkins.voiceTitle")}
                   value={s.activeAuthor}
                   onChange={(v) => s.setActiveAuthor(v)}
                   options={[
-                    { value: "together", label: t("checkins.voiceTogether"), description: t("checkins.voiceTogetherDesc") },
-                    ...s.members.map((m) => ({
-                      value: m.memberRef as Author,
-                      label: t("checkins.voiceMe", { name: m.displayName }),
-                      description: t("checkins.voiceMeDesc"),
-                    })),
+                    { value: "together", label: t("checkins.voiceTogether") },
+                    ...s.members.map((m) => ({ value: m.memberRef as Author, label: t("checkins.voiceMe", { name: m.displayName }) })),
                   ]}
                 />
+                <Small className="mt-2 px-2">
+                  {s.activeAuthor === "together" ? t("checkins.voiceTogetherDesc") : t("checkins.voiceMeDesc")}
+                </Small>
               </View>
             ) : null}
             {levels.map((l) => (

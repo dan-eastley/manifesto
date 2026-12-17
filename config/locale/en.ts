@@ -39,7 +39,11 @@ export const en = {
   },
 
   fields: {
-    name: { label: "Name", helper: "Give it a short, clear name", example: 'e.g. "Communicate Openly"' },
+    name: {
+      label: "Name",
+      helper: "Give it a short, clear name",
+      example: { strategy: "e.g. A calm, open home", principle: "e.g. Communicate openly", guardrail: "e.g. Phones away at dinner" },
+    },
     statement: {
       label: { shared: "What this means for us", individual: "What this means for me" },
       helper: "What this looks like in everyday life, in your own words",
@@ -240,11 +244,10 @@ export const en = {
     join: "Join existing Manifesto",
     startDesc: "Create a shared space and invite your partner",
     joinDesc: "Use the code your partner shared with you",
-    nameIt: "Name it?",
-    nameItHelper: "You can always change this later",
+    nameIt: "Name your Manifesto",
+    nameItHelper: "You can change this later · up to {max} characters",
     chooseRhythm: "Choose a Rhythm",
     rhythmHelper: "How often you'd like gentle Check-Ins. Change it any time",
-    nameLimit: "Up to {max} characters",
     create: "Create",
     joinTitle: "Join a Manifesto",
     joinTagline: "Two equals, tending one shared space",
@@ -298,8 +301,7 @@ export const en = {
     title: "Invite your partner",
     body: "Share this code, or let them scan it from their phone",
     code: "Code",
-    meta: "Single-use · expires in 5 days",
-    expires: "Expires {date}",
+    meta: "Single use · expires {date}",
     copy: "Copy",
     copied: "Copied",
     share: "Share",
@@ -376,6 +378,7 @@ export const en = {
     tending: "{name} is tending this {term} right now",
     notFound: "This entry isn't here any more. It may have been removed",
     emptyField: "Not written yet",
+    addField: "Add a few words",
   },
 
   editor: {
@@ -517,7 +520,7 @@ export const en = {
     editA11y: "Edit {field}",
     howItWorks: "How Manifesto works",
     members: "Members",
-    invite: "Invite partner / code",
+    invite: "Invite your partner",
     rhythm: "Rhythm",
     futureOnlyNote: "Changes affect future Check-Ins only",
     about: "About",
@@ -542,9 +545,10 @@ export const en = {
 
   empty: {
     home: "Plant the first thing that matters",
-    tree: "Nothing planted yet",
+    tree: "Start with a Horizon, the big thing you're growing toward",
     treeCta: "Plant a Horizon",
     treeTitle: "Nothing here yet",
+    checkinsTitle: "Nothing to check in on yet",
     checkins: "Once you've planted a few Roots, Paths and Horizons, gentle Check-Ins appear here",
     checkinsCta: "Go to your Manifesto",
     activity: "Nothing's grown here yet. It starts when you plant something",

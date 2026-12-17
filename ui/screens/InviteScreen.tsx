@@ -19,8 +19,17 @@ export function InviteScreen() {
         label={t("common.back")}
         onPress={() => nav.back(routes.settings)}
       />
-      <PageTitle title={t("invite.title")} tagline={t("orientation.inviteTagline")} />
-      <InviteCard members={s.members} />
+      {s.paired && s.members.length >= 2 ? (
+        <PageTitle
+          title={t("invite.paired")}
+          tagline={t("invite.pairedBody", { a: s.members[0]!.displayName, b: s.members[1]!.displayName })}
+        />
+      ) : (
+        <>
+          <PageTitle title={t("invite.title")} tagline={t("orientation.inviteTagline")} />
+          <InviteCard members={s.members} />
+        </>
+      )}
     </View>
   );
 }

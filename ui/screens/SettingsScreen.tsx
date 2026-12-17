@@ -134,8 +134,7 @@ export function SettingsScreen() {
 
       <Button
         className="mt-6 self-center"
-        variant="secondary"
-        carat="arrow"
+        variant="ghost"
         label={t("settings.signOut")}
         onPress={() => void signOut({ redirectUrl: routes.welcome })}
       />

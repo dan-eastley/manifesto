@@ -287,7 +287,7 @@ function Editor({
 
       <TextField
         label={t("fields.name.label")}
-        example={t("fields.name.example")}
+        example={tx(`fields.name.example.${type}`)}
         value={form.name}
         onChangeText={(v) => set("name", v.replace(/\n/g, " "))}
         error={errors.name}

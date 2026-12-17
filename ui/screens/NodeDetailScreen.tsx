@@ -106,6 +106,15 @@ export function NodeDetailScreen() {
                           </View>
                         ))}
                       </View>
+                    ) : online ? (
+                      <Pressable
+                        role="link"
+                        onPress={() => nav.push(routes.editNode(d.node.id))}
+                        className="mt-1 min-h-[44px] flex-row items-center self-start"
+                      >
+                        <Carat name="plus" />
+                        <Text className="ml-2 font-sans text-base text-moss-deep">{t("node.addField")}</Text>
+                      </Pressable>
                     ) : (
                       <Body muted className="mt-2">
                         {t("node.emptyField")}
@@ -164,6 +173,7 @@ export function NodeDetailScreen() {
           <Small className="mt-2">{t("remove.keepNote")}</Small>
           <View className="mt-6 flex-row">
             <Button
+              variant="danger"
               label={t("remove.cta")}
               busy={remove.isPending}
               className="mr-2"

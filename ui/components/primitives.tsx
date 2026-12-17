@@ -120,7 +120,7 @@ export function IconPlaceholder({ size = 24, className = "" }: { size?: 24 | 32 
 type ButtonProps = {
   label: string;
   onPress?: () => void;
-  variant?: "primary" | "secondary" | "ghost" | "soft";
+  variant?: "primary" | "secondary" | "ghost" | "soft" | "danger";
   disabled?: boolean;
   busy?: boolean;
   a11yLabel?: string;
@@ -133,7 +133,11 @@ type ButtonProps = {
   className?: string;
 };
 
-/** ≥48px touch target, keyboard-focusable, labelled. Visible label is ALL CAPS; the a11y name keeps its case. */
+/**
+ * ≥48px touch target, keyboard-focusable, labelled. One primary per view: deep moss, so the
+ * next step is never in doubt. Secondary and soft are the quieter landscape greens; danger
+ * is reserved for removing things.
+ */
 export function Button({
   label,
   onPress,
@@ -146,15 +150,16 @@ export function Button({
   leadingCarat,
   className = "",
 }: ButtonProps) {
-  const base = "min-h-[48px] flex-row items-center justify-center rounded-full px-4";
+  const base = "min-h-[48px] flex-row items-center justify-center rounded-full px-4 transition-opacity active:opacity-80";
   const styles = {
-    // Two landscape greens: the deeper one leads, the lighter one supports. No borders.
-    primary: "bg-sage-deep",
+    primary: "bg-moss",
     secondary: "bg-sage",
     ghost: "bg-transparent px-2",
     soft: "bg-sage-soft",
+    danger: "bg-earth-soft",
   }[variant];
-  const text = variant === "ghost" ? "text-moss-deep" : "text-ink";
+  const text = { primary: "text-surface", ghost: "text-moss-deep", danger: "text-earth" }[variant as string] ?? "text-ink";
+  const caratColor = variant === "primary" ? C.surface : variant === "danger" ? C.earth : undefined;
   const off = disabled || busy;
   return (
     <Pressable
@@ -168,13 +173,13 @@ export function Button({
       {icon ? <View className="mr-2">{icon}</View> : null}
       {leadingCarat ? (
         <View className="mr-2">
-          <Carat name={leadingCarat} color={variant === "primary" ? C.ink : undefined} />
+          <Carat name={leadingCarat} color={caratColor} />
         </View>
       ) : null}
       <Text className={`font-sans text-sm font-semibold ${text}`}>{label}</Text>
       {carat ? (
         <View className="ml-2">
-          <Carat name={carat} color={variant === "primary" ? C.ink : undefined} />
+          <Carat name={carat} color={caratColor} />
         </View>
       ) : null}
     </Pressable>
