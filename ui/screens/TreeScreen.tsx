@@ -1,6 +1,6 @@
 "use client";
 /**
- * B4 Manifesto / Tree: empty · populated · large (collapse with counts). Organic connectors, not an org chart.
+ * B4 Manifesto / Tree: empty · populated · large (collapse with counts). Simple vertical connectors, not an org chart.
  * v1.2: "+" adds directly (Horizon → Path, Path → Root; top Add → Horizon), "Manifesto Harmony"
  * stats, and the activity feed as a collapsible section at the foot.
  */
@@ -68,11 +68,7 @@ export function TreeScreen() {
     const childType = CHILD_TYPE[n.type];
     const dim = filter !== "all" && !matches(n, filter);
     return (
-      <View
-        key={n.id}
-        className={depth === 0 ? "mt-4 rounded-3xl bg-surface p-2" : "ml-4 border-l-2 border-sage pl-2 pt-2"}
-        style={depth ? { borderBottomLeftRadius: 16 } : undefined}
-      >
+      <View key={n.id} className={depth === 0 ? "mt-4 rounded-3xl bg-surface p-2" : "ml-4 border-l-2 border-sage pl-2 pt-2"}>
         <View className="flex-row items-center">
           {n.children.length ? (
             <Pressable

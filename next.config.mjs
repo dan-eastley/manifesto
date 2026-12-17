@@ -23,6 +23,7 @@ const nextConfig = {
     "nativewind",
     "react-native-css-interop",
     "react-native-svg",
+    "lucide-react-native",
     "react-native-safe-area-context",
     "react-native-reanimated",
   ],

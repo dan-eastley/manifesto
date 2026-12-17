@@ -8,9 +8,18 @@ import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { t } from "@/config/i18n";
-import { Icon } from "../components/icons";
+import { HeartHandshake, Sprout, Sunrise } from "lucide-react-native";
+import { C } from "@/ui/palette";
+import { Logo } from "../components/Logo";
 import { Body, Button, Heading, Small, TextField } from "../components/primitives";
 import { routes, useNav } from "../platform/nav";
+
+/** What Manifesto is, in three lines — each with its Lucide carat. */
+const WELCOME_POINTS = [
+  { key: "aim", Glyph: Sunrise },
+  { key: "tend", Glyph: Sprout },
+  { key: "talk", Glyph: HeartHandshake },
+] as const;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_SECONDS = 30;
@@ -141,14 +150,21 @@ export function WelcomeScreen() {
         {step === "email" ? (
           <>
             <View className="items-center">
-              <Icon name="root" size={44} />
+              <Logo size={56} />
               <View className="mt-3">
                 <Heading>{t("welcome.title")}</Heading>
               </View>
               <Body className="mt-3 text-center">{t("welcome.tagline")}</Body>
-              <Body muted className="text-center">
-                {t("welcome.privacy")}
-              </Body>
+            </View>
+            <View role="list" className="mt-6">
+              {WELCOME_POINTS.map(({ key, Glyph }) => (
+                <View key={key} role="listitem" className="mt-3 flex-row items-start">
+                  <View aria-hidden className="mr-3 mt-0.5">
+                    <Glyph size={20} color={C.mossDeep} strokeWidth={1.8} />
+                  </View>
+                  <Body className="flex-1">{t(`welcome.points.${key}`)}</Body>
+                </View>
+              ))}
             </View>
             <TextField
               label={t("welcome.emailLabel")}
