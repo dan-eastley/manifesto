@@ -15,6 +15,13 @@ import { routes, useNav } from "../platform/nav";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_SECONDS = 30;
 
+/** Clerk's machine-readable error code, from either an API response error or a plain ClerkError. */
+function clerkCode(err: unknown): string {
+  if (isClerkAPIResponseError(err)) return err.errors[0]?.code ?? "";
+  if (err && typeof err === "object" && "code" in err && typeof err.code === "string") return err.code;
+  return "";
+}
+
 /** Friendly copy for the person; the real cause goes to the console for debugging. */
 function messageFor(err: unknown, stage: string): string {
   if (isClerkAPIResponseError(err)) {
@@ -22,21 +29,25 @@ function messageFor(err: unknown, stage: string): string {
   } else {
     console.error(`[welcome] ${stage} failed:`, err);
   }
-  if (isClerkAPIResponseError(err)) {
-    const code = err.errors[0]?.code ?? "";
-    if (code === "form_code_incorrect") return t("welcome.codeMismatch");
-    if (code === "verification_expired") return t("welcome.codeExpired");
-    if (code.includes("too_many") || err.status === 429) return t("welcome.tooMany");
-    if (code === "form_param_format_invalid" || code === "form_identifier_invalid") return t("welcome.invalidEmail");
-  }
+  const code = clerkCode(err);
+  if (code === "form_code_incorrect") return t("welcome.codeMismatch");
+  if (code === "verification_expired") return t("welcome.codeExpired");
+  if (code.includes("too_many") || (isClerkAPIResponseError(err) && err.status === 429)) return t("welcome.tooMany");
+  if (code === "form_param_format_invalid" || code === "form_identifier_invalid") return t("welcome.invalidEmail");
   return t("welcome.generic");
+}
+
+/** Core 3 methods resolve to `{ error }` instead of throwing; turn that back into a throw. */
+async function ok(call: Promise<{ error: unknown }>) {
+  const { error } = await call;
+  if (error) throw error;
 }
 
 export function WelcomeScreen() {
   const nav = useNav();
-  const { isSignedIn } = useAuth();
-  const signIn = useSignIn();
-  const signUp = useSignUp();
+  const { isSignedIn, isLoaded } = useAuth();
+  const { signIn } = useSignIn();
+  const { signUp } = useSignUp();
   const [step, setStep] = useState<"email" | "code">("email");
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
   const [email, setEmail] = useState("");
@@ -56,27 +67,23 @@ export function WelcomeScreen() {
     return () => clearTimeout(id);
   }, [cooldown]);
 
-  const ready = signIn.isLoaded && signUp.isLoaded;
+  const ready = isLoaded;
 
   async function sendCode() {
-    if (!signIn.isLoaded || !signUp.isLoaded) return;
+    if (!ready) return;
     const address = email.trim();
     if (!EMAIL.test(address)) return setError(t("welcome.invalidEmail"));
     setBusy(true);
     setError(null);
     try {
       try {
-        const res = await signIn.signIn.create({ identifier: address });
-        const factor = res.supportedFirstFactors?.find((f) => f.strategy === "email_code");
-        if (!factor || !("emailAddressId" in factor)) throw new Error("email_code not enabled");
-        await signIn.signIn.prepareFirstFactor({ strategy: "email_code", emailAddressId: factor.emailAddressId });
+        await ok(signIn.emailCode.sendCode({ emailAddress: address }));
         setMode("signIn");
       } catch (err) {
-        if (isClerkAPIResponseError(err) && err.errors[0]?.code === "form_identifier_not_found") {
-          await signUp.signUp.create({ emailAddress: address });
-          await signUp.signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-          setMode("signUp");
-        } else throw err;
+        if (clerkCode(err) !== "form_identifier_not_found") throw err;
+        await ok(signUp.create({ emailAddress: address }));
+        await ok(signUp.verifications.sendEmailCode());
+        setMode("signUp");
       }
       setStep("code");
       setCode("");
@@ -89,24 +96,24 @@ export function WelcomeScreen() {
   }
 
   async function verify() {
-    if (!signIn.isLoaded || !signUp.isLoaded) return;
+    if (!ready) return;
     const digits = code.replace(/\D/g, "");
     if (digits.length !== 6) return setError(t("welcome.codeMismatch"));
     setBusy(true);
     setError(null);
     try {
       if (mode === "signIn") {
-        const res = await signIn.signIn.attemptFirstFactor({ strategy: "email_code", code: digits });
-        if (res.status !== "complete") throw new Error(`sign-in ${res.status ?? "incomplete"}`);
-        await signIn.setActive({ session: res.createdSessionId });
+        await ok(signIn.emailCode.verifyCode({ code: digits }));
+        if (signIn.status !== "complete") throw new Error(`sign-in ${signIn.status ?? "incomplete"}`);
+        await ok(signIn.finalize());
       } else {
-        const res = await signUp.signUp.attemptEmailAddressVerification({ code: digits });
-        if (res.status !== "complete") {
+        await ok(signUp.verifications.verifyEmailCode({ code: digits }));
+        if (signUp.status !== "complete") {
           throw new Error(
-            `sign-up ${res.status ?? "incomplete"}; missing=${JSON.stringify(res.missingFields)} unverified=${JSON.stringify(res.unverifiedFields)}`,
+            `sign-up ${signUp.status ?? "incomplete"}; missing=${JSON.stringify(signUp.missingFields)} unverified=${JSON.stringify(signUp.unverifiedFields)}`,
           );
         }
-        await signUp.setActive({ session: res.createdSessionId });
+        await ok(signUp.finalize());
       }
       nav.replace(routes.home);
     } catch (err) {
@@ -117,15 +124,11 @@ export function WelcomeScreen() {
   }
 
   async function resend() {
-    if (cooldown > 0 || !signIn.isLoaded || !signUp.isLoaded) return;
+    if (cooldown > 0 || !ready) return;
     setError(null);
     try {
-      if (mode === "signIn") {
-        const factor = signIn.signIn.supportedFirstFactors?.find((f) => f.strategy === "email_code");
-        if (factor && "emailAddressId" in factor) await signIn.signIn.prepareFirstFactor({ strategy: "email_code", emailAddressId: factor.emailAddressId });
-      } else {
-        await signUp.signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-      }
+      if (mode === "signIn") await ok(signIn.emailCode.sendCode());
+      else await ok(signUp.verifications.sendEmailCode());
       setCooldown(RESEND_SECONDS);
     } catch (err) {
       setError(messageFor(err, "resend code"));
