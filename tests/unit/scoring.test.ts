@@ -53,10 +53,16 @@ describe("trends (shape only)", () => {
     ];
     expect(isDivergent(buildTrends(rows, now, true))).toBe(true);
   });
-  it("produces a fixed-length shape, oldest → newest", () => {
-    const s = buildTrends([row("member_one", "reflection", 1, 1)], now, false)[0]!;
-    expect(s.shape.length).toBe(8);
-    expect(s.shape.at(-1)).toBe(1);
-    expect(s.shape[0]).toBeNull();
+  it("plots one point per Check-In, oldest → newest", () => {
+    const rows = [row("member_one", "reflection", 1, 1), row("member_one", "reflection", -1, 3), row("member_one", "reflection", 0, 9)];
+    expect(buildTrends(rows, now, false)[0]!.shape).toEqual([0, -1, 1]);
+  });
+  it("averages the entries of one Check-In into a single point", () => {
+    const rows = [row("member_one", "reflection", 2, 1), row("member_one", "reflection", 0, 1)];
+    expect(buildTrends(rows, now, false)[0]!.shape).toEqual([1]);
+  });
+  it("keeps only the most recent points", () => {
+    const rows = Array.from({ length: 20 }, (_, i) => row("member_one", "reflection", i % 2, i + 1));
+    expect(buildTrends(rows, now, false)[0]!.shape.length).toBe(12);
   });
 });

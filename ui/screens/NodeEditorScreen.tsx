@@ -32,6 +32,7 @@ import { termOf } from "../lib/copy";
 import { friendly } from "../lib/errors";
 import { useOnline } from "../providers/online";
 import { routes, useNav, useParam, useSearchParam } from "../platform/nav";
+import { Plant } from "../components/Plant";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
@@ -264,17 +265,16 @@ function Editor({
             value: "shared",
             label: t("ownership.shared"),
             description: t("ownership.sharedDesc"),
-            icon: <Icon name="heart" size={32} />,
+            icon: <Plant name="together" size={48} />,
           },
           {
             value: "individual",
             label: t("ownership.individual"),
             description: t("ownership.individualDesc"),
-            icon: <Icon name="sprout" size={32} />,
+            icon: <Plant name="personal" size={48} />,
           },
         ]}
       />
-      {form.ownership === "individual" ? <Small className="mt-2">{t("ownership.clarify")}</Small> : null}
       {form.ownership === "individual" && s.paired ? (
         <RadioGroup
           layout="row"

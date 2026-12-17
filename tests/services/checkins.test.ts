@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { checkins } from "../../db/schema";
 import { DomainError } from "../../server/errors";
-import { hub, recordSession, sessionItems } from "../../server/services/checkins";
+import { checkinHistory, checkinHistoryDetail, hub, recordSession, sessionItems } from "../../server/services/checkins";
 import { overview } from "../../server/services/home";
 import { createNode, removeNode } from "../../server/services/nodes";
 import { updateRhythm } from "../../server/services/settings";
@@ -79,6 +79,51 @@ async function garden(clock: Clock) {
   });
   return { ...pair, h, p, shared, mine, theirs };
 }
+
+describe("check-in history (v1.3)", () => {
+  it("lists past Check-Ins and replays their results and talking points", async () => {
+    const clock = { at: new Date("2026-03-10T20:00:00Z") };
+    const g = await garden(clock);
+    await recordSession(g.s2, { level: "reflection", author: "member_two", timeZone: TZ, entries: [{ nodeId: g.shared.id, growth: 1 }] });
+    clock.at = new Date("2026-03-10T21:00:00Z");
+    await recordSession(g.s1, {
+      level: "reflection",
+      author: "member_one",
+      timeZone: TZ,
+      entries: [
+        { nodeId: g.shared.id, growth: -1 },
+        { nodeId: g.mine.id, growth: 2 },
+      ],
+    });
+    await createNode(g.s1, {
+      ...blank,
+      author: "member_one",
+      type: "guardrail",
+      parentId: g.p.id,
+      name: "Not a check-in",
+      ownership: "shared",
+      ownerRef: null,
+      horizonValue: 1,
+    });
+
+    const list = await checkinHistory(g.s2, {});
+    expect(list.items.map((i) => [i.action, i.author])).toEqual([
+      ["checked_in", "member_one"],
+      ["checked_in", "member_two"],
+    ]);
+    const detail = await checkinHistoryDetail(g.s2, list.items[0]!.id);
+    expect(detail.level).toBe("reflection");
+    expect(detail.entries.map((e) => [e.nodeName, e.growth]).sort()).toEqual([
+      ["No unresolved arguments", -1],
+      ["Run 3x", 2],
+    ]);
+    expect(detail.prompts.map((p) => p.key).sort()).toEqual(["mismatch", "thriving", "wilting"]);
+
+    // Scoped to the manifesto: another couple can't read it.
+    const other = await makeSolo(db);
+    expect(await code(checkinHistoryDetail(other.s1, list.items[0]!.id))).toBe("NOT_FOUND");
+  });
+});
 
 describe("check-ins (§2.6–§2.12)", () => {
   it("no check-in for a level with no entries (NO_LAYER) and the hub says so", async () => {

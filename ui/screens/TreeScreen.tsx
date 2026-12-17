@@ -6,6 +6,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { usePersistentState } from "../lib/persist";
 import { Pressable, Text, View } from "react-native";
 import type { MemberRef, NodeType } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
@@ -19,6 +20,7 @@ import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 import type { AppRouter } from "@/server/routers";
 import type { inferRouterOutputs } from "@trpc/server";
+import { C } from "@/ui/palette";
 
 type Tree = inferRouterOutputs<AppRouter>["manifesto"]["tree"];
 type TNode = Tree[number];
@@ -47,7 +49,8 @@ export function TreeScreen() {
   const q = useQuery(trpc.manifesto.tree.queryOptions());
   const section = useSearchParam("section");
   const [filter, setFilter] = useState<Filter>("all");
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  // Each Horizon/Path remembers whether it was open (v1.3), across visits on this device.
+  const [collapsed, setCollapsed] = usePersistentState<Record<string, boolean>>("tree-collapsed", {});
 
   const tree = useMemo(() => prune(q.data ?? [], filter), [q.data, filter]);
   const all = useMemo(() => flatten(q.data ?? []), [q.data]);
@@ -79,7 +82,7 @@ export function TreeScreen() {
               onPress={() => setCollapsed((c) => ({ ...c, [n.id]: !shut }))}
               className="h-12 w-8 items-center justify-center"
             >
-              <Icon name={shut ? "arrow" : "chevronDown"} size={16} color="#5D6058" />
+              <Icon name={shut ? "arrow" : "chevronDown"} size={16} color={C.muted} />
             </Pressable>
           ) : (
             <View className="w-8" />
@@ -164,7 +167,7 @@ export function TreeScreen() {
           </>
         )}
       </QueryState>
-      <Collapsible id="manifesto-activity" title={t("tree.activity")} defaultOpen={section === "activity"}>
+      <Collapsible id="manifesto-activity" persistKey="manifesto-activity" title={t("tree.activity")} openNow={section === "activity"}>
         <ActivityFeed />
       </Collapsible>
     </Page>
@@ -176,31 +179,40 @@ const TYPES: NodeType[] = ["strategy", "principle", "guardrail"];
 /** "Manifesto Harmony": per layer, how many are Together and how many are each person's own. */
 function Harmony({ nodes }: { nodes: TNode[] }) {
   const s = useSession();
-  const cols: { key: string; label: string; match: (n: TNode) => boolean }[] = [
-    { key: "together", label: t("tree.harmonyTogether"), match: (n) => n.ownership === "shared" },
-    ...(s.paired
-      ? s.members.map((m) => ({
-          key: m.memberRef,
-          label: m.displayName,
-          match: (n: TNode) => n.ownership === "individual" && n.ownerRef === (m.memberRef as MemberRef),
-        }))
-      : [{ key: "personal", label: t("tree.harmonyPersonal"), match: (n: TNode) => n.ownership === "individual" }]),
+  // Together, then Personal broken down per member, each named (v1.3).
+  const cols: { key: string; kicker: string; label: string; a11y: string; match: (n: TNode) => boolean }[] = [
+    {
+      key: "together",
+      kicker: "",
+      label: t("tree.harmonyTogether"),
+      a11y: t("tree.harmonyTogether"),
+      match: (n) => n.ownership === "shared",
+    },
+    ...s.members.map((m) => ({
+      key: m.memberRef,
+      kicker: t("tree.harmonyPersonal"),
+      label: m.displayName,
+      a11y: t("ownership.personalOf", { name: m.displayName }),
+      match: (n: TNode) => n.ownership === "individual" && (n.ownerRef === (m.memberRef as MemberRef) || !s.paired),
+    })),
   ];
   return (
     <Card title={t("tree.harmony")}>
       <Small>{t("tree.harmonyTagline")}</Small>
       <View role="table" aria-label={t("tree.harmony")} className="mt-4">
-        <View role="row" className="flex-row">
+        <View role="row" className="flex-row items-end">
           <View className="w-24" />
           {cols.map((c) => (
-            <Text
-              key={c.key}
-              role="columnheader"
-              numberOfLines={1}
-              className="flex-1 text-center font-sans text-xs font-semibold uppercase tracking-widest text-muted"
-            >
-              {c.label}
-            </Text>
+            <View key={c.key} role="columnheader" aria-label={c.a11y} className="mx-1 flex-1 items-center">
+              {c.kicker ? (
+                <Text numberOfLines={1} className="font-sans text-xs uppercase tracking-widest text-muted">
+                  {c.kicker}
+                </Text>
+              ) : null}
+              <Text numberOfLines={1} className="font-sans text-xs font-semibold uppercase tracking-widest text-ink">
+                {c.label}
+              </Text>
+            </View>
           ))}
         </View>
         {TYPES.map((type) => (
@@ -215,7 +227,7 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
                 <View
                   key={c.key}
                   role="cell"
-                  aria-label={tx("tree.harmonyA11y", { count, term: count === 1 ? termOf(type) : termsOf(type), owner: c.label })}
+                  aria-label={tx("tree.harmonyA11y", { count, term: count === 1 ? termOf(type) : termsOf(type), owner: c.a11y })}
                   className="mx-1 flex-1 items-center rounded-2xl bg-paper py-2"
                 >
                   <Text className="font-serif text-lg text-ink">{count}</Text>

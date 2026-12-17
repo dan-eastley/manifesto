@@ -4,7 +4,7 @@
  * completed (B11, UC-16).
  */
 import { and, desc, eq, lt, or, type SQL } from "drizzle-orm";
-import { ACTIVITY_PAGE_SIZE, type Author, type NodeType } from "../../config/constants";
+import { ACTIVITY_PAGE_SIZE, type ActivityAction, type Author, type NodeType } from "../../config/constants";
 import type { Db } from "../../db/client";
 import { activity, type ActivityChanges, type ActivityRow } from "../../db/schema";
 import type { Scope } from "./scope";
@@ -46,15 +46,22 @@ const toItem = (r: ActivityRow): ActivityItem => ({
   at: r.createdAt,
 });
 
-/** Keyset-paginated story, newest first. Optional filter by person and/or layer. */
+/** Keyset-paginated story, newest first. Optional filter by person, layer and/or action. */
 export async function listActivity(
   scope: Scope,
-  input: { cursor?: { at: Date; id: string } | null; author?: Author | null; nodeType?: NodeType | null; limit?: number },
+  input: {
+    cursor?: { at: Date; id: string } | null;
+    author?: Author | null;
+    nodeType?: NodeType | null;
+    action?: ActivityAction | null;
+    limit?: number;
+  },
 ) {
   const limit = Math.min(input.limit ?? ACTIVITY_PAGE_SIZE, 50);
   const where: SQL[] = [eq(activity.manifestoId, scope.manifestoId)];
   if (input.author) where.push(eq(activity.author, input.author));
   if (input.nodeType) where.push(eq(activity.nodeType, input.nodeType));
+  if (input.action) where.push(eq(activity.action, input.action));
   if (input.cursor) {
     const c = input.cursor;
     where.push(or(lt(activity.createdAt, c.at), and(eq(activity.createdAt, c.at), lt(activity.id, c.id)))!);

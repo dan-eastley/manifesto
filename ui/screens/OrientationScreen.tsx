@@ -72,7 +72,7 @@ export function OrientationScreen() {
 
   if (!step) {
     return (
-      <View className="w-full flex-1 bg-paper px-4 pt-8">
+      <View className="w-full flex-1 px-4 pt-8">
         <View className="w-full max-w-[480px] self-center">
           <Skeleton />
         </View>
@@ -88,7 +88,7 @@ export function OrientationScreen() {
   }));
 
   return (
-    <View className="w-full flex-1 bg-paper px-4 pb-16 pt-8">
+    <View className="w-full flex-1 px-4 pb-16 pt-8">
       <View className="w-full max-w-[480px] self-center">
         {step === "name" && (
           <>

@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { t } from "@/config/i18n";
 import { Icon, type IconName } from "../components/icons";
 import { routes, useNav, usePath } from "../platform/nav";
+import { C } from "@/ui/palette";
 
 const TABS: { href: string; icon: IconName; label: () => string; primary?: boolean }[] = [
   { href: routes.home, icon: "home", label: () => t("nav.home") },
@@ -31,10 +32,10 @@ export function TabBar() {
             >
               {tab.primary ? (
                 <View className={`h-10 w-10 items-center justify-center rounded-full ${on ? "bg-ink" : "bg-sage"}`}>
-                  <Icon name={tab.icon} size={24} color={on ? "#FFFFFF" : "#1E1F1C"} />
+                  <Icon name={tab.icon} size={24} color={on ? C.surface : C.ink} />
                 </View>
               ) : (
-                <Icon name={tab.icon} size={24} color={on ? "#1E1F1C" : "#5D6058"} />
+                <Icon name={tab.icon} size={24} color={on ? C.ink : C.muted} />
               )}
               <Text
                 className={`mt-1 font-sans text-xs ${tab.primary ? "font-semibold" : ""} ${on ? "font-semibold text-ink" : "text-muted"}`}

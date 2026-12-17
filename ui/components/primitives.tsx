@@ -3,19 +3,23 @@
  * Presentational primitives (RN → web via RNW + NativeWind). No domain copy here —
  * callers pass strings from the locale layer.
  *
- * Visual language (Blueprint v1.2): cool grey canvas, white rounded cards, sage accents,
- * ALL CAPS letter-spaced buttons, small sage "carats", and an 8px spacing grid
+ * Visual language (Blueprint v1.2, re-coloured in v1.3): warm cream canvas over the landscape,
+ * cream rounded cards, two landscape greens for buttons, no hairline borders on items,
+ * ALL CAPS letter-spaced buttons, small olive "carats", and an 8px spacing grid
  * (spacing classes are even steps: 2 = 8px, 4 = 16px, 6 = 24px…).
  */
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
 import { Carat, Icon, type IconName } from "./icons";
+import { Plant, type PlantName } from "./Plant";
+import { usePersistentState } from "../lib/persist";
+import { C } from "@/ui/palette";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <View className="flex-1 bg-paper">
+    <View className="flex-1">
       <ScrollView className="flex-1" contentContainerClassName="w-full max-w-content self-center px-4 pb-32 pt-4">
         {children}
       </ScrollView>
@@ -64,15 +68,38 @@ export function Label({ children, className = "" }: { children: ReactNode; class
   return <Text className={`font-sans text-xs font-semibold uppercase tracking-widest text-muted ${className}`}>{children}</Text>;
 }
 
-export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
-  return (
-    <View className={`mt-4 rounded-3xl bg-surface p-4 ${className}`}>
+/** A cream card. `plant` adds a small illustration, aligned left, beside the title and content. */
+export function Card({
+  title,
+  children,
+  className = "",
+  plant,
+}: {
+  title?: string;
+  children: ReactNode;
+  className?: string;
+  plant?: PlantName;
+}) {
+  const body = (
+    <>
       {title ? (
         <Text role="heading" aria-level={2} className="mb-2 font-serif text-lg text-ink">
           {title}
         </Text>
       ) : null}
       {children}
+    </>
+  );
+  return (
+    <View className={`mt-4 rounded-3xl bg-surface p-4 ${className}`}>
+      {plant ? (
+        <View className="flex-row items-start">
+          <Plant name={plant} size={48} className="mr-4" />
+          <View className="flex-1">{body}</View>
+        </View>
+      ) : (
+        body
+      )}
     </View>
   );
 }
@@ -113,8 +140,9 @@ export function Button({
 }: ButtonProps) {
   const base = "min-h-[48px] flex-row items-center justify-center rounded-full px-4";
   const styles = {
-    primary: "bg-sage",
-    secondary: "border border-sage-deep bg-surface",
+    // Two landscape greens: the deeper one leads, the lighter one supports. No borders.
+    primary: "bg-sage-deep",
+    secondary: "bg-sage",
     ghost: "bg-transparent px-2",
     soft: "bg-sage-soft",
   }[variant];
@@ -132,13 +160,13 @@ export function Button({
       {icon ? <View className="mr-2">{icon}</View> : null}
       {leadingCarat ? (
         <View className="mr-2">
-          <Carat name={leadingCarat} color={variant === "primary" ? "#1E1F1C" : undefined} />
+          <Carat name={leadingCarat} color={variant === "primary" ? C.ink : undefined} />
         </View>
       ) : null}
       <Text className={`font-sans text-sm font-semibold uppercase tracking-wider ${text}`}>{label}</Text>
       {carat ? (
         <View className="ml-2">
-          <Carat name={carat} color={variant === "primary" ? "#1E1F1C" : undefined} />
+          <Carat name={carat} color={variant === "primary" ? C.ink : undefined} />
         </View>
       ) : null}
     </Pressable>
@@ -241,7 +269,7 @@ export const TextField = forwardRef<TextInput, FieldProps>(function TextField(
         ref={inner}
         aria-label={label}
         aria-invalid={!!error}
-        placeholderTextColor="#8A8D84"
+        placeholderTextColor={C.placeholder}
         placeholder={input.placeholder ?? example}
         className={inputClass(error)}
         {...(autoGrow ? { multiline: true, numberOfLines: 1, submitBehavior: "submit" as const } : null)}
@@ -374,7 +402,7 @@ const BulletRow = forwardRef<
         ref={inner}
         aria-label={a11yLabel}
         placeholder={placeholder}
-        placeholderTextColor="#8A8D84"
+        placeholderTextColor={C.placeholder}
         value={value}
         onChangeText={onChangeText}
         multiline
@@ -430,9 +458,7 @@ export function RadioGroup<V extends string>({
             aria-label={o.label}
             disabled={disabled}
             onPress={() => onChange(o.value)}
-            className={`rounded-2xl border p-4 ${row ? "flex-1" : "min-h-[56px] flex-row items-center"} ${
-              on ? "border-sage-deep bg-sage-soft" : "border-transparent bg-surface"
-            }`}
+            className={`rounded-2xl p-4 ${row ? "flex-1" : "min-h-[56px] flex-row items-center"} ${on ? "bg-sage-soft" : "bg-surface"}`}
           >
             {row ? (
               <>
@@ -445,7 +471,7 @@ export function RadioGroup<V extends string>({
               </>
             ) : (
               <>
-                {o.icon ? <View className="mr-4">{o.icon}</View> : null}
+                {o.icon ? <View className="mr-3">{o.icon}</View> : null}
                 <View className="flex-1">
                   <Text className="font-sans text-base font-semibold text-ink">{o.label}</Text>
                   {o.description ? <Text className="mt-1 font-sans text-sm text-muted">{o.description}</Text> : null}
@@ -493,19 +519,32 @@ export function Segmented<V extends string>({
   );
 }
 
-/** An expand/collapse card section. The toggle is a button with aria-expanded. */
+/**
+ * An expand/collapse card section. The toggle is a button with aria-expanded. The open/closed
+ * choice is remembered on this device under `persistKey` (v1.3); `openNow` forces it open
+ * (e.g. a deep link to the section).
+ */
 export function Collapsible({
   title,
   children,
   defaultOpen = false,
+  openNow = false,
+  persistKey,
   id,
+  plant,
 }: {
   title: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  openNow?: boolean;
+  persistKey: string;
   id?: string;
+  plant?: PlantName;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = usePersistentState(`collapsible:${persistKey}`, defaultOpen);
+  useEffect(() => {
+    if (openNow) setOpen(true);
+  }, [openNow, setOpen]);
   return (
     <View nativeID={id} className="mt-4 rounded-3xl bg-surface px-4">
       <Pressable
@@ -515,9 +554,12 @@ export function Collapsible({
         onPress={() => setOpen((v) => !v)}
         className="min-h-[56px] flex-row items-center justify-between"
       >
-        <Text role="heading" aria-level={2} className="font-serif text-lg text-ink">
-          {title}
-        </Text>
+        <View className="flex-1 flex-row items-center">
+          {plant ? <Plant name={plant} size={40} className="mr-4" /> : null}
+          <Text role="heading" aria-level={2} className="font-serif text-lg text-ink">
+            {title}
+          </Text>
+        </View>
         <Icon name={open ? "chevronUp" : "chevronDown"} size={16} />
       </Pressable>
       {open ? <View className="pb-4">{children}</View> : null}

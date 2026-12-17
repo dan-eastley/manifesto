@@ -7,12 +7,12 @@
  * A period is never "forced" complete; mismatch/divergence only fire with two voices.
  */
 import { and, desc, eq, gte, inArray, isNull, min, ne, sql } from "drizzle-orm";
-import { LEVELS, LEVEL_NODE_TYPE, type Author, type Level } from "../../config/constants";
+import { ACTIVITY_PAGE_SIZE, LEVELS, LEVEL_NODE_TYPE, type Author, type Level } from "../../config/constants";
 import { QUESTIONS } from "../../config/questions";
-import { checkins, nodes } from "../../db/schema";
+import { activity, checkins, nodes } from "../../db/schema";
 import { fail } from "../errors";
 import type { DomainEvent } from "../events";
-import { recordActivity } from "./activity";
+import { listActivity, recordActivity } from "./activity";
 import { cadenceFor, dueState, periodStart, type DueState } from "./cadence";
 import { listLiveNodes, type NodeView } from "./nodes";
 import { derivePrompts, type Prompt } from "./prompts";
@@ -74,13 +74,21 @@ export async function sessionItems(scope: Scope, input: { level: Level; author: 
   const byId = new Map(all.map((n) => [n.id, n]));
   const items = layer
     .filter((n) => eligibleFor(author, n))
-    .map((n) => ({
-      id: n.id,
-      name: n.name,
-      ownership: n.ownership,
-      ownerRef: n.ownerRef,
-      parentName: n.parentId ? (byId.get(n.parentId)?.name ?? null) : null,
-    }));
+    .map((n) => {
+      const parent = n.parentId ? byId.get(n.parentId) : undefined;
+      return {
+        id: n.id,
+        type: n.type,
+        name: n.name,
+        statement: n.statement,
+        rationale: n.rationale,
+        horizonValue: n.horizonValue,
+        ownership: n.ownership,
+        ownerRef: n.ownerRef,
+        parentName: parent?.name ?? null,
+        parentType: parent?.type ?? null,
+      };
+    });
   return {
     level: input.level,
     author,
@@ -203,6 +211,82 @@ export async function recordSession(
     divergent: isPaired(scope) && isDivergent(trends),
   });
   return { recorded: entries.size, prompts };
+}
+
+/**
+ * Check-In History (v1.3). A past session is identified by its `checked_in`
+ * activity row: the entries it wrote share its level, author and timestamp.
+ */
+export async function checkinHistory(scope: Scope, input: { cursor?: { at: Date; id: string } | null }) {
+  return listActivity(scope, { cursor: input.cursor, action: "checked_in", limit: ACTIVITY_PAGE_SIZE });
+}
+
+export async function checkinHistoryDetail(scope: Scope, id: string) {
+  const [row] = await scope.db
+    .select()
+    .from(activity)
+    .where(and(eq(activity.id, id), eq(activity.manifestoId, scope.manifestoId), eq(activity.action, "checked_in")))
+    .limit(1);
+  const level = row?.changes?.level;
+  if (!row || !level) return fail("NOT_FOUND");
+
+  const entries = await scope.db
+    .select({
+      nodeId: checkins.nodeId,
+      nodeName: nodes.name,
+      removed: sql<boolean>`${nodes.removedAt} is not null`,
+      growth: checkins.growth,
+      answers: checkins.answers,
+      periodStart: checkins.periodStart,
+    })
+    .from(checkins)
+    .innerJoin(nodes, eq(nodes.id, checkins.nodeId))
+    .where(
+      and(
+        eq(checkins.manifestoId, scope.manifestoId),
+        eq(checkins.level, level),
+        eq(checkins.author, row.author),
+        eq(checkins.createdAt, row.createdAt),
+      ),
+    )
+    .orderBy(nodes.createdAt);
+
+  const period = entries[0]?.periodStart;
+  const partnerEntries =
+    row.author === "together" || !isPaired(scope) || !period
+      ? []
+      : await scope.db
+          .select({ nodeId: checkins.nodeId, author: checkins.author, growth: checkins.growth })
+          .from(checkins)
+          .where(
+            and(
+              eq(checkins.manifestoId, scope.manifestoId),
+              eq(checkins.level, level),
+              eq(checkins.periodStart, period),
+              ne(checkins.author, row.author),
+              inArray(
+                checkins.nodeId,
+                entries.map((e) => e.nodeId),
+              ),
+            ),
+          );
+
+  // Talking points are re-derived from what was recorded (divergence is a live trend, so not replayed).
+  const prompts = derivePrompts({
+    level,
+    author: row.author,
+    entries: entries.map((e) => ({ nodeId: e.nodeId, nodeName: e.nodeName, growth: e.growth, answers: e.answers ?? undefined })),
+    partnerEntries,
+    divergent: false,
+  });
+  return {
+    id: row.id,
+    level,
+    author: row.author,
+    at: row.createdAt,
+    entries: entries.map(({ periodStart: _p, answers, ...e }) => ({ ...e, answers: answers ?? {} })),
+    prompts,
+  };
 }
 
 /** Scored check-ins within the trend lookback, live entries only (removed items leave scoring — §4.10). */

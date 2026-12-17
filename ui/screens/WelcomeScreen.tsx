@@ -136,7 +136,7 @@ export function WelcomeScreen() {
   }
 
   return (
-    <View className="w-full flex-1 bg-paper px-4 pb-16 pt-16">
+    <View className="w-full flex-1 px-4 pb-16 pt-16">
       <View className="w-full max-w-[480px] self-center">
         {step === "email" ? (
           <>

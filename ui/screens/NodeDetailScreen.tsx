@@ -142,7 +142,7 @@ export function NodeDetailScreen() {
               </Card>
             ) : null}
 
-            <Collapsible title={t("node.history", { term })}>
+            <Collapsible persistKey="node-history" title={t("node.history", { term })}>
               {d.history.length === 0 ? <Body muted>{t("node.historyEmpty")}</Body> : null}
               {d.history.map((h) => (
                 <View key={h.id} className="mb-2 flex-row items-start">

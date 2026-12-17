@@ -1,6 +1,7 @@
 "use client";
 /** Simple line icons. Always paired with visible text or an a11y label by callers (§9). */
 import Svg, { Circle, Line, Path } from "react-native-svg";
+import { C } from "@/ui/palette";
 
 export type IconName =
   | "home"
@@ -25,7 +26,7 @@ export type IconName =
   | "chevronUp";
 
 /** Sage accent used for carats. Decorative only — always paired with text. */
-export const CARAT_COLOR = "#7A9656";
+export const CARAT_COLOR = C.olive;
 
 const stroke = {
   stroke: "currentColor",
@@ -35,7 +36,7 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
-export function Icon({ name, size = 24, color = "#4C6640" }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 24, color = C.moss }: { name: IconName; size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" color={color} aria-hidden>
       {name === "home" && <Path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" {...stroke} />}

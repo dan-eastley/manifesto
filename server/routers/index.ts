@@ -14,7 +14,7 @@ import {
   updateNodeSchema,
 } from "../../config/validation";
 import { listActivity } from "../services/activity";
-import { hub, recordSession, sessionItems } from "../services/checkins";
+import { checkinHistory, checkinHistoryDetail, hub, recordSession, sessionItems } from "../services/checkins";
 import { overview } from "../services/home";
 import { currentInvite, previewInvite, redeemInvite, regenerateInvite } from "../services/invites";
 import { createNode, getNode, getTree, removeNode, updateNode } from "../services/nodes";
@@ -94,6 +94,12 @@ export const appRouter = router({
       .input(z.object({ level: levelSchema, author: authorSchema }))
       .query(({ ctx, input }) => sessionItems(ctx.scope, input)),
     record: memberProcedure.input(recordCheckinSchema).mutation(({ ctx, input }) => recordSession(ctx.scope, input)),
+    history: memberProcedure
+      .input(z.object({ cursor: z.object({ at: z.date(), id: z.string().uuid() }).nullish() }))
+      .query(({ ctx, input }) => checkinHistory(ctx.scope, input)),
+    historyDetail: memberProcedure
+      .input(z.object({ id: z.string().uuid() }))
+      .query(({ ctx, input }) => checkinHistoryDetail(ctx.scope, input.id)),
   }),
 
   invite: router({
