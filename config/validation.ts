@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { AUTHORS, LEVELS, MEMBER_REFS, NODE_TYPES, OWNERSHIP, RHYTHMS } from "./constants";
 
-export const LIMITS = { name: 80, text: 2000, displayName: 40, manifestoName: 60 } as const;
+export const LIMITS = { name: 80, text: 2000, displayName: 40, manifestoName: 50 } as const;
 
 export const authorSchema = z.enum(AUTHORS);
 export const memberRefSchema = z.enum(MEMBER_REFS);
@@ -23,6 +23,7 @@ export const nodeTextSchema = trimmed(LIMITS.text);
 export const nodeFieldsSchema = z.object({
   name: nodeNameSchema,
   statement: nodeTextSchema.default(""),
+  /** Deprecated (v1.2): folded into `statement` by the service. */
   implication: nodeTextSchema.default(""),
   rationale: nodeTextSchema.default(""),
   ownership: ownershipSchema,
@@ -44,7 +45,6 @@ export const createNodeSchema = nodeFieldsSchema.extend({
 export const nodePatchSchema = z.object({
   name: nodeNameSchema.optional(),
   statement: nodeTextSchema.optional(),
-  implication: nodeTextSchema.optional(),
   rationale: nodeTextSchema.optional(),
   ownership: ownershipSchema.optional(),
   ownerRef: memberRefSchema.nullable().optional(),
