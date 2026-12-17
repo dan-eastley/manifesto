@@ -9,7 +9,7 @@ import { memoryEmitter } from "../../server/events";
 import { listActivity } from "../../server/services/activity";
 import { createNode } from "../../server/services/nodes";
 import { currentInvite, generateCode, previewInvite, redeemInvite, regenerateInvite } from "../../server/services/invites";
-import { ensureUser, me, startManifesto } from "../../server/services/onboarding";
+import { ensureUser, me, startManifesto } from "../../server/services/orientation";
 import { makeSolo, makeUser, scopeFor, testDb } from "../helpers/db";
 
 let db: Db;
@@ -26,7 +26,7 @@ const code = async (p: Promise<unknown>) => {
 };
 const raw = (c: string) => inviteCodeSchema.parse(c);
 
-describe("onboarding (§7)", () => {
+describe("orientation (§7)", () => {
   it("needs a display name before starting; one manifesto per person", async () => {
     await ensureUser(db, { id: "nameless", email: "n@example.com" });
     expect(await code(startManifesto(db, "nameless", {}))).toBe("NEEDS_DISPLAY_NAME");
@@ -58,7 +58,7 @@ describe("invites (§7, §9)", () => {
       parentId: null,
       name: "Be Healthy",
       statement: "",
-      implication: "",
+
       rationale: "",
       ownership: "individual",
       ownerRef: "member_one",
@@ -80,7 +80,7 @@ describe("invites (§7, §9)", () => {
       parentId: null,
       name: "Us",
       statement: "",
-      implication: "",
+
       rationale: "",
       ownership: "shared",
       ownerRef: null,

@@ -17,12 +17,11 @@ import type { DomainEvent } from "../events";
 import { nodeHistory, recordActivity } from "./activity";
 import { assertAuthor, memberByRef, type Scope } from "./scope";
 
-type EditableField = "name" | "statement" | "implication" | "rationale" | "ownership" | "ownerRef" | "horizonValue";
+type EditableField = "name" | "statement" | "rationale" | "ownership" | "ownerRef" | "horizonValue";
 
 export type NodeFields = {
   name: string;
   statement: string;
-  implication: string;
   rationale: string;
   ownership: Ownership;
   ownerRef: MemberRef | null;
@@ -33,7 +32,10 @@ export type NodeView = Omit<Node, "ownerId"> & { ownerRef: MemberRef | null };
 
 export function toView(scope: Pick<Scope, "members">, n: Node): NodeView {
   const { ownerId, ...rest } = n;
-  return { ...rest, ownerRef: scope.members.find((m) => m.id === ownerId)?.memberRef ?? null };
+  return {
+    ...rest,
+    ownerRef: scope.members.find((m) => m.id === ownerId)?.memberRef ?? null,
+  };
 }
 
 function assertValue(type: NodeType, value: number) {
@@ -97,7 +99,6 @@ export async function createNode(
         parentId: input.parentId,
         name: input.name,
         statement: input.statement,
-        implication: input.implication,
         rationale: input.rationale,
         ownership: input.ownership,
         ownerId,
@@ -140,8 +141,8 @@ export async function updateNode(scope: Scope, input: { author: Author; nodeId: 
     const set: Partial<typeof nodes.$inferInsert> = {};
     const changed: EditableField[] = [];
 
-    for (const f of ["name", "statement", "implication", "rationale"] as const) {
-      if (p[f] !== undefined && p[f] !== current[f]) {
+    for (const f of ["name", "statement", "rationale"] as const) {
+      if (p[f] !== undefined && p[f] !== view[f]) {
         set[f] = p[f];
         changed.push(f);
       }

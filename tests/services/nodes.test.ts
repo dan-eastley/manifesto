@@ -10,7 +10,7 @@ beforeAll(async () => {
   db = await testDb();
 });
 
-const fields = { statement: "", implication: "", rationale: "", ownership: "shared" as const, ownerRef: null };
+const fields = { statement: "", rationale: "", ownership: "shared" as const, ownerRef: null };
 const code = async (p: Promise<unknown>) => {
   try {
     await p;

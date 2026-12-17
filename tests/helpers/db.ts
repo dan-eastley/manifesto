@@ -6,7 +6,7 @@ import type { Db } from "../../db/client";
 import * as schema from "../../db/schema";
 import { memoryEmitter } from "../../server/events";
 import { redeemInvite, currentInvite } from "../../server/services/invites";
-import { ensureUser, setDisplayName, startManifesto } from "../../server/services/onboarding";
+import { ensureUser, setDisplayName, startManifesto } from "../../server/services/orientation";
 import { loadScope, type Scope } from "../../server/services/scope";
 
 export async function testDb(): Promise<Db> {

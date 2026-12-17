@@ -1,5 +1,5 @@
 import { TEST_CODE, testEmail } from "../clerk";
-import { APP_ALERT, clerkToken, CODE_PATTERN, expect, newPage, signInWithEmail, t, test, ui } from "../app";
+import { APP_ALERT, clerkToken, CODE_PATTERN, expect, newPage, signInWithEmail, t, test, tx, ui } from "../app";
 
 test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
   test("signs up through the Welcome screen, names first, starts solo", async ({ page }) => {
@@ -16,26 +16,35 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
     await expect(u.heading(t("welcome.checkEmail"))).toBeVisible();
     await u.field(t("welcome.codeLabel")).fill(TEST_CODE);
     await u.button(t("welcome.verify")).click();
-    await page.waitForURL("**/onboarding");
+    await page.waitForURL("**/orientation");
 
     // Name comes first, and is required.
-    await expect(u.heading(t("onboarding.helloTitle"))).toBeVisible();
+    await expect(u.heading(t("orientation.helloTitle"))).toBeVisible();
     await u.button(t("common.continue")).click();
-    await expect(page.locator(APP_ALERT)).toHaveText(t("onboarding.displayNameRequired"));
-    await u.field(t("onboarding.displayNamePrompt")).fill("Sam");
+    await expect(page.locator(APP_ALERT)).toHaveText(t("orientation.displayNameRequired"));
+    await u.field(t("orientation.displayNamePrompt")).fill("Sam");
     await u.button(t("common.continue")).click();
 
     // Start, with a chosen Rhythm.
-    await u.radio(t("onboarding.start")).click();
+    await u.radio(t("orientation.start")).click();
     await u.button(t("common.continue")).click();
-    await u.field(t("onboarding.nameIt")).fill("Our Garden");
+    await u.field(t("orientation.nameIt")).fill("Our Garden");
     await u.radio("Active").click();
-    await u.button(t("onboarding.create")).click();
+    await u.button(t("orientation.create")).click();
 
     // Invite card is offered; going solo is fine.
-    await expect(u.title(t("onboarding.inviteNow"))).toBeVisible();
+    await expect(u.title(t("orientation.inviteNow"))).toBeVisible();
     await expect(page.getByText(CODE_PATTERN).first()).toBeVisible();
     await u.button(t("common.continue")).click();
+
+    // Orientation ends with the swipe-through primer: Horizons → Paths → Roots → Check-Ins.
+    const primer = page.getByRole("region", { name: t("tutorial.a11y") });
+    await expect(primer).toBeVisible();
+    for (const [i, slide] of (["horizons", "paths", "roots", "checkins"] as const).entries()) {
+      await expect(u.title(tx(`tutorial.slides.${slide}.title`))).toBeVisible();
+      await expect(primer.getByText(t("tutorial.step", { current: i + 1, total: 4 }))).toBeVisible();
+      await u.button(i === 3 ? t("tutorial.done") : t("tutorial.next")).click();
+    }
     await page.waitForURL("**/home");
 
     // Solo home: no author selector, no creator/admin language.
@@ -51,12 +60,12 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
   test("an existing user signs straight back in", async ({ page, browser, baseURL }) => {
     const email = testEmail("uc01back");
     await signInWithEmail(page, email);
-    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page).toHaveURL(/\/orientation$/);
 
     // Fresh browser, same address → this time it's a sign-in, not a sign-up.
     const other = await newPage(browser, baseURL);
     await signInWithEmail(other, email);
-    await expect(other).toHaveURL(/\/onboarding$/);
+    await expect(other).toHaveURL(/\/orientation$/);
     await other.context().close();
   });
 

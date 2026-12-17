@@ -46,7 +46,7 @@ export function CheckinFlowScreen() {
   const nav = useNav();
   if (!level) {
     return (
-      <View className="w-full max-w-content self-center px-5 pt-4">
+      <View className="w-full max-w-content self-center px-4 pt-4">
         <EmptyState
           title={t("states.errorTitle")}
           body={t("states.errorBody")}
@@ -163,7 +163,7 @@ function Flow({ level }: { level: Level }) {
   return (
     <Wrap>
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" label={`‹ ${t("checkins.close")}`} onPress={close} />
+        <Button variant="ghost" leadingCarat="back" label={t("checkins.close")} onPress={close} />
         <Text className="font-serif text-lg text-ink">{levelName(level)}</Text>
         <Small>
           {steps.length ? t("checkins.progress", { current: Math.min(draft.step + 1, steps.length), total: steps.length }) : ""}
@@ -270,7 +270,7 @@ function Flow({ level }: { level: Level }) {
 
             {level === "seasonal" ? (
               <Pressable role="link" onPress={() => nav.push(routes.node(item.id))} className="mt-3 min-h-[44px] justify-center">
-                <Small className="text-moss-deep underline">{t("checkins.revisit", { term: termOf("strategy") })}</Small>
+                <Small className="text-moss-deep">{t("checkins.revisit", { term: termOf("strategy") })}</Small>
               </Pressable>
             ) : null}
 
@@ -356,5 +356,5 @@ function Flow({ level }: { level: Level }) {
 }
 
 const Wrap = ({ children }: { children: React.ReactNode }) => (
-  <View className="w-full max-w-content self-center px-5 pb-28 pt-2">{children}</View>
+  <View className="w-full max-w-content self-center px-4 pb-32 pt-4">{children}</View>
 );

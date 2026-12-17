@@ -89,7 +89,6 @@ export const nodes = pgTable(
     parentId: uuid("parent_id"),
     name: text("name").notNull(),
     statement: text("statement").notNull().default(""),
-    implication: text("implication").notNull().default(""),
     rationale: text("rationale").notNull().default(""),
     ownership: ownership("ownership").notNull().default("shared"),
     ownerId: uuid("owner_id").references(() => manifestoMembers.id, { onDelete: "set null" }),

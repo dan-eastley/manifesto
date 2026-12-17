@@ -2,19 +2,31 @@
 /**
  * Presentational primitives (RN → web via RNW + NativeWind). No domain copy here —
  * callers pass strings from the locale layer.
+ *
+ * Visual language (Blueprint v1.2): cool grey canvas, white rounded cards, sage accents,
+ * ALL CAPS letter-spaced buttons, small sage "carats", and an 8px spacing grid
+ * (spacing classes are even steps: 2 = 8px, 4 = 16px, 6 = 24px…).
  */
-import { forwardRef, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Carat, Icon, type IconName } from "./icons";
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <View className="flex-1 bg-paper">
-      <ScrollView className="flex-1" contentContainerClassName="w-full max-w-content self-center px-5 pb-28 pt-4">
+      <ScrollView className="flex-1" contentContainerClassName="w-full max-w-content self-center px-4 pb-32 pt-4">
         {children}
       </ScrollView>
       {footer}
     </View>
   );
+}
+
+/** Standard page container: top-aligned, centred column, clear of the tab bar. */
+export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <View className={`w-full max-w-content self-center px-4 pb-32 pt-4 ${className}`}>{children}</View>;
 }
 
 export function Heading({ children, level = 1 }: { children: ReactNode; level?: 1 | 2 | 3 }) {
@@ -26,17 +38,35 @@ export function Heading({ children, level = 1 }: { children: ReactNode; level?: 
   );
 }
 
+/** Page title (h1) with its motivational tagline — every page has one. */
+export function PageTitle({ title, tagline, right }: { title: string; tagline?: string; right?: ReactNode }) {
+  return (
+    <View className="mb-2 flex-row items-start justify-between">
+      <View className="flex-1 pr-2">
+        <Heading>{title}</Heading>
+        {tagline ? <Text className="mt-2 font-sans text-sm text-muted">{tagline}</Text> : null}
+      </View>
+      {right}
+    </View>
+  );
+}
+
 export function Body({ children, muted, className = "" }: { children: ReactNode; muted?: boolean; className?: string }) {
-  return <Text className={`font-sans text-base leading-6 ${muted ? "text-muted" : "text-ink"} ${className}`}>{children}</Text>;
+  return <Text className={`font-sans text-base ${muted ? "text-muted" : "text-ink"} ${className}`}>{children}</Text>;
 }
 
 export function Small({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <Text className={`font-sans text-sm leading-5 text-muted ${className}`}>{children}</Text>;
+  return <Text className={`font-sans text-sm text-muted ${className}`}>{children}</Text>;
+}
+
+/** Section label: small caps above grouped content. */
+export function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <Text className={`font-sans text-xs font-semibold uppercase tracking-widest text-muted ${className}`}>{children}</Text>;
 }
 
 export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <View className={`mt-4 rounded-2xl border border-line bg-surface p-4 ${className}`}>
+    <View className={`mt-4 rounded-3xl bg-surface p-4 ${className}`}>
       {title ? (
         <Text role="heading" aria-level={2} className="mb-2 font-serif text-lg text-ink">
           {title}
@@ -47,6 +77,11 @@ export function Card({ title, children, className = "" }: { title?: string; chil
   );
 }
 
+/** A square placeholder for illustrations/icons still to come (24 or 32px). */
+export function IconPlaceholder({ size = 24, className = "" }: { size?: 24 | 32 | 40; className?: string }) {
+  return <View aria-hidden className={`rounded-lg bg-sage ${className}`} style={{ width: size, height: size }} />;
+}
+
 type ButtonProps = {
   label: string;
   onPress?: () => void;
@@ -54,20 +89,36 @@ type ButtonProps = {
   disabled?: boolean;
   busy?: boolean;
   a11yLabel?: string;
+  /** Leading icon element. */
   icon?: ReactNode;
+  /** Trailing carat (e.g. "arrow"). */
+  carat?: IconName;
+  /** Leading carat (e.g. "back", "pencil", "plus"). */
+  leadingCarat?: IconName;
   className?: string;
 };
 
-/** ≥44px touch target, keyboard-focusable, labelled. */
-export function Button({ label, onPress, variant = "primary", disabled, busy, a11yLabel, icon, className = "" }: ButtonProps) {
-  const base = "min-h-[44px] flex-row items-center justify-center rounded-full px-5";
+/** ≥48px touch target, keyboard-focusable, labelled. Visible label is ALL CAPS; the a11y name keeps its case. */
+export function Button({
+  label,
+  onPress,
+  variant = "primary",
+  disabled,
+  busy,
+  a11yLabel,
+  icon,
+  carat,
+  leadingCarat,
+  className = "",
+}: ButtonProps) {
+  const base = "min-h-[48px] flex-row items-center justify-center rounded-full px-4";
   const styles = {
-    primary: "bg-moss",
-    secondary: "border border-moss bg-transparent",
+    primary: "bg-sage",
+    secondary: "border border-sage-deep bg-surface",
     ghost: "bg-transparent px-2",
     soft: "bg-sage-soft",
   }[variant];
-  const text = { primary: "text-paper", secondary: "text-moss-deep", ghost: "text-moss-deep underline", soft: "text-moss-deep" }[variant];
+  const text = variant === "ghost" ? "text-moss-deep" : "text-ink";
   const off = disabled || busy;
   return (
     <Pressable
@@ -79,80 +130,298 @@ export function Button({ label, onPress, variant = "primary", disabled, busy, a1
       className={`${base} ${styles} ${off ? "opacity-50" : ""} ${className}`}
     >
       {icon ? <View className="mr-2">{icon}</View> : null}
-      <Text className={`font-sans text-base font-semibold ${text}`}>{label}</Text>
+      {leadingCarat ? (
+        <View className="mr-2">
+          <Carat name={leadingCarat} color={variant === "primary" ? "#1E1F1C" : undefined} />
+        </View>
+      ) : null}
+      <Text className={`font-sans text-sm font-semibold uppercase tracking-wider ${text}`}>{label}</Text>
+      {carat ? (
+        <View className="ml-2">
+          <Carat name={carat} color={variant === "primary" ? "#1E1F1C" : undefined} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
 
-/** A full-width tappable row (Settings, lists). */
-export function RowLink({ label, value, onPress, a11yLabel }: { label: string; value?: string; onPress?: () => void; a11yLabel?: string }) {
+/** Two actions side by side, equal width. */
+export function ButtonRow({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <View className={`mt-6 flex-row gap-2 ${className}`}>{children}</View>;
+}
+
+/** Back-to-parent breadcrumb with a back carat. */
+export function Breadcrumb({ label, onPress, a11yLabel }: { label: string; onPress: () => void; a11yLabel?: string }) {
+  return (
+    <Pressable role="link" aria-label={a11yLabel ?? label} onPress={onPress} className="min-h-[32px] flex-row items-center self-start">
+      <Carat name="back" />
+      <Text numberOfLines={1} className="ml-1 font-sans text-sm text-muted">
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** A full-width tappable row (Settings, lists). `carat` defaults to an arrow when tappable. */
+export function RowLink({
+  label,
+  value,
+  onPress,
+  a11yLabel,
+  carat,
+}: {
+  label: string;
+  value?: string;
+  onPress?: () => void;
+  a11yLabel?: string;
+  carat?: IconName;
+}) {
   return (
     <Pressable
       role={onPress ? "button" : undefined}
       aria-label={a11yLabel ?? label}
       onPress={onPress}
       disabled={!onPress}
-      className="min-h-[48px] flex-row items-center justify-between border-b border-line py-2"
+      className="min-h-[48px] flex-row items-center justify-between py-2"
     >
       <Text className="font-sans text-base text-ink">{label}</Text>
-      <View className="ml-3 flex-1 flex-row items-center justify-end">
+      <View className="ml-4 flex-1 flex-row items-center justify-end">
         {value ? (
-          <Text numberOfLines={1} className="font-sans text-base text-muted">
+          <Text numberOfLines={1} className="flex-shrink font-sans text-base text-muted">
             {value}
           </Text>
         ) : null}
-        {onPress ? <Text className="ml-2 font-sans text-lg text-muted">›</Text> : null}
+        {onPress ? (
+          <View className="ml-2">
+            <Carat name={carat ?? "arrow"} />
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );
 }
 
-type FieldProps = TextInputProps & { label: string; helper?: string; error?: string | null; example?: string };
+/** On web, grow a multiline input to fit its content (native does this itself). */
+function useAutoGrow(ref: React.RefObject<TextInput | null>, value: unknown, enabled: boolean) {
+  useIsoLayoutEffect(() => {
+    if (!enabled || Platform.OS !== "web") return;
+    const node = ref.current as unknown as HTMLTextAreaElement | null;
+    if (!node?.style) return;
+    node.style.height = "auto";
+    const chrome = node.offsetHeight - node.clientHeight;
+    node.style.height = `${Math.max(48, node.scrollHeight + chrome)}px`;
+  }, [value, enabled]);
+}
 
-export const TextField = forwardRef<TextInput, FieldProps>(function TextField({ label, helper, error, example, ...input }, ref) {
+const inputClass = (error?: string | null) =>
+  `min-h-[48px] rounded-2xl border bg-surface px-4 py-3 font-sans text-base text-ink ${error ? "border-earth" : "border-transparent"}`;
+
+type FieldProps = TextInputProps & {
+  label: string;
+  helper?: string;
+  error?: string | null;
+  example?: string;
+  /** Hide the visible label when a surrounding title already says it (a11y name is kept). */
+  hideLabel?: boolean;
+  /** Start as one line and grow as the text wraps. */
+  autoGrow?: boolean;
+};
+
+export const TextField = forwardRef<TextInput, FieldProps>(function TextField(
+  { label, helper, error, example, hideLabel, autoGrow, ...input },
+  ref,
+) {
+  const inner = useRef<TextInput>(null);
+  useImperativeHandle(ref, () => inner.current as TextInput);
+  useAutoGrow(inner, input.value, !!autoGrow);
   return (
     <View className="mt-4">
-      <Text className="mb-1 font-sans text-sm font-semibold text-ink">{label}</Text>
+      {hideLabel ? null : <Text className="mb-2 font-sans text-sm font-semibold text-ink">{label}</Text>}
       <TextInput
-        ref={ref}
+        ref={inner}
         aria-label={label}
         aria-invalid={!!error}
-        placeholderTextColor="#8C887B"
+        placeholderTextColor="#8A8D84"
         placeholder={input.placeholder ?? example}
-        className={`min-h-[48px] rounded-xl border bg-surface px-3 py-2 font-sans text-base text-ink ${error ? "border-earth" : "border-line"}`}
+        className={inputClass(error)}
+        {...(autoGrow ? { multiline: true, numberOfLines: 1, submitBehavior: "submit" as const } : null)}
         {...input}
       />
       {error ? (
-        <Text role="alert" className="mt-1 font-sans text-sm text-earth">
+        <Text role="alert" className="mt-2 font-sans text-sm text-earth">
           {error}
         </Text>
       ) : helper ? (
-        <Text className="mt-1 font-sans text-sm text-muted">{helper}</Text>
+        <Text className="mt-2 font-sans text-sm text-muted">{helper}</Text>
       ) : null}
     </View>
   );
 });
 
-export type Option<V extends string> = { value: V; label: string; description?: string };
+/** Split stored text into bullet lines (stored as newline-separated text). */
+export const toBullets = (text: string) =>
+  text
+    .split("\n")
+    .map((l) => l.replace(/^\s*[•\-*]\s*/, "").trim())
+    .filter(Boolean);
 
-/** Single-choice radio group (check-in questions, ownership, rhythm). */
+/**
+ * A bulleted list editor. Starts with one bullet; Return adds the next; Backspace on an
+ * empty bullet removes it. Each bullet auto-grows. Value is newline-separated text.
+ */
+export function BulletListField({
+  label,
+  helper,
+  example,
+  error,
+  value,
+  onChange,
+  pointA11y,
+}: {
+  label: string;
+  helper?: string;
+  example?: string;
+  error?: string | null;
+  value: string;
+  onChange: (v: string) => void;
+  /** a11y name for bullets after the first, e.g. (n) => `${label}, point ${n}`. */
+  pointA11y: (n: number) => string;
+}) {
+  const [lines, setLines] = useState<string[]>(() => {
+    const l = value.split("\n").map((x) => x.replace(/^\s*[•\-*]\s*/, ""));
+    return l.length ? l : [""];
+  });
+  const refs = useRef<(TextInput | null)[]>([]);
+  const focusNext = useRef<number | null>(null);
+
+  // Adopt external resets (e.g. "Save & add another" clears the form).
+  useEffect(() => {
+    if (value === "" && lines.join("\n") !== "") setLines([""]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
+  useEffect(() => {
+    if (focusNext.current === null) return;
+    refs.current[focusNext.current]?.focus();
+    focusNext.current = null;
+  });
+
+  const commit = (next: string[]) => {
+    setLines(next);
+    onChange(next.join("\n"));
+  };
+
+  return (
+    <View className="mt-4">
+      <Text className="mb-1 font-sans text-sm font-semibold text-ink">{label}</Text>
+      {helper ? <Text className="mb-2 font-sans text-sm text-muted">{helper}</Text> : null}
+      <View
+        role="list"
+        aria-label={label}
+        className={`rounded-2xl border bg-surface px-4 py-2 ${error ? "border-earth" : "border-transparent"}`}
+      >
+        {lines.map((line, i) => (
+          <BulletRow
+            key={i}
+            ref={(r) => {
+              refs.current[i] = r;
+            }}
+            a11yLabel={i === 0 ? label : pointA11y(i + 1)}
+            placeholder={i === 0 ? example : undefined}
+            value={line}
+            onChangeText={(v) => commit(lines.map((l, j) => (j === i ? v.replace(/\n/g, " ") : l)))}
+            onEnter={() => {
+              focusNext.current = i + 1;
+              commit([...lines.slice(0, i + 1), "", ...lines.slice(i + 1)]);
+            }}
+            onBackspaceEmpty={() => {
+              if (lines.length === 1) return;
+              focusNext.current = Math.max(0, i - 1);
+              commit(lines.filter((_, j) => j !== i));
+            }}
+          />
+        ))}
+      </View>
+      {error ? (
+        <Text role="alert" className="mt-2 font-sans text-sm text-earth">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const BulletRow = forwardRef<
+  TextInput,
+  {
+    a11yLabel: string;
+    placeholder?: string;
+    value: string;
+    onChangeText: (v: string) => void;
+    onEnter: () => void;
+    onBackspaceEmpty: () => void;
+  }
+>(function BulletRow({ a11yLabel, placeholder, value, onChangeText, onEnter, onBackspaceEmpty }, ref) {
+  const inner = useRef<TextInput>(null);
+  useImperativeHandle(ref, () => inner.current as TextInput);
+  useAutoGrow(inner, value, true);
+  return (
+    <View role="listitem" className="flex-row items-start">
+      <View className="mr-2 pt-4">
+        <Carat name="bullet" />
+      </View>
+      <TextInput
+        ref={inner}
+        aria-label={a11yLabel}
+        placeholder={placeholder}
+        placeholderTextColor="#8A8D84"
+        value={value}
+        onChangeText={onChangeText}
+        multiline
+        numberOfLines={1}
+        submitBehavior="submit"
+        onSubmitEditing={onEnter}
+        onKeyPress={(e) => {
+          if (e.nativeEvent.key === "Backspace" && value === "") onBackspaceEmpty();
+        }}
+        className="min-h-[48px] flex-1 py-3 font-sans text-base text-ink"
+      />
+    </View>
+  );
+});
+
+export type Option<V extends string> = { value: V; label: string; description?: string; icon?: ReactNode };
+
+/**
+ * Single-choice group, rendered as choice cards — the standard selection pattern.
+ * `layout="row"` puts cards side by side (title, icon, short description, radio);
+ * `layout="stack"` lists them vertically.
+ */
 export function RadioGroup<V extends string>({
   label,
   options,
   value,
   onChange,
   disabled,
+  layout = "stack",
 }: {
   label: string;
   options: Option<V>[];
   value: V | null | undefined;
   onChange: (v: V) => void;
   disabled?: boolean;
+  layout?: "stack" | "row";
 }) {
+  const row = layout === "row";
   return (
-    <View role="radiogroup" aria-label={label} className="mt-3">
+    <View role="radiogroup" aria-label={label} className={`mt-4 ${row ? "flex-row gap-2" : "gap-2"}`}>
       {options.map((o) => {
         const on = o.value === value;
+        const radio = (
+          <View className={`h-6 w-6 items-center justify-center rounded-full border-2 ${on ? "border-moss" : "border-line"}`}>
+            {on ? <View className="h-3 w-3 rounded-full bg-moss" /> : null}
+          </View>
+        );
         return (
           <Pressable
             key={o.value}
@@ -161,15 +430,29 @@ export function RadioGroup<V extends string>({
             aria-label={o.label}
             disabled={disabled}
             onPress={() => onChange(o.value)}
-            className={`mb-2 min-h-[48px] flex-row items-center rounded-xl border px-3 py-2 ${on ? "border-moss bg-sage-soft" : "border-line bg-surface"}`}
+            className={`rounded-2xl border p-4 ${row ? "flex-1" : "min-h-[56px] flex-row items-center"} ${
+              on ? "border-sage-deep bg-sage-soft" : "border-transparent bg-surface"
+            }`}
           >
-            <View className={`mr-3 h-5 w-5 items-center justify-center rounded-full border-2 ${on ? "border-moss" : "border-muted"}`}>
-              {on ? <View className="h-2.5 w-2.5 rounded-full bg-moss" /> : null}
-            </View>
-            <View className="flex-1">
-              <Text className="font-sans text-base text-ink">{o.label}</Text>
-              {o.description ? <Text className="font-sans text-sm text-muted">{o.description}</Text> : null}
-            </View>
+            {row ? (
+              <>
+                <View className="flex-row items-start justify-between">
+                  {o.icon ?? <IconPlaceholder size={32} />}
+                  {radio}
+                </View>
+                <Text className="mt-4 font-sans text-base font-semibold text-ink">{o.label}</Text>
+                {o.description ? <Text className="mt-1 font-sans text-sm text-muted">{o.description}</Text> : null}
+              </>
+            ) : (
+              <>
+                {o.icon ? <View className="mr-4">{o.icon}</View> : null}
+                <View className="flex-1">
+                  <Text className="font-sans text-base font-semibold text-ink">{o.label}</Text>
+                  {o.description ? <Text className="mt-1 font-sans text-sm text-muted">{o.description}</Text> : null}
+                </View>
+                <View className="ml-4">{radio}</View>
+              </>
+            )}
           </Pressable>
         );
       })}
@@ -190,7 +473,7 @@ export function Segmented<V extends string>({
   onChange: (v: V) => void;
 }) {
   return (
-    <View role="radiogroup" aria-label={label} className="mt-3 flex-row flex-wrap rounded-full bg-sage-soft p-1">
+    <View role="radiogroup" aria-label={label} className="mt-4 flex-row flex-wrap rounded-full bg-surface p-1">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -200,7 +483,7 @@ export function Segmented<V extends string>({
             aria-checked={on}
             aria-label={o.label}
             onPress={() => onChange(o.value)}
-            className={`min-h-[44px] flex-1 items-center justify-center rounded-full px-3 ${on ? "bg-surface" : ""}`}
+            className={`min-h-[40px] flex-1 items-center justify-center rounded-full px-4 ${on ? "bg-sage" : ""}`}
           >
             <Text className={`font-sans text-sm ${on ? "font-semibold text-ink" : "text-muted"}`}>{o.label}</Text>
           </Pressable>
@@ -210,6 +493,48 @@ export function Segmented<V extends string>({
   );
 }
 
+/** An expand/collapse card section. The toggle is a button with aria-expanded. */
+export function Collapsible({
+  title,
+  children,
+  defaultOpen = false,
+  id,
+}: {
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  id?: string;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <View nativeID={id} className="mt-4 rounded-3xl bg-surface px-4">
+      <Pressable
+        role="button"
+        aria-expanded={open}
+        aria-label={title}
+        onPress={() => setOpen((v) => !v)}
+        className="min-h-[56px] flex-row items-center justify-between"
+      >
+        <Text role="heading" aria-level={2} className="font-serif text-lg text-ink">
+          {title}
+        </Text>
+        <Icon name={open ? "chevronUp" : "chevronDown"} size={16} />
+      </Pressable>
+      {open ? <View className="pb-4">{children}</View> : null}
+    </View>
+  );
+}
+
+/** A small stat tile. */
+export function Stat({ value, label }: { value: number | string; label: string }) {
+  return (
+    <View className="flex-1 items-center rounded-2xl bg-paper px-2 py-2">
+      <Text className="font-serif text-xl text-ink">{value}</Text>
+      <Text className="font-sans text-xs text-muted">{label}</Text>
+    </View>
+  );
+}
+
 export function Divider() {
-  return <View className="my-3 h-px bg-line" />;
+  return <View className="my-2 h-px bg-line" />;
 }

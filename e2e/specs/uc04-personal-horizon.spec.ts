@@ -1,4 +1,4 @@
-import { addNode, expect, t, test, ui } from "../app";
+import { addNode, expect, openHistory, t, test, ui } from "../app";
 
 test.describe("UC-04 Personal Horizon", { tag: "@UC-04" }, () => {
   test("Personal names an owner but either partner can tend it, with true attribution", async ({ couple }) => {
@@ -18,6 +18,7 @@ test.describe("UC-04 Personal Horizon", { tag: "@UC-04" }, () => {
 
     // History on the entry shows both people.
     await a.goto(`/manifesto/node/${id}`);
+    await openHistory(a);
     await expect(a.getByText(t("trace.created", { who: "You", term: "a Horizon", name: "Run a Marathon" }))).toBeVisible();
     await expect(a.getByText(t("trace.updated", { who: names.b, term: "a Horizon", name: "Run a Half Marathon" }))).toBeVisible();
   });

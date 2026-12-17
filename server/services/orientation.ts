@@ -1,5 +1,5 @@
 /**
- * Accounts & onboarding (§7): sign in → display name → Start or Join.
+ * Accounts & orientation (§7): sign in → display name → Start or Join.
  * Equality: the starter is simply member_one, a neutral anchor — no owner/admin.
  */
 import { eq } from "drizzle-orm";
@@ -26,7 +26,7 @@ export async function setDisplayName(db: Db, userId: string, displayName: string
   if (!u) fail("NOT_FOUND");
 }
 
-/** Session bootstrap: who am I, and where am I in onboarding? */
+/** Session bootstrap: who am I, and where am I in orientation? */
 export async function me(db: Db, userId: string) {
   const user = await getUser(db, userId);
   if (!user) return { user: null, membership: null } as const;

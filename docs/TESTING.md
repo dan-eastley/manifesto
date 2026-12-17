@@ -6,7 +6,7 @@ Five layers, cheapest first. Each catches what the one before can't.
 |---|---|---|---|
 | 1. Static | Prettier, ESLint, `tsc` | whole repo | pre-push hook, CI |
 | 2. Unit + service | Rules, scoring, cadence, prompts; services against real Postgres (PGlite, real migrations) | `tests/unit`, `tests/services` | pre-push hook, CI |
-| 3. API (SIT) | Every tRPC procedure: auth, membership, isolation between manifestos, onboarding/invites, HTTP contract (status codes, no leaked detail), realtime channel auth | `tests/api` | pre-push hook, CI |
+| 3. API (SIT) | Every tRPC procedure: auth, membership, isolation between manifestos, orientation/invites, HTTP contract (status codes, no leaked detail), realtime channel auth | `tests/api` | pre-push hook, CI |
 | 4. Browser e2e | One spec per use case (UC-01…UC-22) driving the real UI in Chromium, signed in through Clerk | `e2e/specs` | on demand, CI (`E2E` workflow) |
 | 5. Smoke | Signed-out, read-only checks of a live deployment | `e2e/specs/smoke.spec.ts` | after every Vercel deploy + daily (`Smoke` workflow) |
 
@@ -44,7 +44,7 @@ The hook is installed by `npm install` (`core.hooksPath=.githooks`). Bypass in a
 
 ### Writing a spec
 
-- Use `test` from `e2e/app.ts`. The `solo` fixture gives a signed-in, onboarded user. `couple` gives two partners in one manifesto, each in their own browser.
+- Use `test` from `e2e/app.ts`. The `solo` fixture gives a signed-in, oriented user. `couple` gives two partners in one manifesto, each in their own browser.
 - Select by role and the app's own copy: `ui(page).button(t("editor.save"))`. Copy changes then flow into the suite automatically, and a missing accessible label fails the test (a free a11y check).
 - Tag the describe block with its use case (`{ tag: "@UC-07" }`) so `--grep` works.
 - Helpers: `addNode`, `plantChain`, `chooseAuthor`, `beginCheckin`, `growth`, `startManifesto`, `joinManifesto`.
@@ -53,7 +53,7 @@ The hook is installed by `npm install` (`core.hooksPath=.githooks`). Bypass in a
 
 - **UC-19 Overdue:** needs the server clock moved forward days. Covered by `tests/services/checkins.test.ts` ("home overview… gentle overdue").
 - **UC-18 live presence:** rides on Pusher, which the suite runs without. The fallback (refetch on navigation), last-write-wins and tracing are covered in the browser. Presence rules are covered in `tests/services/acceptance.test.ts`.
-- **Invite expiry / own code / already a member:** unreachable or slow in the UI. Covered in `tests/api/onboarding.test.ts`.
+- **Invite expiry / own code / already a member:** unreachable or slow in the UI. Covered in `tests/api/orientation.test.ts`.
 
 ## CI/CD
 

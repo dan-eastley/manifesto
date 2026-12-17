@@ -1,7 +1,7 @@
 /**
  * SIT: node.update is a true partial patch through the real router + zod layer.
  * Regression: zod 4 `.partial()` keeps `.default()`s, so a name-only patch used to
- * arrive with statement/implication/rationale = "" and ownerRef = null — wiping text
+ * arrive with statement/rationale = "" and ownerRef = null — wiping text
  * and failing every edit to a Personal entry with INVALID_OWNER.
  */
 import { beforeAll, describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ beforeAll(async () => {
   two = callerFor(db, { userId: couple.two });
 });
 
-const text = { statement: "What we mean", implication: "In daily life", rationale: "Why it matters" };
+const text = { statement: "What we mean\nIn daily life", rationale: "Why it matters" };
 
 describe("node.update patches only what was sent", () => {
   it("the schema adds no defaults to a patch", () => {
@@ -59,6 +59,12 @@ describe("node.update patches only what was sent", () => {
     await two.node.update({ author: "member_two", nodeId: h.id, patch: { name: "Run a Half Marathon" } });
     await one.node.update({ author: "member_one", nodeId: h.id, patch: { horizonValue: 3 } });
     const { node } = await one.node.get({ nodeId: h.id });
-    expect(node).toMatchObject({ ...text, name: "Run a Half Marathon", ownership: "individual", ownerRef: "member_two", horizonValue: 3 });
+    expect(node).toMatchObject({
+      ...text,
+      name: "Run a Half Marathon",
+      ownership: "individual",
+      ownerRef: "member_two",
+      horizonValue: 3,
+    });
   });
 });

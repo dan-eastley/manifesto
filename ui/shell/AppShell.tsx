@@ -23,13 +23,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const me = useMe();
   const data = me.data;
   const needsAuth = me.isLoaded && !me.isSignedIn;
-  const needsOnboarding = !!data && (!data.user?.displayName || !data.membership);
+  const needsOrientation = !!data && (!data.user?.displayName || !data.membership);
 
   useEffect(() => {
     if (needsAuth) nav.replace(routes.welcome);
-    else if (needsOnboarding) nav.replace(routes.onboarding);
+    else if (needsOrientation) nav.replace(routes.orientation);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsAuth, needsOnboarding]);
+  }, [needsAuth, needsOrientation]);
 
   if (me.isError) {
     return (

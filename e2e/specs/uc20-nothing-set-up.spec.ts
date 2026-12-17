@@ -1,4 +1,4 @@
-import { addNode, expect, t, test, ui } from "../app";
+import { addNode, expect, openActivity, t, test, ui } from "../app";
 
 test.describe("UC-20 Nothing set up", { tag: "@UC-20" }, () => {
   test("warm empty states, and no Reflection until there are Roots", async ({ solo }) => {
@@ -18,7 +18,7 @@ test.describe("UC-20 Nothing set up", { tag: "@UC-20" }, () => {
     await expect(solo.getByText(t("checkins.levelDesc.seasonal"))).toBeVisible();
     await expect(solo.getByText(t("checkins.levelDesc.reflection"))).toHaveCount(0);
 
-    await u.tab("activity").click();
+    await openActivity(solo);
     await expect(solo.getByText(t("empty.activity"))).toHaveCount(0);
   });
 });

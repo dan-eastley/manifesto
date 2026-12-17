@@ -16,7 +16,7 @@ let path: string;
 let root: string;
 
 const tz = "Europe/London";
-const shared = { ownership: "shared" as const, statement: "", implication: "", rationale: "", ownerRef: null };
+const shared = { ownership: "shared" as const, statement: "", rationale: "", ownerRef: null };
 
 beforeAll(async () => {
   db = await testDb();
@@ -106,7 +106,7 @@ describe("invites cross only where intended", () => {
     const invite = await a.one.invite.current();
     // A is already full (paired), so there is no open invite at all.
     expect(invite).toBeNull();
-    const regenerated = await failure(b.onboarding.preview({ code: "ZZZZ9999" }));
+    const regenerated = await failure(b.orientation.preview({ code: "ZZZZ9999" }));
     expect(regenerated).toMatchObject({ domain: "INVITE_INVALID" });
   });
 });

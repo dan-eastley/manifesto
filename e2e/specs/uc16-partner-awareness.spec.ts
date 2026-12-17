@@ -1,4 +1,4 @@
-import { addNode, beginCheckin, expect, growth, plantChain, t, test, ui } from "../app";
+import { addNode, beginCheckin, expect, growth, openActivity, plantChain, t, test, ui } from "../app";
 
 test.describe("UC-16 Partner awareness", { tag: "@UC-16" }, () => {
   test("the story shows the partner's adds, edits and check-ins, filterable per person", async ({ couple }) => {
@@ -15,7 +15,7 @@ test.describe("UC-16 Partner awareness", { tag: "@UC-16" }, () => {
 
     // Filter to the partner only.
     await a
-      .getByRole("radiogroup", { name: t("activity.title") })
+      .getByRole("radiogroup", { name: t("activity.filterA11y") })
       .getByRole("radio", { name: names.b, exact: true })
       .click();
     await expect(a.getByText(t("trace.created", { who: "You", term: "a Horizon", name: "Sam's Horizon" }))).toHaveCount(0);
@@ -24,7 +24,7 @@ test.describe("UC-16 Partner awareness", { tag: "@UC-16" }, () => {
 
   test("solo: no per-person filter", async ({ solo }) => {
     await addNode(solo, { name: "Something" });
-    await ui(solo).tab("activity").click();
-    await expect(solo.getByRole("radiogroup", { name: t("activity.title") })).toHaveCount(0);
+    await openActivity(solo);
+    await expect(solo.getByRole("radiogroup", { name: t("activity.filterA11y") })).toHaveCount(0);
   });
 });

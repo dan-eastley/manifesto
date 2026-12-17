@@ -2,7 +2,7 @@
 
 A calm, shared space where two people grow a living picture of their life together (**Horizons → Paths → Roots**) and tend it with gentle check-ins.
 
-The build spec is `Blueprint.v1.1.md` (with v1.0 inherited by reference; see `CLAUDE.md`).
+The build spec is `Blueprint.v1.2.md`, a UI/UX delta over `Blueprint.v1.1.md` (with v1.0 inherited by reference; see `CLAUDE.md`).
 
 ## Stack
 Next.js 15 (App Router) · React Native primitives via react-native-web + NativeWind · tRPC 11 + TanStack Query · Drizzle ORM on Neon Postgres · Clerk (email code) · Pusher Channels (optional realtime) · Vitest + PGlite.
