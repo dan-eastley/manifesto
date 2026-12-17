@@ -2,21 +2,13 @@
  * Check-in question sets (Blueprint v1.0 Appendix A, inherited by v1.1).
  * Radio/select only — never free text. Option `score` is optional and reflective;
  * `prompt` names a conversation prompt (config/locale `prompts.*`) the option triggers.
- * Question and option wording lives in config/locale (questions.<key>.*).
+ * Question and option wording lives in config/locale (questions.<key>.*), each with a
+ * short description (questions.<key>.desc, v1.3).
  */
 import type { Level } from "./constants";
 
 export type PromptKey =
-  | "mismatch"
-  | "wilting"
-  | "thriving"
-  | "divergence"
-  | "each_other"
-  | "no_longer"
-  | "one_carrying_more"
-  | "tension"
-  | "be_retired"
-  | "rethink";
+  "mismatch" | "wilting" | "thriving" | "divergence" | "no_longer" | "one_carrying_more" | "tension" | "be_retired" | "rethink";
 
 export type QuestionOption = { key: string; score?: number; prompt?: PromptKey };
 export type Question = { key: string; options: QuestionOption[] };
@@ -25,19 +17,20 @@ export const RETROSPECTIVE_QUESTIONS: Question[] = [
   {
     key: "cadence_feel",
     options: [
-      { key: "very_consistent", score: 1 },
-      { key: "some_slips", score: 0 },
+      { key: "consistent", score: 1 },
+      { key: "slippage", score: 0 },
       { key: "rarely", score: -1 },
     ],
   },
   {
     key: "blocker",
     options: [
-      { key: "nothing_flowed" },
+      // v1.3: no "each other" — this isn't about blame.
+      { key: "nothing" },
       { key: "time" },
-      { key: "energy_motivation" },
+      { key: "energy" },
+      { key: "motivation" },
       { key: "circumstances" },
-      { key: "each_other", prompt: "each_other" },
     ],
   },
 ];

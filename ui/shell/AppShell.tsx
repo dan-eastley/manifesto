@@ -33,21 +33,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (me.isError) {
     return (
-      <View className="flex-1 bg-paper px-5">
+      <View className="flex-1 px-5">
         <ErrorState onRetry={() => void me.refetch()} />
       </View>
     );
   }
   if (!data?.user || !data.membership || needsAuth) {
     return (
-      <View className="w-full max-w-content flex-1 self-center bg-paper px-5 pt-10">
+      <View className="w-full max-w-content flex-1 self-center px-5 pt-10">
         <Skeleton lines={4} />
       </View>
     );
   }
   return (
     <SessionProvider user={data.user} membership={data.membership}>
-      <View className="min-h-screen flex-1 bg-paper">
+      <View className="min-h-screen flex-1">
         <OfflineBanner />
         <Header />
         <View className="flex-1">{children}</View>

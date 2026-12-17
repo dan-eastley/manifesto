@@ -38,6 +38,8 @@ const INPUTS: Record<string, unknown> = {
   "checkin.hub": tz,
   "checkin.session": { level: "reflection", author: "member_one" },
   "checkin.record": { author: "member_one", level: "reflection", ...tz, entries: [{ nodeId: UUID, growth: 1 }] },
+  "checkin.history": {},
+  "checkin.historyDetail": { id: UUID },
   "invite.current": undefined,
   "invite.regenerate": undefined,
 };

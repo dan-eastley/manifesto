@@ -59,11 +59,9 @@ export const en = {
   ownership: {
     shared: "Together",
     individual: "Personal",
-    sharedDesc: "Something we share and grow together.",
-    individualDesc: "About one of us — still seen and tended together.",
+    sharedDesc: "Something we share and grow towards together — as one team.",
+    individualDesc: "Something to align my own journey to — still tended to together.",
     personalOf: "Personal · {name}",
-    clarify:
-      "\"Personal\" means it's about you — your partner can still see and tend it with you. Nothing here is private from each other; that's the point.",
   },
 
   author: { together: "Together", you: "You", youBoth: "You both", unknown: "Someone" },
@@ -89,7 +87,7 @@ export const en = {
     removed: '{who} removed {term} "{name}"',
     removedWithChildren: '{who} removed {term} "{name}" and what grew beneath it',
     joined: "{who} joined the Manifesto",
-    checked_in: "{who} completed a {level}",
+    checked_in: "{who} completed a {level} Check-In",
     termArticle: { strategy: "a Horizon", principle: "a Path", guardrail: "a Root" },
   },
 
@@ -104,7 +102,6 @@ export const en = {
     thriving: 'You\'re thriving at "{name}" — worth celebrating.',
     thrivingTogether: 'You\'re both thriving at "{name}" — worth celebrating.',
     divergence: "One of you seems to be flourishing while the other's finding it harder lately — a gentle Check-In with each other?",
-    each_other: 'Something between you got in the way of "{name}" — worth talking about?',
     no_longer: '"{name}" may be changing — revisit it together?',
     one_carrying_more: 'One of you may be carrying more of "{name}" — worth a chat?',
     tension: 'There\'s some tension around "{name}" — name it together?',
@@ -115,36 +112,43 @@ export const en = {
   questions: {
     cadence_feel: {
       text: "How consistent did this feel?",
-      options: { very_consistent: "Very consistent", some_slips: "Some slips", rarely: "Rarely" },
+      desc: "How regularly did you keep to this Path since the last Check-In?",
+      options: { consistent: "Consistent", slippage: "Slippage", rarely: "Rarely" },
     },
     blocker: {
       text: "What got in the way most?",
+      desc: "No blame here — just what made it harder.",
       options: {
-        nothing_flowed: "Nothing — it flowed",
+        nothing: "Nothing",
         time: "Time",
-        energy_motivation: "Energy or motivation",
-        circumstances: "Circumstances",
-        each_other: "Each other",
+        energy: "Energy",
+        motivation: "Motivation",
+        circumstances: "Circumstance",
       },
     },
     still_true: {
       text: "Does this Horizon still feel true for us?",
+      desc: "Does this still describe where you want to grow?",
       options: { yes_strongly: "Yes, strongly", mostly: "Mostly", less_than_before: "Less than before", no_longer: "No longer" },
     },
     direction: {
       text: "Are we moving toward it?",
+      desc: "Think about the last season as a whole, not just the last week.",
       options: { steadily: "Steadily", slowly: "Slowly", stalled: "Stalled", drifting_away: "Drifting away" },
     },
     balance: {
       text: "Is this shared fairly between us?",
+      desc: "Who's been doing the tending lately?",
       options: { well_balanced: "Well balanced", one_carrying_more: "One of us is carrying more" },
     },
     nourished: {
       text: "What's been feeding this?",
+      desc: "What's been helping this grow?",
       options: { our_habits: "Our habits", each_other: "Each other", circumstances: "Circumstances", little_lately: "Little, lately" },
     },
     neglected: {
       text: "What's been most neglected?",
+      desc: "What's been easy to let slide?",
       options: {
         time_together: "Time together",
         communication: "Communication",
@@ -154,10 +158,12 @@ export const en = {
     },
     tension: {
       text: "Has this created any tension?",
+      desc: "Any friction this has caused, big or small.",
       options: { none: "None", a_little: "A little", noticeable: "Noticeable" },
     },
     pride: {
       text: "What can you feel proud of here?",
+      desc: "Notice what's gone right — however small.",
       options: {
         real_progress: "Real progress",
         small_wins: "Small wins",
@@ -167,10 +173,12 @@ export const en = {
     },
     change_paths: {
       text: "Should the Paths beneath this change?",
+      desc: "The Paths are how you move toward this Horizon.",
       options: { keep_as_is: "Keep as is", tweak: "A tweak", rethink: "A rethink" },
     },
     next_season: {
       text: "Going into the next season, this should…",
+      desc: "Where should this sit in your attention next?",
       options: {
         stay_the_focus: "Stay the focus",
         grow_in_importance: "Grow in importance",
@@ -180,6 +188,7 @@ export const en = {
     },
     support: {
       text: "What would help most next season?",
+      desc: "Pick what would make the biggest difference.",
       options: {
         more_time: "More time",
         more_honesty: "More honesty",
@@ -411,8 +420,38 @@ export const en = {
     levelDesc: {
       reflection: "One tap for each Root.",
       retrospective: "Each Path, and two quick questions.",
-      seasonal: "Each Horizon — a moment to reflect together.",
+      seasonal: "One Horizon at a time — a moment to reflect.",
     },
+    voiceTitle: "How are you checking in?",
+    voiceTogether: "Together",
+    voiceTogetherDesc: "Both of you, side by side — your Together Manifesto.",
+    voiceMe: "Just {name}",
+    voiceMeDesc: "Your own view — the Together Manifesto and your Personal Manifesto.",
+    voiceChipTogether: "Together Check-In",
+    voiceChipPersonal: "Personal Check-In · {name}",
+    tagTogether: "Together Manifesto",
+    tagPersonal: "Personal Manifesto · {name}",
+    helpA11y: "What is a {level} Check-In?",
+    about: {
+      reflection: {
+        title: "What is a Reflection?",
+        body: "A quick, daily-ish moment with your Roots — the small habits that hold everything up. One tap each for how it's feeling. No essays, no scores.",
+      },
+      retrospective: {
+        title: "What is a Retrospective?",
+        body: "A short look back at each Path — the ways you move toward your Horizons. How it went overall, how consistently you kept to it, and what made it harder.",
+      },
+      seasonal: {
+        title: "What is a Seasonal?",
+        body: "Once a season, you step back and look at your Horizons — the big things you're growing toward. You take them one at a time: how it's growing, whether it still feels true, and what it needs next. Finish whenever you like and come back for the rest.",
+      },
+    },
+    details: "View details",
+    detailsOpen: "Open this {term} →",
+    betweenTitle: "{name} — tended",
+    betweenBody: "Take a breath. {count} more {term} to go whenever you're ready.",
+    startNext: "Start the next {term}",
+    finishForNow: "Finish for now",
     close: "Close",
     progress: "{current}/{total}",
     howFeeling: "How's this feeling?",
@@ -423,8 +462,7 @@ export const en = {
     next: "Next →",
     skip: "Skip",
     finish: "Finish",
-    seasonalIntro: "A moment to reflect together.",
-    revisit: "Revisit this {term} →",
+    seasonalIntro: "Just this one Horizon for now — take your time.",
     leaveTitle: "Save & finish later?",
     leaveBody: "We'll keep your place on this device.",
     leaveSave: "Save & finish later",
@@ -436,6 +474,21 @@ export const en = {
     nothingForAuthor: "Nothing to check in on as {who} at this level yet.",
     done: "Done",
     saveFailed: "That didn't save — your answers are kept. Try again?",
+    history: {
+      title: "Check-In History",
+      subtitle: "Look back at past Check-Ins and pick up anything worth talking about.",
+      empty: "Your past Check-Ins will gather here.",
+      more: "Show more",
+      entry: "{level} Check-In",
+      results: "How things were growing",
+      answers: "What you noted",
+      talkingPoints: "Worth talking about",
+      noTalkingPoints: "Nothing stood out at the time.",
+      noEntries: "These answers were updated by a later Check-In in the same period.",
+      removed: "No longer in your Manifesto",
+      back: "Check-Ins",
+      notFound: "That Check-In couldn't be found.",
+    },
   },
 
   activity: {

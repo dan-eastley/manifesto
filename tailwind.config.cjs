@@ -1,25 +1,28 @@
 /**
- * Design tokens (§8, refreshed in Blueprint v1.2): one calm natural palette for everyone —
- * never a colour per person. Cool light-grey canvas, white rounded cards, soft sage accents,
- * near-black ink. Spacing, radii and icon sizes work on an 8px grid.
- * Contrast: ink/muted on paper and surface meet WCAG AA; ink on sage meets AA.
+ * Design tokens (§8; palette re-sampled from the landscape in Blueprint v1.3): one calm natural
+ * palette for everyone — never a colour per person. Warm cream canvas, cream cards, two landscape
+ * greens for buttons, deep teal ink. Values live in config/palette.json (shared with JS callers).
+ * Spacing, radii and icon sizes work on an 8px grid.
+ * Contrast: ink/muted on paper and surface meet WCAG AA; ink on both greens meets AA.
  * @type {import('tailwindcss').Config}
  */
+const p = require("./config/palette.json");
+
 module.exports = {
   content: ["./app/**/*.{ts,tsx}", "./ui/**/*.{ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
-        paper: "#EEF0EC",
-        surface: "#FFFFFF",
-        ink: "#1E1F1C",
-        muted: "#5D6058",
-        line: "#E0E4DA",
-        moss: { DEFAULT: "#4C6640", deep: "#33472B" },
-        sage: { DEFAULT: "#C9D7AE", soft: "#E6EDDA", deep: "#7A9656" },
-        olive: "#6E7148",
-        earth: { DEFAULT: "#8A5A3C", soft: "#F3E7DC" },
+        paper: p.paper,
+        surface: p.surface,
+        ink: p.ink,
+        muted: p.muted,
+        line: p.line,
+        moss: { DEFAULT: p.moss, deep: p.mossDeep },
+        sage: { DEFAULT: p.sage, soft: p.sageSoft, deep: p.sageDeep },
+        olive: p.olive,
+        earth: { DEFAULT: p.earth, soft: p.earthSoft },
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],

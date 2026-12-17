@@ -13,11 +13,15 @@ test.describe("UC-15 Health of the whole", { tag: "@UC-15" }, () => {
     await expect(harmony).toBeVisible();
     for (const [count, owner] of [
       [1, t("tree.harmonyTogether")],
-      [1, names.a],
-      [1, names.b],
+      [1, tx("ownership.personalOf", { name: names.a })],
+      [1, tx("ownership.personalOf", { name: names.b })],
     ] as const)
       await expect(harmony.getByLabel(tx("tree.harmonyA11y", { count, term: "Horizon", owner }), { exact: true })).toBeVisible();
-    await expect(harmony.getByLabel(tx("tree.harmonyA11y", { count: 0, term: "Paths", owner: names.a }), { exact: true })).toBeVisible();
+    await expect(
+      harmony.getByLabel(tx("tree.harmonyA11y", { count: 0, term: "Paths", owner: tx("ownership.personalOf", { name: names.a }) }), {
+        exact: true,
+      }),
+    ).toBeVisible();
 
     await u.radio(t("tree.filter.together")).click();
     await expect(a.getByText("Shared Dream")).toBeVisible();

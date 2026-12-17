@@ -8,6 +8,8 @@
  *  - Trend = rolling comparison of the current window vs the previous equivalent
  *    window → rising / steady / softening. Shown as a *shape only* (no arrows,
  *    no numbers, never a scoreboard); direction is used internally for prompts.
+ *  - Shape (v1.3): one point per Check-In session — each session's normalised mean,
+ *    oldest → newest, the most recent TREND.points of them.
  */
 import { LAYERS, LEVEL_NODE_TYPE, TREND, type Author, type Level, type NodeType } from "../../config/constants";
 
@@ -28,8 +30,8 @@ export type SeriesKey = Author | "overall";
 
 export type Series = {
   key: SeriesKey;
-  /** Oldest → newest normalised values per bucket (null = no check-ins in that bucket). */
-  shape: (number | null)[];
+  /** Oldest → newest normalised value of each Check-In session. */
+  shape: number[];
   position: Position;
   direction: Direction;
 };
@@ -71,10 +73,19 @@ export function buildSeries(key: SeriesKey, rows: ScoredCheckin[], now: Date): S
   };
   const current = normalisedMean(mine.filter((r) => inRange(r, TREND.windowDays, 0)));
   const previous = normalisedMean(mine.filter((r) => inRange(r, TREND.windowDays * 2, TREND.windowDays)));
-  const shape: (number | null)[] = [];
-  for (let i = TREND.bucketCount - 1; i >= 0; i--) {
-    shape.push(normalisedMean(mine.filter((r) => inRange(r, (i + 1) * TREND.bucketDays, i * TREND.bucketDays))));
+  // A session = one submitted Check-In: entries share author, level and timestamp.
+  const sessions = new Map<string, ScoredCheckin[]>();
+  for (const r of mine) {
+    const k = `${r.createdAt.getTime()}|${r.author}|${r.level}`;
+    const list = sessions.get(k);
+    if (list) list.push(r);
+    else sessions.set(k, [r]);
   }
+  const shape = [...sessions.values()]
+    .sort((a, b) => a[0]!.createdAt.getTime() - b[0]!.createdAt.getTime())
+    .map((s) => normalisedMean(s))
+    .filter((v): v is number => v !== null)
+    .slice(-TREND.points);
   return { key, shape, position: positionOf(current), direction: directionOf(current, previous) };
 }
 
@@ -91,4 +102,4 @@ export function isDivergent(series: Series[]): boolean {
 }
 
 /** How far back trend computation needs to read. */
-export const TREND_LOOKBACK_DAYS = Math.max(TREND.windowDays * 2, TREND.bucketDays * TREND.bucketCount);
+export const TREND_LOOKBACK_DAYS = Math.max(TREND.windowDays * 2, TREND.lookbackDays);

@@ -26,7 +26,7 @@ test.describe("UC-04 Personal Horizon", { tag: "@UC-04" }, () => {
   test("solo, Personal is simply yours (no 'Whose is it?')", async ({ solo }) => {
     await solo.goto("/manifesto/new?type=strategy");
     await ui(solo).radio(t("ownership.individual")).click();
-    await expect(solo.getByText(t("ownership.clarify"))).toBeVisible();
+    await expect(solo.getByText(t("ownership.individualDesc"))).toBeVisible();
     await expect(solo.getByRole("radiogroup", { name: t("fields.whose.label") })).toHaveCount(0);
   });
 });

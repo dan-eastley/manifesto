@@ -62,13 +62,6 @@ export const GROWTH_SCORE: Record<GrowthState, number> = {
   wilting: -1,
   perishing: -2,
 };
-export const GROWTH_ICON: Record<GrowthState, string> = {
-  thriving: "🌳",
-  growing: "🌿",
-  sprouting: "🌱",
-  wilting: "🍂",
-  perishing: "🥀",
-};
 export function growthStateFromScore(score: number): GrowthState {
   const found = GROWTH_STATES.find((s) => GROWTH_SCORE[s] === score);
   if (!found) throw new Error(`Invalid growth score ${score}`);
@@ -90,9 +83,9 @@ export const PRESENCE_TIMEOUT_MS = 90_000;
 export const TREND = {
   /** Window compared against the previous equivalent window. */
   windowDays: 28,
-  /** Sparkline buckets (weekly) shown on the trend card. */
-  bucketDays: 7,
-  bucketCount: 8,
+  /** Sparkline: one point per Check-In (v1.3), the most recent N, read from this far back. */
+  points: 12,
+  lookbackDays: 365,
   /** Normalised-score band treated as "on the line" / "steady". */
   deadband: 0.25,
 } as const;

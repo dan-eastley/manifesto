@@ -257,8 +257,8 @@ export async function seedDemo(db: Db, opts: SeedOptions = {}) {
     for (const who of [0, 1] as const) {
       await record("reflection", who, new Date(base + (who + 20) * 3_600_000), week);
       await record("retrospective", who, new Date(base + 2 * DAY + (who + 20) * 3_600_000), week, (i) => ({
-        cadence_feel: ["very_consistent", "some_slips", "rarely"][(i + week) % 3]!,
-        blocker: ["nothing_flowed", "time", "energy_motivation"][(i + who) % 3]!,
+        cadence_feel: ["consistent", "slippage", "rarely"][(i + week) % 3]!,
+        blocker: ["nothing", "time", "energy", "motivation"][(i + who) % 3]!,
       }));
     }
     if (week % 4 === 3) {

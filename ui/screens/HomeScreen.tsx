@@ -1,15 +1,21 @@
 "use client";
-/** B3 Home: populated · solo · first-run. Trend SHAPE only; overdue is a calm line, on app-open only. */
+/**
+ * B3 Home: populated · solo · first-run. Trend SHAPE only; overdue is a calm line, on app-open only.
+ * v1.3: plant accents on the cards; the trend is one point per Check-In; "Recently" is collapsible
+ * and shares the Manifesto Activity row format; the invite toggle remembers its state.
+ */
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { usePersistentState } from "../lib/persist";
 import { Pressable, View } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
+import { ActivityRow } from "../components/ActivityFeed";
 import { Carat, Icon, LEVEL_ICON } from "../components/icons";
-import { Body, Button, Card, Page, PageTitle, Small } from "../components/primitives";
+import { Body, Button, Card, Collapsible, Page, PageTitle, Small } from "../components/primitives";
 import { Sparkline } from "../components/Sparkline";
 import { EmptyState, QueryState } from "../components/states";
-import { levelName, nameOf, termsOf, traceLine, whenPhrase } from "../lib/copy";
+import { levelName, nameOf, termsOf, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
 import { routes, useNav } from "../platform/nav";
 import { useSession } from "../shell/session";
@@ -23,7 +29,7 @@ export function HomeScreen() {
   const s = useSession();
   const q = useQuery(trpc.manifesto.overview.queryOptions({ timeZone: timeZone() }));
   const [showOverdue, setShowOverdue] = useState(false);
-  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = usePersistentState("home-invite-open", false);
 
   // "On app open only": once per browser session, never re-nagged on navigation.
   useEffect(() => {
@@ -67,9 +73,9 @@ export function HomeScreen() {
               tagline={s.paired ? t("home.subtitle") : t("home.soloSubtitle")}
             />
 
-            <Card title={t("home.yourManifesto")}>
+            <Card title={t("home.yourManifesto")} plant="manifesto">
               <View className="flex-row items-center justify-between">
-                <Body>
+                <Body className="mr-3 flex-1">
                   {t("home.counts", {
                     h: count(d.counts.strategy, "strategy"),
                     p: count(d.counts.principle, "principle"),
@@ -81,7 +87,7 @@ export function HomeScreen() {
             </Card>
 
             {!s.paired ? (
-              <Card title={t("home.inviteTitle")}>
+              <Card title={t("home.inviteTitle")} plant="invite">
                 <Pressable
                   role="button"
                   aria-expanded={inviteOpen}
@@ -96,7 +102,7 @@ export function HomeScreen() {
             ) : null}
 
             {d.trends.length ? (
-              <Card title={t("home.growingTitle")}>
+              <Card title={t("home.growingTitle")} plant="growing">
                 {d.trends.map((series) => (
                   <View key={series.key} className="mb-3">
                     <View className="flex-row justify-between">
@@ -108,12 +114,12 @@ export function HomeScreen() {
                 ))}
               </Card>
             ) : (
-              <Card title={t("home.growingTitle")}>
+              <Card title={t("home.growingTitle")} plant="growing">
                 <Body muted>{t("home.growingEmpty")}</Body>
               </Card>
             )}
 
-            <Card title={t("home.checkinsTitle")}>
+            <Card title={t("home.checkinsTitle")} plant="checkins">
               {d.checkin.ready ? (
                 <View className="flex-row items-center">
                   <View className="h-10 w-10 items-center justify-center rounded-full bg-sage-soft">
@@ -132,22 +138,11 @@ export function HomeScreen() {
             </Card>
 
             {d.recent.length ? (
-              <Card title={t("home.recently")}>
+              <Collapsible persistKey="home-recently" defaultOpen title={t("home.recently")}>
                 {d.recent.map((r) => (
-                  <Pressable
-                    key={r.id}
-                    role={r.nodeId && r.action !== "removed" ? "link" : undefined}
-                    disabled={!r.nodeId || r.action === "removed"}
-                    onPress={() => r.nodeId && nav.push(routes.node(r.nodeId))}
-                    className="min-h-[40px] flex-row items-center"
-                  >
-                    <View className="mr-2">
-                      <Carat name="bullet" />
-                    </View>
-                    <Body className="flex-1">{traceLine(s.members, r, s.activeAuthor)}</Body>
-                  </Pressable>
+                  <ActivityRow key={r.id} item={r} />
                 ))}
-              </Card>
+              </Collapsible>
             ) : null}
           </>
         ) : null}

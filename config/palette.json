@@ -1,0 +1,16 @@
+{
+  "paper": "#FFF1D3",
+  "surface": "#FFFBE8",
+  "ink": "#0D313C",
+  "muted": "#466661",
+  "placeholder": "#5B7464",
+  "line": "#ECE7D8",
+  "moss": "#2A5859",
+  "mossDeep": "#1A484D",
+  "sage": "#C9CB8E",
+  "sageSoft": "#ECEBCC",
+  "sageDeep": "#B4B97A",
+  "olive": "#8D9757",
+  "earth": "#8A5A3C",
+  "earthSoft": "#FFDFB4"
+}

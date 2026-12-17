@@ -63,11 +63,11 @@ describe("conversation prompts (§2.10)", () => {
       derivePrompts({
         level: "retrospective",
         author: "member_two",
-        entries: [e(0, { blocker: "each_other" })],
+        entries: [e(0, { blocker: "motivation" })],
         partnerEntries: [],
         divergent: false,
       }).length,
-    ).toBe(1);
+    ).toBe(0); // blockers never raise a prompt — not a blame culture (v1.3)
     expect(
       derivePrompts({
         level: "seasonal",

@@ -3,6 +3,11 @@
  * B8 Reflection (one tap → auto-advance; back one; undo) and B9 Retrospective / Seasonal
  * (resume-safe). Drafts live on this device until submitted. The summary of optional
  * conversation prompts is the emotional payoff (§2.10) — celebrations as prominent as concerns.
+ *
+ * v1.3: always says whose Check-In it is (Together / Personal) and which Manifesto each
+ * item belongs to; a "?" explains the level; "View details" shows the item in a sheet;
+ * every step change scrolls to the top; a Seasonal takes one Horizon at a time, asking
+ * before starting the next (and "Finish for now" saves what's done).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,11 +15,11 @@ import { Pressable, Text, View } from "react-native";
 import { LEVELS, type Level } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { GrowthScale } from "../components/GrowthScale";
-import { Icon, NODE_ICON } from "../components/icons";
-import { Body, Button, Card, Heading, RadioGroup, Small } from "../components/primitives";
+import { Carat, Icon, NODE_ICON } from "../components/icons";
+import { Body, Button, Card, Heading, IconPlaceholder, RadioGroup, Small, toBullets } from "../components/primitives";
 import { Sheet } from "../components/Sheet";
 import { EmptyState, QueryState } from "../components/states";
-import { authorLabel, levelName, promptText, termOf } from "../lib/copy";
+import { authorLabel, levelName, nameOf, promptText, termOf, termsOf, timePhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
 import { useOnline } from "../providers/online";
 import { routes, useNav, useParam } from "../platform/nav";
@@ -28,7 +33,8 @@ type SessionData = Out["checkin"]["session"];
 type Prompts = Out["checkin"]["record"]["prompts"];
 type Entry = { growth?: number; answers: Record<string, string> };
 type Draft = { step: number; entries: Record<string, Entry> };
-type Step = { item: number; kind: "growth" | "retro" | "question"; question?: string };
+type Item = SessionData["items"][number];
+type Step = { item: number; kind: "growth" | "retro" | "question" | "between"; question?: string };
 
 const draftKey = (manifestoId: string, level: Level, author: string) => `checkin:${manifestoId}:${level}:${author}`;
 
@@ -36,7 +42,11 @@ function buildSteps(level: Level, data: SessionData): Step[] {
   return data.items.flatMap((_, i): Step[] => {
     if (level === "reflection") return [{ item: i, kind: "growth" }];
     if (level === "retrospective") return [{ item: i, kind: "retro" }];
-    return [{ item: i, kind: "growth" }, ...data.questions.map((q) => ({ item: i, kind: "question" as const, question: q.key }))];
+    // Seasonal: one Horizon at a time. "Is this shared fairly between us?" only applies to Together items.
+    const item = data.items[i]!;
+    const questions = data.questions.filter((q) => item.ownership === "shared" || q.key !== "balance");
+    const between: Step[] = i < data.items.length - 1 ? [{ item: i, kind: "between" }] : [];
+    return [{ item: i, kind: "growth" }, ...questions.map((q) => ({ item: i, kind: "question" as const, question: q.key })), ...between];
   });
 }
 
@@ -76,6 +86,8 @@ function Flow({ level }: { level: Level }) {
   const [prompts, setPrompts] = useState<Prompts | null>(null);
   const [dismissed, setDismissed] = useState<Set<number>>(new Set());
   const [lastTap, setLastTap] = useState<number | null>(null);
+  const [help, setHelp] = useState(false);
+  const [details, setDetails] = useState(false);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load any saved draft for this level + voice.
@@ -98,6 +110,11 @@ function Flow({ level }: { level: Level }) {
 
   useEffect(() => () => void (advanceTimer.current && clearTimeout(advanceTimer.current)), []);
 
+  // Every step starts at the top of the page (v1.3).
+  useEffect(() => {
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  }, [draft.step, prompts]);
+
   const data = q.data;
   const steps = useMemo(() => (data ? buildSteps(level, data) : []), [data, level]);
   const step = steps[Math.min(draft.step, Math.max(steps.length - 1, 0))];
@@ -105,6 +122,8 @@ function Flow({ level }: { level: Level }) {
   const entry = item ? (draft.entries[item.id] ?? { answers: {} }) : { answers: {} };
   const together = author === "together";
   const atEnd = draft.step >= steps.length - 1;
+  const meName = authorLabel(s.members, author);
+  const voiceChip = together ? t("checkins.voiceChipTogether") : t("checkins.voiceChipPersonal", { name: meName });
   const answered = Object.values(draft.entries).filter((e) => e.growth !== undefined).length;
 
   const setEntry = (patch: Partial<Entry>) =>
@@ -137,11 +156,9 @@ function Flow({ level }: { level: Level }) {
         <Small>{t("prompts.subtitle")}</Small>
         {visible.length === 0 ? <Body className="mt-4">{t("prompts.none")}</Body> : null}
         {visible.map(({ p, i }) => (
-          <Card key={i} className={p.tone === "celebrate" ? "border-moss" : ""}>
-            <View className="flex-row">
-              <Text className="mr-2 text-2xl" aria-hidden>
-                {p.tone === "celebrate" ? "🌳" : "🍂"}
-              </Text>
+          <Card key={i} className={p.tone === "celebrate" ? "bg-sage-soft" : ""}>
+            <View className="flex-row items-start">
+              <IconPlaceholder className="mr-3" />
               <Body className="flex-1">{promptText(p, author)}</Body>
             </View>
             <View className="mt-3 flex-row">
@@ -164,10 +181,26 @@ function Flow({ level }: { level: Level }) {
     <Wrap>
       <View className="flex-row items-center justify-between">
         <Button variant="ghost" leadingCarat="back" label={t("checkins.close")} onPress={close} />
-        <Text className="font-serif text-lg text-ink">{levelName(level)}</Text>
+        <View className="flex-row items-center">
+          <Text className="font-serif text-lg text-ink">{levelName(level)}</Text>
+          <Pressable
+            role="button"
+            aria-label={t("checkins.helpA11y", { level: levelName(level) })}
+            onPress={() => setHelp(true)}
+            className="ml-2 h-8 w-8 items-center justify-center rounded-full bg-sage-soft"
+          >
+            <Text className="font-sans text-sm font-semibold text-moss-deep">?</Text>
+          </Pressable>
+        </View>
         <Small>
           {steps.length ? t("checkins.progress", { current: Math.min(draft.step + 1, steps.length), total: steps.length }) : ""}
         </Small>
+      </View>
+
+      <View className="mt-2 flex-row">
+        <View className={`rounded-full px-3 py-1 ${together ? "bg-sage" : "bg-earth-soft"}`}>
+          <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-ink">{voiceChip}</Text>
+        </View>
       </View>
 
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={4}>
@@ -199,20 +232,58 @@ function Flow({ level }: { level: Level }) {
             cta={t("checkins.close")}
             onCta={() => nav.replace(routes.checkins)}
           />
+        ) : data && item && step?.kind === "between" ? (
+          <View className="mt-4">
+            <Heading level={2}>{t("checkins.betweenTitle", { name: item.name })}</Heading>
+            <Body muted className="mt-2">
+              {t("checkins.betweenBody", {
+                count: data.items.length - step.item - 1,
+                term: data.items.length - step.item - 1 === 1 ? termOf(item.type) : termsOf(item.type),
+              })}
+            </Body>
+            {record.isError ? (
+              <View role="alert">
+                <Body className="mt-3 text-earth">{t("checkins.saveFailed")}</Body>
+              </View>
+            ) : null}
+            <Button className="mt-6" label={t("checkins.startNext", { term: termOf(item.type) })} onPress={() => go(1)} />
+            <Button
+              className="mt-2"
+              variant="secondary"
+              label={t("checkins.finishForNow")}
+              busy={record.isPending}
+              disabled={!online || answered === 0}
+              onPress={() => void submit()}
+            />
+            <Button className="mt-2" variant="ghost" label={t("checkins.backOne")} onPress={() => go(-1)} />
+          </View>
         ) : data && item && step ? (
           <View>
-            {level === "seasonal" ? (
-              <Body muted className="mt-2">
+            {level === "seasonal" && step.kind === "growth" ? (
+              <Body muted className="mt-3">
                 {t("checkins.seasonalIntro")}
               </Body>
             ) : null}
-            {item.parentName ? <Small className="mt-3">{item.parentName}</Small> : null}
+            <View className="mt-3 flex-row flex-wrap items-center">
+              <Small className="text-moss-deep">
+                {item.ownership === "shared"
+                  ? t("checkins.tagTogether")
+                  : t("checkins.tagPersonal", { name: nameOf(s.members, item.ownerRef) })}
+              </Small>
+              {item.parentName ? <Small className="ml-1">· {item.parentName}</Small> : null}
+            </View>
             <View className="mt-1 flex-row items-center">
-              <Icon name={NODE_ICON[level === "reflection" ? "guardrail" : level === "retrospective" ? "principle" : "strategy"]} />
+              <Icon name={NODE_ICON[item.type]} />
               <View className="ml-2 flex-1">
                 <Heading level={2}>{item.name}</Heading>
               </View>
             </View>
+            <Pressable role="button" onPress={() => setDetails(true)} className="mt-1 min-h-[44px] flex-row items-center self-start">
+              <Small className="text-moss-deep">{t("checkins.details")}</Small>
+              <View className="ml-1">
+                <Carat name="arrow" />
+              </View>
+            </Pressable>
 
             {step.kind !== "question" ? (
               <>
@@ -241,37 +312,23 @@ function Flow({ level }: { level: Level }) {
 
             {step.kind === "retro"
               ? data.questions.map((qq) => (
-                  <View key={qq.key} className="mt-5">
-                    <Body className="font-semibold">{tx(`questions.${qq.key}.text`)}</Body>
-                    <RadioGroup
-                      label={tx(`questions.${qq.key}.text`)}
-                      value={entry.answers[qq.key] ?? ""}
-                      onChange={(v) => setEntry({ answers: { ...entry.answers, [qq.key]: v } })}
-                      options={qq.options.map((o) => ({ value: o, label: tx(`questions.${qq.key}.options.${o}`) }))}
-                    />
-                  </View>
+                  <Question
+                    key={qq.key}
+                    qKey={qq.key}
+                    options={qq.options}
+                    value={entry.answers[qq.key]}
+                    onChange={(v) => setEntry({ answers: { ...entry.answers, [qq.key]: v } })}
+                  />
                 ))
               : null}
 
             {step.kind === "question" && step.question ? (
-              <View className="mt-4">
-                <Body className="font-semibold">{tx(`questions.${step.question}.text`)}</Body>
-                <RadioGroup
-                  label={tx(`questions.${step.question}.text`)}
-                  value={entry.answers[step.question] ?? ""}
-                  onChange={(v) => setEntry({ answers: { ...entry.answers, [step.question!]: v } })}
-                  options={(data.questions.find((x) => x.key === step.question)?.options ?? []).map((o) => ({
-                    value: o,
-                    label: tx(`questions.${step.question}.options.${o}`),
-                  }))}
-                />
-              </View>
-            ) : null}
-
-            {level === "seasonal" ? (
-              <Pressable role="link" onPress={() => nav.push(routes.node(item.id))} className="mt-3 min-h-[44px] justify-center">
-                <Small className="text-moss-deep">{t("checkins.revisit", { term: termOf("strategy") })}</Small>
-              </Pressable>
+              <Question
+                qKey={step.question}
+                options={data.questions.find((x) => x.key === step.question)?.options ?? []}
+                value={entry.answers[step.question]}
+                onChange={(v) => setEntry({ answers: { ...entry.answers, [step.question!]: v } })}
+              />
             ) : null}
 
             {/* Progress dots */}
@@ -330,6 +387,27 @@ function Flow({ level }: { level: Level }) {
         ) : null}
       </QueryState>
 
+      <Sheet open={help} onClose={() => setHelp(false)} title={tx(`checkins.about.${level}.title`)}>
+        <Body className="mt-2">{tx(`checkins.about.${level}.body`)}</Body>
+        <Button className="mt-4" variant="secondary" label={t("common.close")} onPress={() => setHelp(false)} />
+      </Sheet>
+
+      {item ? (
+        <Sheet open={details} onClose={() => setDetails(false)} title={item.name}>
+          <ItemDetails item={item} />
+          <Button
+            className="mt-4"
+            variant="secondary"
+            label={t("checkins.detailsOpen", { term: termOf(item.type) })}
+            onPress={() => {
+              setDetails(false);
+              nav.push(routes.node(item.id));
+            }}
+          />
+          <Button className="mt-2" variant="ghost" label={t("common.close")} onPress={() => setDetails(false)} />
+        </Sheet>
+      ) : null}
+
       <Sheet open={leaving} onClose={() => setLeaving(false)} title={t("checkins.leaveTitle")}>
         <Body className="mt-2">{t("checkins.leaveBody")}</Body>
         <Button
@@ -355,6 +433,79 @@ function Flow({ level }: { level: Level }) {
   );
 }
 
+/** One check-in question: its text, a short description, and carat-marked options. */
+function Question({
+  qKey,
+  options,
+  value,
+  onChange,
+}: {
+  qKey: string;
+  options: string[];
+  value: string | undefined;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <View className="mt-5">
+      <Body className="font-semibold">{tx(`questions.${qKey}.text`)}</Body>
+      <Small className="mt-1">{tx(`questions.${qKey}.desc`)}</Small>
+      <RadioGroup
+        label={tx(`questions.${qKey}.text`)}
+        value={value ?? ""}
+        onChange={onChange}
+        options={options.map((o) => ({ value: o, label: tx(`questions.${qKey}.options.${o}`), icon: <Carat name="bullet" /> }))}
+      />
+    </View>
+  );
+}
+
+/** The item's details, for the "View details" sheet. */
+function ItemDetails({ item }: { item: Item }) {
+  const s = useSession();
+  return (
+    <View className="mt-2">
+      <View className="flex-row flex-wrap items-center">
+        <Icon name={NODE_ICON[item.type]} size={16} />
+        <Small className="ml-2">
+          {item.ownership === "shared" ? t("checkins.tagTogether") : t("checkins.tagPersonal", { name: nameOf(s.members, item.ownerRef) })}
+          {" · "}
+          {timePhrase(item.type, item.horizonValue)}
+        </Small>
+      </View>
+      {item.parentName && item.parentType ? <Small className="mt-1">{`${termOf(item.parentType)} · ${item.parentName}`}</Small> : null}
+      {(["statement", "rationale"] as const).map((f) => {
+        const bullets = toBullets(item[f]);
+        return (
+          <View key={f} className="mt-4">
+            <Text role="heading" aria-level={3} className="font-sans text-xs font-semibold uppercase tracking-widest text-muted">
+              {tx(`fields.${f}.label.${item.ownership === "individual" ? "individual" : "shared"}`)}
+            </Text>
+            {bullets.length ? (
+              <View role="list" className="mt-2">
+                {bullets.map((b, j) => (
+                  <View key={j} role="listitem" className="mb-1 flex-row items-start">
+                    <View className="mr-2 pt-1">
+                      <Carat name="bullet" />
+                    </View>
+                    <Body className="flex-1">{b}</Body>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Body muted className="mt-2">
+                {t("node.emptyField")}
+              </Body>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** The flow sits on a surface card so it stays readable over the landscape. */
 const Wrap = ({ children }: { children: React.ReactNode }) => (
-  <View className="w-full max-w-content self-center px-4 pb-32 pt-4">{children}</View>
+  <View className="w-full max-w-content self-center px-4 pb-32 pt-4">
+    <View className="rounded-3xl bg-paper/95 p-4 md:p-6">{children}</View>
+  </View>
 );

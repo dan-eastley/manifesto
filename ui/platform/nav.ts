@@ -16,6 +16,7 @@ export const routes = {
     `/manifesto/new?type=${type}${parentId ? `&parent=${parentId}` : ""}`,
   checkins: "/checkins",
   checkin: (level: string) => `/checkins/${level}`,
+  checkinHistory: (id: string) => `/checkins/history/${id}`,
   activity: "/manifesto?section=activity",
   settings: "/settings",
   invite: "/settings/invite",

@@ -13,9 +13,9 @@ The use cases (Blueprint v1.0 Appendix C, with v1.1 and v1.2 updates) are the ac
 | 06 Active author | Attribution follows the selection; no login change; "You're here as" | `acceptance.test` story authors; `nodes.test` author rules | `uc06-active-author` | Header `AuthorSwitch` (`session.tsx`) |
 | 07 Who changed what | Every change traced, with snapshots that survive removal | `acceptance.test` "every change, join and check-in…", `nodes.test` trace | `uc07-who-changed-what` | B5 History, B11 |
 | 08 Daily Reflection | −2…+2 stored; daily ceiling; auto-advance; prompt summary | `checkins.test` "records weighted scores, upserts within a period…" | `uc08-daily-reflection` | B8 `CheckinFlowScreen` |
-| 09 Weekly Retrospective | Radio-only; `each_other` prompt; ×3 | `prompts.test` "question answers trigger their prompts", `scoring.test` multipliers | `uc09-weekly-retro` | B9 (growth + 2 questions per view) |
-| 10 Seasonal, together | ×5; default Together; retire/rethink/no_longer prompts with an editor shortcut | `scoring.test`, `prompts.test` | `uc10-seasonal` | B9 one question per view with Skip; "Revisit this Horizon →"; prompt **Open** goes to detail → Edit |
-| 11 Spot drift | Above/on/below the line per member + overall; baseline 0 | `scoring.test` (5 trend tests) | `uc11-13-trends-prompts` | B3 "How we're growing" (`Sparkline`) |
+| 09 Weekly Retrospective | Radio-only; carat options with descriptions; no blame prompt (v1.3); ×3 | `prompts.test` "question answers trigger their prompts", `scoring.test` multipliers | `uc09-weekly-retro` | B9 (growth + 2 questions per view) |
+| 10 Seasonal | ×5; voice chosen on the hub; one Horizon at a time; help and View details (v1.3); retire/rethink/no_longer prompts | `scoring.test`, `prompts.test` | `uc10-seasonal` | B9 one question per view with Skip; "?" help and **View details** sheet; between-Horizon pause; prompt **Open** goes to detail → Edit |
+| 11 Spot drift | Above/on/below the line per member + overall; baseline 0; one point per Check-In (v1.3) | `scoring.test` (trend + per-Check-In shape tests) | `uc11-13-trends-prompts` | B3 "How we're growing" (`Sparkline`) |
 | 12 Divergence | Derived; dismissible; never judgemental | `prompts.test` "mismatch…", "divergence…"; `scoring.test` "flags divergence…" | `uc11-13-trends-prompts` | B8 summary **Not now** |
 | 13 Celebrate | Positives as prominent as negatives | `prompts.test` "thriving (+2) celebrates" | `uc11-13-trends-prompts` | Summary celebrate cards share the same layout |
 | 14 Evolve (Remove) | Soft delete; one-transaction cascade; trace kept; gone from Tree and scoring | `nodes.test` "soft remove…", `checkins.test` "removed entries leave scoring…" | `uc14-remove` | B5 / B6 remove sheet with cascade note |
@@ -30,3 +30,5 @@ The use cases (Blueprint v1.0 Appendix C, with v1.1 and v1.2 updates) are the ac
 Also covered: manifesto isolation (`nodes.test` "manifestos are isolated…"), the Appendix A seed (`seed.test`), and that no intimate content goes into realtime signals (`acceptance.test`).
 
 Also at the API layer (`tests/api`): every procedure refuses signed-out callers and non-members, manifestos are isolated from each other over every procedure, invites are single-use/expiring/not-your-own, and errors map to the right HTTP status without leaking detail.
+
+v1.3 additions: Check-In History (`checkins.test` "check-in history (v1.3)"; B7 History section → B7a entry), the hub's voice chooser and flow voice chip (`uc10-seasonal`), and remembered expand/collapse state (`ui/lib/persist.ts`).

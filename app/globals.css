@@ -2,22 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Palette: config/palette.json (Blueprint v1.3). */
+/* Only html carries the paper colour: a body background would paint over the landscape below. */
+html {
+  background: #fff1d3;
+}
 html,
 body {
   min-height: 100%;
-  background: #eef0ec;
-  color: #1e1f1c;
+  color: #0d313c;
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+/*
+ * The landscape sits behind every screen, pinned to the bottom of the viewport; content
+ * scrolls over it. Its sky is the page colour, so the top edge melts away. `cover` keeps
+ * it filling the width on wide screens (showing the meadow) and whole on phones.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(100vw, 75vh);
+  background: url("../ui/svg/landscapes/5_70s_backgrounds.svg") center bottom / cover no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
 :focus-visible {
-  outline: 2px solid #4c6640;
+  outline: 2px solid #2a5859;
   outline-offset: 2px;
 }
-/* Range input (time horizon slider) in the sage palette. */
+/* Range input (time horizon slider) in the landscape palette. */
 input[type="range"].mf-slider {
   width: 100%;
-  accent-color: #4c6640;
+  accent-color: #2a5859;
   height: 32px;
   cursor: pointer;
 }
