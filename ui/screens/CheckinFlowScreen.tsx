@@ -507,7 +507,7 @@ function ItemDetails({ item }: { item: Item }) {
 
 /** The flow sits on a surface card so it stays readable over the landscape. */
 const Wrap = ({ children }: { children: React.ReactNode }) => (
-  <View className="w-full max-w-content self-center px-4 pb-32 pt-4">
+  <View className="w-full max-w-content self-center px-4 pb-64 pt-4">
     <View className="rounded-3xl bg-paper/95 p-4 md:p-6">{children}</View>
   </View>
 );

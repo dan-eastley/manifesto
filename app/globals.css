@@ -30,6 +30,17 @@ body::before {
   z-index: -1;
   pointer-events: none;
 }
+/*
+ * In the app shell the full-width tab bar is fixed to the bottom edge: the landscape sits
+ * directly on top of it rather than behind it, so the flowers stay in view. The bar grows
+ * by the home-indicator inset on notched phones.
+ */
+#tabbar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+html:has(#tabbar) body::before {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+}
 :focus-visible {
   outline: 2px solid #2a5859;
   outline-offset: 2px;

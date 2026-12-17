@@ -24,7 +24,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <View className="flex-1">
-      <ScrollView className="flex-1" contentContainerClassName="w-full max-w-content self-center px-4 pb-32 pt-4">
+      <ScrollView className="flex-1" contentContainerClassName="w-full max-w-content self-center px-4 pb-64 pt-4">
         {children}
       </ScrollView>
       {footer}
@@ -32,9 +32,9 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
   );
 }
 
-/** Standard page container: top-aligned, centred column, clear of the tab bar. */
+/** Standard page container: top-aligned, centred column. The deep bottom padding clears the tab bar and leaves room to see the landscape at the end of the page. */
 export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <View className={`w-full max-w-content self-center px-4 pb-32 pt-4 ${className}`}>{children}</View>;
+  return <View className={`w-full max-w-content self-center px-4 pb-64 pt-4 ${className}`}>{children}</View>;
 }
 
 export function Heading({ children, level = 1 }: { children: ReactNode; level?: 1 | 2 | 3 }) {

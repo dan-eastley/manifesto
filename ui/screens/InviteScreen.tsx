@@ -11,7 +11,7 @@ export function InviteScreen() {
   const nav = useNav();
   const s = useSession();
   return (
-    <View className="w-full max-w-content self-center px-4 pb-32 pt-4">
+    <View className="w-full max-w-content self-center px-4 pb-64 pt-4">
       <Button
         variant="ghost"
         className="self-start"
