@@ -1,10 +1,10 @@
-import { expect, signInFresh, startManifesto, t, test, ui } from "../app";
+import { expect, newPage, signInFresh, startManifesto, t, test, ui } from "../app";
 
 test.describe("UC-02 Invite & join", { tag: "@UC-02" }, () => {
-  test("partner joins with the code; both see each other; the code is single-use", async ({ browser }) => {
-    const a = await (await browser.newContext()).newPage();
-    const b = await (await browser.newContext()).newPage();
-    const c = await (await browser.newContext()).newPage();
+  test("partner joins with the code; both see each other; the code is single-use", async ({ browser, baseURL }) => {
+    const a = await newPage(browser, baseURL);
+    const b = await newPage(browser, baseURL);
+    const c = await newPage(browser, baseURL);
 
     await signInFresh(a, "uc02a");
     const code = await startManifesto(a, "Sam", { manifesto: "Our Garden" });

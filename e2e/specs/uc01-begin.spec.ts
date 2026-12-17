@@ -1,5 +1,5 @@
 import { TEST_CODE, testEmail } from "../clerk";
-import { clerkToken, CODE_PATTERN, expect, signInWithEmail, t, test, ui } from "../app";
+import { clerkToken, CODE_PATTERN, expect, newPage, signInWithEmail, t, test, ui } from "../app";
 
 test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
   test("signs up through the Welcome screen, names first, starts solo", async ({ page }) => {
@@ -48,13 +48,13 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
     await expect(u.radio("Active")).toHaveAttribute("aria-checked", "true");
   });
 
-  test("an existing user signs straight back in", async ({ page, browser }) => {
+  test("an existing user signs straight back in", async ({ page, browser, baseURL }) => {
     const email = testEmail("uc01back");
     await signInWithEmail(page, email);
     await expect(page).toHaveURL(/\/onboarding$/);
 
     // Fresh browser, same address → this time it's a sign-in, not a sign-up.
-    const other = await (await browser.newContext()).newPage();
+    const other = await newPage(browser, baseURL);
     await signInWithEmail(other, email);
     await expect(other).toHaveURL(/\/onboarding$/);
     await other.context().close();

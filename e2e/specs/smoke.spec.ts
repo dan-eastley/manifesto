@@ -2,7 +2,7 @@
  * Post-deploy smoke (layer 5): safe against production — read-only, no sign-in, no data.
  * Run with PLAYWRIGHT_BASE_URL=<deployment> npm run test:smoke.
  */
-import { expect, t, test, ui } from "../app";
+import { bypassHeaders, expect, t, test, ui } from "../app";
 
 test.describe("Smoke", { tag: "@smoke" }, () => {
   test("the Welcome screen renders and Clerk is ready", async ({ page }) => {
@@ -25,14 +25,14 @@ test.describe("Smoke", { tag: "@smoke" }, () => {
   });
 
   test("the API refuses signed-out calls without leaking detail", async ({ request }) => {
-    const res = await request.get("/api/trpc/manifesto.tree");
+    const res = await request.get("/api/trpc/manifesto.tree", { headers: bypassHeaders });
     expect(res.status()).toBe(401);
     const body = await res.text();
     expect(body).not.toMatch(/at \w+ \(|node_modules|DATABASE_URL|postgres:\/\//);
   });
 
   test("security headers are set", async ({ request }) => {
-    const res = await request.get("/welcome");
+    const res = await request.get("/welcome", { headers: bypassHeaders });
     expect(res.status()).toBe(200);
     const h = res.headers();
     expect(h["x-content-type-options"]).toBe("nosniff");

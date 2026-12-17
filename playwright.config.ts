@@ -22,7 +22,6 @@ const port = Number(process.env.E2E_PORT ?? 3100);
 const dbPort = Number(process.env.E2E_DB_PORT ?? 54329);
 const externalDb = process.env.E2E_DATABASE_URL;
 const databaseUrl = externalDb ?? `postgres://postgres:postgres@127.0.0.1:${dbPort}/postgres`;
-const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 const appEnv = {
   DATABASE_URL: databaseUrl,
@@ -52,7 +51,6 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }], ["github"]] : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: remote ?? `http://127.0.0.1:${port}`,
-    extraHTTPHeaders: bypass ? { "x-vercel-protection-bypass": bypass, "x-vercel-set-bypass-cookie": "true" } : undefined,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

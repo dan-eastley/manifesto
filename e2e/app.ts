@@ -4,7 +4,7 @@
  * a missing label fails loudly — which is also an accessibility check.
  */
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { test as base, expect, type Browser, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import type { NodeType, Rhythm } from "../config/constants";
 import { t, tx, type TKey } from "../config/i18n";
 import { TEST_CODE, testEmail } from "./clerk";
@@ -149,8 +149,26 @@ export async function beginCheckin(page: Page, level: "reflection" | "retrospect
 export const growth = (page: Page, key: "thriving" | "growing" | "sprouting" | "wilting" | "perishing") =>
   page.getByRole("radio", { name: new RegExp(`^${tx(`growth.${key}.label`)} — `) });
 
-async function newPage(browser: Browser) {
+/**
+ * Vercel's preview protection: the bypass header goes to the app's own origin only. Sent
+ * to third parties (Clerk) it would trigger CORS preflights they refuse.
+ */
+export const bypassHeaders: Record<string, string> = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+  ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
+  : {};
+
+async function withBypass(context: BrowserContext, baseURL: string | undefined) {
+  if (!bypassHeaders["x-vercel-protection-bypass"] || !baseURL) return;
+  const origin = new URL(baseURL).origin;
+  await context.route(
+    (url) => url.origin === origin,
+    (route) => route.continue({ headers: { ...route.request().headers(), ...bypassHeaders } }),
+  );
+}
+
+export async function newPage(browser: Browser, baseURL: string | undefined) {
   const context = await browser.newContext();
+  await withBypass(context, baseURL);
   return context.newPage();
 }
 
@@ -162,15 +180,19 @@ type Fixtures = {
 };
 
 export const test = base.extend<Fixtures>({
+  context: async ({ context, baseURL }, use) => {
+    await withBypass(context, baseURL);
+    await use(context);
+  },
   solo: async ({ page }, use) => {
     await signInFresh(page, "solo");
     await startManifesto(page, "Sam");
     await use(page);
   },
-  couple: async ({ browser }, use) => {
+  couple: async ({ browser, baseURL }, use) => {
     const names = { a: "Sam", b: "Jo" };
-    const a = await newPage(browser);
-    const b = await newPage(browser);
+    const a = await newPage(browser, baseURL);
+    const b = await newPage(browser, baseURL);
     await signInFresh(a, "a");
     const code = await startManifesto(a, names.a);
     await signInFresh(b, "b");
