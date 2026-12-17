@@ -41,7 +41,7 @@ export function HomeScreen() {
 
   const d = q.data;
   const total = d ? d.counts.strategy + d.counts.principle + d.counts.guardrail : 0;
-  const count = (n: number, type: "strategy" | "principle" | "guardrail") => `${n} ${n === 1 ? termOf(type) : termsOf(type)}`;
+  const count = (n: number, type: "strategy" | "principle" | "guardrail") => `${n}\u00a0${n === 1 ? termOf(type) : termsOf(type)}`;
 
   const seriesLabel = (key: string) =>
     key === "overall" ? t("home.seriesOverall") : key === "together" ? t("home.seriesTogether") : nameOf(s.members, key as "member_one");
@@ -69,7 +69,7 @@ export function HomeScreen() {
               </View>
             ) : null}
             <PageTitle
-              title={s.paired ? t("home.welcomeBack") : t("home.welcome")}
+              title={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
               tagline={s.paired ? t("home.subtitle") : t("home.soloSubtitle")}
             />
 

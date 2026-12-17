@@ -201,7 +201,7 @@ function Flow({ level }: { level: Level }) {
 
       <View className="mt-2 flex-row">
         <View className={`rounded-full px-3 py-1 ${together ? "bg-sage" : "bg-earth-soft"}`}>
-          <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-ink">{voiceChip}</Text>
+          <Text className="font-sans text-xs font-semibold text-ink">{voiceChip}</Text>
         </View>
       </View>
 
@@ -479,7 +479,7 @@ function ItemDetails({ item }: { item: Item }) {
         const bullets = toBullets(item[f]);
         return (
           <View key={f} className="mt-4">
-            <Text role="heading" aria-level={3} className="font-sans text-xs font-semibold uppercase tracking-widest text-muted">
+            <Text role="heading" aria-level={3} className="font-sans text-xs font-semibold text-muted">
               {tx(`fields.${f}.label.${item.ownership === "individual" ? "individual" : "shared"}`)}
             </Text>
             {bullets.length ? (

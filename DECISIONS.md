@@ -63,3 +63,13 @@ These are the calls made where the Blueprint (v1.2 over v1.1, plus v1.0 by refer
 | v1.4-2 | App mark and icons | `tree-deciduous`, white, on an olive → dark-green gradient. PWA, Apple and favicon PNGs are rendered from `ui/svg/logo.svg`. | Asked for: "a nice looking icon on the phone". | `ui/components/Logo.tsx`, `ui/svg/logo.svg`, `public/icons`, `app/icon.png`, `app/apple-icon.png` |
 | v1.4-3 | Sign-in tagline | One line plus three statements (aim, tend, talk). The separate privacy line is folded into "private" in the tagline. | Asked for: a single tagline and three USPs. | `config/locale/en.ts` (`welcome`) |
 | v1.4-4 | SVG imports in `tsc` | `types/assets.d.ts` declares `*.svg`, so CI typechecks before Next generates `next-env.d.ts`. | CI failed on the v1.3 PR without it. | `types/assets.d.ts` |
+
+## Polish round (unslop)
+
+| # | Topic | Decision | Why | Where |
+|---|---|---|---|---|
+| P-1 | Tab bar | A full-width bar fixed to the bottom edge, with four identical circle tabs. The landscape ends at the bar's top edge (`html:has(#tabbar) body::before`), and pages have deeper bottom padding so the meadow shows at the end. | Asked for: matching tabs, a full-width bar, and more flowers visible. | `ui/shell/TabBar.tsx`, `app/globals.css`, `ui/components/primitives.tsx` |
+| P-2 | Letter case | Buttons and small labels are sentence case without wide tracking. This replaces the v1.2 "ALL CAPS letter-spaced buttons". Domain terms keep their capitals (Horizon, Check-In, Manifesto). | Uppercase tracked labels read as template UI. | `ui/components/primitives.tsx` and screens |
+| P-3 | Copy style | No em dashes, no trailing full stops on short strings (multi-sentence paragraphs keep them), no "journey", and no typed arrows (buttons carry icons). | Polish pass approved by the user. | `config/locale/en.ts` |
+| P-4 | Home title | Today's date (e.g. "Thursday 17 December") instead of "Welcome back". The first-run title is "Your Manifesto". | Greeting headlines say nothing about the page. | `ui/screens/HomeScreen.tsx` |
+| P-5 | Harmony table | Plain numbers in rows divided by hairlines, with zeros muted. No filled pills. | Counts read as quiet text, not buttons. | `ui/screens/TreeScreen.tsx` |

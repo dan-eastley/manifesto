@@ -48,7 +48,7 @@ test.describe("UC-01 Begin a shared manifesto", { tag: "@UC-01" }, () => {
     await page.waitForURL("**/home");
 
     // Solo home: no author selector, no creator/admin language.
-    await expect(u.heading(t("home.welcome"))).toBeVisible();
+    await expect(u.heading(t("home.firstRunTitle"))).toBeVisible();
     await expect(page.getByRole("button", { name: /^Change who's here/ })).toHaveCount(0);
     await expect(page.locator("body")).not.toContainText(/\b(admin|creator|owner)\b/i);
 

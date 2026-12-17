@@ -92,7 +92,7 @@ export function NodeDetailScreen() {
                 const bullets = toBullets(d.node[f]);
                 return (
                   <View key={f} className={i ? "mt-4" : ""}>
-                    <Text role="heading" aria-level={2} className="font-sans text-xs font-semibold uppercase tracking-widest text-muted">
+                    <Text role="heading" aria-level={2} className="font-sans text-xs font-semibold text-muted">
                       {tx(`fields.${f}.label.${d.node.ownership === "individual" ? "individual" : "shared"}`)}
                     </Text>
                     {bullets.length ? (

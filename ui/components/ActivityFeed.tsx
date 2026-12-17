@@ -114,7 +114,7 @@ export function ActivityFeed() {
         ) : (
           groups.map((g, gi) => (
             <View key={`${g.key}-${gi}`} className="mt-4">
-              <Text role="heading" aria-level={3} className="font-sans text-xs font-semibold uppercase tracking-widest text-muted">
+              <Text role="heading" aria-level={3} className="font-sans text-xs font-semibold text-muted">
                 {t(g.key)}
               </Text>
               {g.items.map((item) => (

@@ -5,7 +5,7 @@
  *
  * Visual language (Blueprint v1.2, re-coloured in v1.3): warm cream canvas over the landscape,
  * cream rounded cards, two landscape greens for buttons, no hairline borders on items,
- * ALL CAPS letter-spaced buttons, small olive "carats", and an 8px spacing grid
+ * sentence-case buttons, small olive "carats", and an 8px spacing grid
  * (spacing classes are even steps: 2 = 8px, 4 = 16px, 6 = 24px…).
  */
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
@@ -69,7 +69,7 @@ export function Small({ children, className = "" }: { children: ReactNode; class
 
 /** Section label: small caps above grouped content. */
 export function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <Text className={`font-sans text-xs font-semibold uppercase tracking-widest text-muted ${className}`}>{children}</Text>;
+  return <Text className={`font-sans text-xs font-semibold text-muted ${className}`}>{children}</Text>;
 }
 
 /** A cream card. `plant` adds a small illustration, aligned left, beside the title and content. */
@@ -167,7 +167,7 @@ export function Button({
           <Carat name={leadingCarat} color={variant === "primary" ? C.ink : undefined} />
         </View>
       ) : null}
-      <Text className={`font-sans text-sm font-semibold uppercase tracking-wider ${text}`}>{label}</Text>
+      <Text className={`font-sans text-sm font-semibold ${text}`}>{label}</Text>
       {carat ? (
         <View className="ml-2">
           <Carat name={carat} color={variant === "primary" ? C.ink : undefined} />

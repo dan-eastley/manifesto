@@ -1,7 +1,7 @@
 import { addNode, beginCheckin, expect, growth, openActivity, plantChain, t, test, ui } from "../app";
 
 test.describe("UC-22 Mis-tap", { tag: "@UC-22" }, () => {
-  test("Undo last tap clears it and goes back; ‹ back one revisits", async ({ solo }) => {
+  test("Undo last tap clears it and goes back; Back one revisits", async ({ solo }) => {
     const u = ui(solo);
     const { path } = await plantChain(solo, { horizon: "H", path: "P", root: "First Root" });
     await addNode(solo, { type: "guardrail", name: "Second Root", parentId: path });

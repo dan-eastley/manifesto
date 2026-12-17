@@ -196,23 +196,23 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
     <Card title={t("tree.harmony")}>
       <Small>{t("tree.harmonyTagline")}</Small>
       <View role="table" aria-label={t("tree.harmony")} className="mt-4">
-        <View role="row" className="flex-row items-end">
+        <View role="row" className="flex-row items-end pb-2">
           <View className="w-24" />
           {cols.map((c) => (
             <View key={c.key} role="columnheader" aria-label={c.a11y} className="mx-1 flex-1 items-center">
               {c.kicker ? (
-                <Text numberOfLines={1} className="font-sans text-xs uppercase tracking-widest text-muted">
+                <Text numberOfLines={1} className="font-sans text-xs text-muted">
                   {c.kicker}
                 </Text>
               ) : null}
-              <Text numberOfLines={1} className="font-sans text-xs font-semibold uppercase tracking-widest text-ink">
+              <Text numberOfLines={1} className="font-sans text-xs font-semibold text-ink">
                 {c.label}
               </Text>
             </View>
           ))}
         </View>
         {TYPES.map((type) => (
-          <View key={type} role="row" className="mt-2 flex-row items-center">
+          <View key={type} role="row" className="h-12 flex-row items-center border-t border-line">
             <View role="rowheader" className="w-24 flex-row items-center">
               <Icon name={NODE_ICON[type]} size={16} />
               <Text className="ml-2 font-sans text-sm text-ink">{termsOf(type)}</Text>
@@ -224,9 +224,9 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
                   key={c.key}
                   role="cell"
                   aria-label={tx("tree.harmonyA11y", { count, term: count === 1 ? termOf(type) : termsOf(type), owner: c.a11y })}
-                  className="mx-1 flex-1 items-center rounded-2xl bg-paper py-2"
+                  className="mx-1 flex-1 items-center"
                 >
-                  <Text className="font-serif text-lg text-ink">{count}</Text>
+                  <Text className={`font-serif text-lg tabular-nums ${count === 0 ? "text-muted" : "text-ink"}`}>{count}</Text>
                 </View>
               );
             })}
