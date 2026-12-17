@@ -6,11 +6,13 @@
 
 The app is specified by the **Blueprint**. The Blueprint is the build spec: treat it as the source of truth for product behaviour, architecture, data model, screens, copy and scope.
 
-**Status:** MVP built to Blueprint v1.1 — see `README.md`, `DECISIONS.md` and `docs/ACCEPTANCE.md`.
+**Status:** MVP built to Blueprint v1.2 (v1.1 + the v1.2 UI/UX refresh) — see `README.md`, `DECISIONS.md` and `docs/ACCEPTANCE.md`.
 
 ## The Blueprint
 
-Current version (loaded below): **`Blueprint.v1.1.md`**
+Current version (loaded below): **`Blueprint.v1.2.md`** — a delta over `Blueprint.v1.1.md`, which is also loaded as its base.
+
+@Blueprint.v1.2.md
 
 @Blueprint.v1.1.md
 
@@ -18,7 +20,8 @@ Current version (loaded below): **`Blueprint.v1.1.md`**
 
 v1.1 is a revision of `Blueprint.v1.0.md`, not a full rewrite. Resolve conflicts like this:
 
-1. **v1.1 wins** wherever it speaks (renames, new sections, changed rules — e.g. "Remove" not "Delete", "You're here as" not "Editing as", soft delete, per-manifesto Rhythm, trend shape with no arrows).
+0. **v1.2 wins** wherever it speaks (Orientation not Onboarding, three prompts not four, four tabs with Activity on the Manifesto page, the visual refresh). It is a delta: for anything it doesn't restate, read v1.1.
+1. **v1.1 wins over v1.0** wherever it speaks (renames, new sections, changed rules — e.g. "Remove" not "Delete", "You're here as" not "Editing as", soft delete, per-manifesto Rhythm, trend shape with no arrows).
 2. **Read v1.0 for content v1.1 inherits by reference:**
    - Appendix A — seed data **and the check-in question sets** (v1.0 §Appendix A, incl. "Check-in Question Sets")
    - Appendix C — use cases UC-01…UC-17 (v1.1 only lists new/updated ones)

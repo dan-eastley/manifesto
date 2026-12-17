@@ -1,6 +1,6 @@
 # Decisions
 
-These are the calls made where the Blueprint (v1.1, plus v1.0 by reference) was silent or left open (Appendix F). Each one is a default and is easy to change. The **Where** column shows where it lives.
+These are the calls made where the Blueprint (v1.2 over v1.1, plus v1.0 by reference) was silent or left open (Appendix F). Each one is a default and is easy to change. The **Where** column shows where it lives.
 
 | # | Topic | Decision | Why | Where |
 |---|---|---|---|---|
@@ -23,3 +23,18 @@ These are the calls made where the Blueprint (v1.1, plus v1.0 by reference) was 
 | 17 | Drafts | Unfinished check-ins are saved on the device (`localStorage`) per level and voice, with resume or start over. | B9: resume-safe, with nothing sent until you finish. | `CheckinFlowScreen` |
 | 18 | Copy (F#6) | Wireframe wording is verbatim; other copy is written in the same voice. All copy is in `config/locale/en.ts`. | The final copy deck is still open. | `config/locale/en.ts` |
 | 19 | Native app | Screens are React Native primitives rendered via react-native-web. Navigation sits behind `ui/platform/nav.ts`, so Expo Router can mount the same screens later. | §3: web first, native-ready. | `mobile/README.md` |
+
+## v1.2 — UI/UX refresh
+
+| # | Topic | Decision | Why | Where |
+|---|---|---|---|---|
+| v1.2-1 | "Onboarding" → "Orientation" | Renamed everywhere: route `/orientation` (old `/onboarding` redirects), screen, service, tRPC router, locale keys, tests. The database never used the word, so there's no migration. Published Blueprints v1.0 and v1.1 keep the old word. | "Onboarding" read as corporate; Orientation is an outdoor word for finding your bearings. | `app/orientation`, `server/services/orientation.ts` |
+| v1.2-2 | Merging statement + implication | **Folded at read time**, not by a SQL migration. `toView` returns `statement + "\n" + implication`; the next save of that statement writes the merged text and clears `implication`. The column stays (deprecated). | Vercel's build command runs `db:migrate` on every deploy, and preview deploys share the production `DATABASE_URL`, so a data migration would hit production as soon as the PR's preview built. The fold is lossless and needs no coordinated release. | `server/services/nodes.ts` (`foldImplication`) |
+| v1.2-3 | Bullet storage | Points are stored as newline-separated text in the existing columns. Leading `•`, `-` and `*` are stripped on read; empty points are dropped on save. | No schema change; old prose shows as a single point. | `ui/components/primitives.tsx` (`toBullets`) |
+| v1.2-4 | Harmony | Counts of live Horizons / Paths / Roots: Together, then per member (solo: Personal). Counts only — no percentages, scores or per-person colours. | §0 equality and "never a verdict"; answers v1.1 §2.3's signal by showing, not judging. | `TreeScreen` (`Harmony`) |
+| v1.2-5 | Where Activity lives | A collapsible section at the foot of the Manifesto page, closed by default. `/activity` redirects to `/manifesto?section=activity`, which opens it and scrolls to it. | Keeps the tab bar to four; old links still work. | `app/(app)/activity/page.tsx`, `ui/components/ActivityFeed.tsx` |
+| v1.2-6 | Primer placement | Shown once at the end of Orientation (Start and Join), skippable, and reopenable from Settings → How Manifesto works. Not tracked server-side. | Lightweight; the Settings entry covers anyone who skipped it. | `ui/components/Tutorial.tsx` |
+| v1.2-7 | Type and tokens | Fraunces (titles) + **Figtree** (sans). Existing token names are remapped to the new palette, so screens restyle without class churn. | Figtree pairs well with Fraunces and is legible at small sizes. | `tailwind.config.cjs`, `app/layout.tsx` |
+| v1.2-8 | Time slider on web | A native `<input type="range">`, bounded by the layer's min/max, with `aria-valuetext` such as "5 years". A native build would swap in a RN slider behind the same props. | Keyboard and screen-reader support for free. | `ui/components/Slider.tsx` |
+| v1.2-9 | Save & add another | Only for new entries. It keeps ownership, owner and time value, clears name and prompts, and stays on the editor under the same parent. | Quick entry of siblings without losing context. | `NodeEditorScreen` |
+
