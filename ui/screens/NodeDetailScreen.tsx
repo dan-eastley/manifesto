@@ -12,8 +12,8 @@ import { useToast } from "../components/Toast";
 import { authorLabel, ownershipLabel, shortDate, termOf, timePhrase, traceLine } from "../lib/copy";
 import { domainCode, friendly } from "../lib/errors";
 import { useOnline } from "../providers/online";
-import { routes, useNav, useParam } from "../platform/nav";
-import { useSession } from "../shell/session";
+import { routes, useLink, useNav, useParam } from "../platform/nav";
+import { usePresence, useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
 export function NodeDetailScreen() {
@@ -21,12 +21,14 @@ export function NodeDetailScreen() {
   const trpc = useTRPC();
   const qc = useQueryClient();
   const nav = useNav();
+  const link = useLink();
   const s = useSession();
   const toast = useToast();
   const online = useOnline();
   const q = useQuery({ ...trpc.node.get.queryOptions({ nodeId: id }), retry: (n, e) => domainCode(e) !== "NOT_FOUND" && n < 2 });
   const [confirm, setConfirm] = useState(false);
   const remove = useMutation(trpc.node.remove.mutationOptions());
+  const presence = usePresence(id);
 
   if (q.isError && domainCode(q.error) === "NOT_FOUND") {
     return (
@@ -42,11 +44,10 @@ export function NodeDetailScreen() {
   }
 
   const d = q.data;
-  const presence = d ? s.presence[d.node.id] : undefined;
   const term = d ? termOf(d.node.type) : "";
 
   return (
-    <View className="w-full max-w-content self-center px-4 pb-64 pt-4">
+    <View className="w-full max-w-content self-center px-4 pb-[32rem] pt-4">
       <View className="flex-row items-center justify-between">
         <Button variant="ghost" leadingCarat="back" label={t("node.back")} onPress={() => nav.back(routes.manifesto)} />
         {d ? (
@@ -56,7 +57,7 @@ export function NodeDetailScreen() {
               leadingCarat="pencil"
               label={t("node.edit")}
               disabled={!online}
-              onPress={() => nav.push(routes.editNode(d.node.id))}
+              href={routes.editNode(d.node.id)}
               className="mr-2"
             />
             <Button variant="ghost" label={t("node.remove")} disabled={!online} onPress={() => setConfirm(true)} />
@@ -66,9 +67,7 @@ export function NodeDetailScreen() {
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {d ? (
           <>
-            {d.parent ? (
-              <Breadcrumb label={`${termOf(d.parent.type)} · ${d.parent.name}`} onPress={() => nav.push(routes.node(d.parent!.id))} />
-            ) : null}
+            {d.parent ? <Breadcrumb label={`${termOf(d.parent.type)} · ${d.parent.name}`} href={routes.node(d.parent.id)} /> : null}
             <View className="mt-2 flex-row items-center">
               <Icon name={NODE_ICON[d.node.type]} />
               <Small className="ml-2">{ownershipLabel(s.members, d.node.ownership, d.node.ownerRef, s.paired)}</Small>
@@ -108,9 +107,8 @@ export function NodeDetailScreen() {
                       </View>
                     ) : online ? (
                       <Pressable
-                        role="link"
-                        onPress={() => nav.push(routes.editNode(d.node.id))}
-                        className="mt-1 min-h-[44px] flex-row items-center self-start"
+                        {...link(routes.editNode(d.node.id))}
+                        className="-mx-2 mt-1 min-h-[44px] flex-row items-center self-start rounded-xl px-2 hover:bg-paper"
                       >
                         <Carat name="plus" />
                         <Text className="ml-2 font-sans text-base text-moss-deep">{t("node.addField")}</Text>
@@ -126,14 +124,13 @@ export function NodeDetailScreen() {
             </Card>
 
             {d.node.type !== "guardrail" ? (
-              <Card title={tx(`node.within.${d.node.type}`)}>
+              <Card title={tx(`node.within.${d.node.type}`)} tagline={tx(`node.withinTagline.${d.node.type}`)}>
                 {d.children.length === 0 ? <Body muted>{tx(`empty.children.${d.node.type}`)}</Body> : null}
                 {d.children.map((c) => (
                   <Pressable
                     key={c.id}
-                    role="link"
-                    onPress={() => nav.push(routes.node(c.id))}
-                    className="min-h-[48px] flex-row items-center"
+                    {...link(routes.node(c.id))}
+                    className="-mx-2 min-h-[48px] flex-row items-center rounded-xl px-2 hover:bg-paper"
                   >
                     <Icon name={NODE_ICON[c.type]} size={16} />
                     <Body className="ml-2 flex-1">{c.name}</Body>
@@ -146,12 +143,12 @@ export function NodeDetailScreen() {
                   leadingCarat="plus"
                   disabled={!online}
                   label={tx(`node.addChild.${d.node.type}`)}
-                  onPress={() => nav.push(routes.newNode(d.node.type === "strategy" ? "principle" : "guardrail", d.node.id))}
+                  href={routes.newNode(d.node.type === "strategy" ? "principle" : "guardrail", d.node.id)}
                 />
               </Card>
             ) : null}
 
-            <Collapsible persistKey="node-history" title={t("node.history", { term })}>
+            <Collapsible persistKey="node-history" title={t("node.history", { term })} tagline={t("node.historyTagline", { term })}>
               {d.history.length === 0 ? <Body muted>{t("node.historyEmpty")}</Body> : null}
               {d.history.map((h) => (
                 <View key={h.id} className="mb-2 flex-row items-start">

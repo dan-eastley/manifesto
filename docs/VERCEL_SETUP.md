@@ -45,7 +45,14 @@ This applies any pending migrations before each build. With Neon preview branchi
 ## 6. Deploy
 Click **Deploy**, then open the URL. You should land on **Welcome**; sign in with an email code.
 
-## 7. Seed the demo couple (optional)
+## 7. Observability
+
+- **Region**: functions run in `lhr1` (London), set in `vercel.json`, next to the Neon database.
+- **Logs**: Project → **Logs**. Every server and browser error is one JSON line. Filter on `client_error` for front-end errors (uncaught errors, unhandled rejections, `console.error`, error boundaries), and `trpc_error` / `request_error` for the server. Hobby keeps logs for a short window, so export or drain them if you need history.
+- **Speed Insights**: Project → **Speed Insights** → Enable once. The `<SpeedInsights />` component is already in the root layout.
+- **Web Analytics**: Project → **Analytics** (see DECISIONS L-5).
+
+## 8. Seed the demo couple (optional)
 1. In Clerk → **Users → Create user**, create two users with real inboxes you control. Copy their `user_…` IDs.
 2. Locally, run `vercel env pull .env`. Then add the following to `.env`:
    `SEED_MEMBER_ONE_ID`, `SEED_MEMBER_ONE_EMAIL`, `SEED_MEMBER_TWO_ID`, `SEED_MEMBER_TWO_EMAIL` (names default to Sam and Jo).

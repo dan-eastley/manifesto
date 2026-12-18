@@ -2,9 +2,10 @@
 import { useAuth } from "@clerk/nextjs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import superjson from "superjson";
 import type { AppRouter } from "@/server/routers";
+import { installErrorReporting } from "../platform/report";
 import { TRPCProvider } from "../trpc";
 import { ToastProvider } from "../components/Toast";
 import { OnlineProvider } from "./online";
@@ -17,6 +18,7 @@ function retry(count: number, error: unknown) {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  useEffect(installErrorReporting, []);
   // Clerk's session JWT lives ~60s and refreshes on a background timer, which browsers
   // throttle in idle tabs. Asking for the token per request returns the cached one while
   // fresh and refreshes it when stale, so a request never rides on an expired cookie.

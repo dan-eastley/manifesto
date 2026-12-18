@@ -12,12 +12,15 @@ import type { Author } from "@/config/constants";
 import { ActivityRow } from "../components/ActivityFeed";
 import { Icon, LEVEL_ICON } from "../components/icons";
 import { Body, Button, Card, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
+import { ShareTable, type ShareColumn } from "../components/ShareTable";
 import { EmptyState, QueryState } from "../components/states";
 import { levelName, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
-import { routes, useNav } from "../platform/nav";
+import { routes } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
+import type { AppRouter } from "@/server/routers";
+import type { inferRouterOutputs } from "@trpc/server";
 
 const SECTION: Record<Level, "checkins.today" | "checkins.thisWeek" | "checkins.thisSeason"> = {
   reflection: "checkins.today",
@@ -27,24 +30,16 @@ const SECTION: Record<Level, "checkins.today" | "checkins.thisWeek" | "checkins.
 
 export function CheckinsHubScreen() {
   const trpc = useTRPC();
-  const nav = useNav();
   const s = useSession();
   const q = useQuery(trpc.checkin.hub.queryOptions({ timeZone: timeZone() }));
   const levels = (q.data ?? []).filter((l) => l.available);
-
-  const begin = (level: Level) => nav.push(routes.checkin(level));
 
   return (
     <Page>
       <PageTitle title={t("checkins.title")} tagline={t("checkins.subtitle")} />
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()}>
         {levels.length === 0 ? (
-          <EmptyState
-            title={t("empty.checkinsTitle")}
-            body={t("empty.checkins")}
-            cta={t("empty.checkinsCta")}
-            onCta={() => nav.push(routes.manifesto)}
-          />
+          <EmptyState title={t("empty.checkinsTitle")} body={t("empty.checkins")} cta={t("empty.checkinsCta")} ctaHref={routes.manifesto} />
         ) : (
           <>
             {s.paired ? (
@@ -67,7 +62,7 @@ export function CheckinsHubScreen() {
               </View>
             ) : null}
             {levels.map((l) => (
-              <Card key={l.level} title={t(SECTION[l.level])}>
+              <Card key={l.level} title={t(SECTION[l.level])} tagline={tx(`checkins.levelDesc.${l.level}`)}>
                 <View className="flex-row items-center">
                   <View className="h-10 w-10 items-center justify-center rounded-full bg-sage-soft">
                     <Icon name={LEVEL_ICON[l.level]} />
@@ -78,21 +73,22 @@ export function CheckinsHubScreen() {
                         ? t("checkins.readyNow", { level: levelName(l.level) })
                         : t("checkins.dueIn", { level: levelName(l.level), when: whenPhrase(l.daysUntil) })}
                     </Body>
-                    <Body muted>{tx(`checkins.levelDesc.${l.level}`)}</Body>
                   </View>
-                  {l.ready ? <Button label={t("checkins.begin")} carat="arrow" onPress={() => begin(l.level)} /> : null}
+                  {l.ready ? <Button label={t("checkins.begin")} carat="arrow" href={routes.checkin(l.level)} /> : null}
                 </View>
                 {!l.ready ? (
+                  // A pill, lined up with the text column (past the 40px icon and its 16px gap).
                   <Button
-                    className="mt-2 self-start"
-                    variant="ghost"
+                    className="ml-14 mt-3 self-start"
+                    variant="secondary"
                     leadingCarat="calendar"
                     label={t("checkins.early")}
-                    onPress={() => begin(l.level)}
+                    href={routes.checkin(l.level)}
                   />
                 ) : null}
               </Card>
             ))}
+            <CheckinHarmony levels={levels} />
           </>
         )}
       </QueryState>
@@ -101,13 +97,46 @@ export function CheckinsHubScreen() {
   );
 }
 
+type HubLevel = inferRouterOutputs<AppRouter>["checkin"]["hub"][number];
+
+/** "Our Check-In harmony": per level, how many Check-Ins each voice has done. Same table as the Manifesto's. */
+function CheckinHarmony({ levels }: { levels: HubLevel[] }) {
+  const s = useSession();
+  const cols: ShareColumn[] = [
+    { key: "together", kind: "together", label: t("tree.harmonyTogether"), a11y: t("tree.harmonyTogether") },
+    ...s.members.map((m) => ({
+      key: m.memberRef,
+      kind: "personal" as const,
+      kicker: t("tree.harmonyPersonal"),
+      label: m.displayName,
+      a11y: t("ownership.personalOf", { name: m.displayName }),
+    })),
+  ];
+  const byLevel = new Map(levels.map((l) => [l.level as string, l]));
+  return (
+    <ShareTable
+      title={t("checkins.harmony")}
+      tagline={t("checkins.harmonyTagline")}
+      rows={levels.map((l) => ({ key: l.level, icon: LEVEL_ICON[l.level], label: levelName(l.level) }))}
+      cols={cols}
+      count={(level, col) => byLevel.get(level)?.sessions[col as Author] ?? 0}
+      cellA11y={(level, c, n) => tx("checkins.harmonyA11y", { level: levelName(level as Level), count: n, owner: c.a11y })}
+    />
+  );
+}
+
 function History() {
   const trpc = useTRPC();
   const q = useInfiniteQuery(trpc.checkin.history.infiniteQueryOptions({}, { getNextPageParam: (p) => p.nextCursor ?? undefined }));
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
-    <Collapsible persistKey="checkin-history" title={t("checkins.history.title")} plant="checkins" tone="lime">
-      <Small>{t("checkins.history.subtitle")}</Small>
+    <Collapsible
+      persistKey="checkin-history"
+      title={t("checkins.history.title")}
+      tagline={t("checkins.history.subtitle")}
+      plant="checkins"
+      tone="lime"
+    >
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={3}>
         {items.length === 0 ? (
           <Body muted className="mt-3">

@@ -28,10 +28,20 @@ type SessionValue = {
   me: MemberRef;
   activeAuthor: Author;
   setActiveAuthor: (a: Author) => void;
-  presence: Presence;
 };
 
 const Ctx = createContext<SessionValue | null>(null);
+/**
+ * Presence lives in its own context: it changes on every partner keystroke
+ * heartbeat, and only node detail reads it — the rest of the app shouldn't re-render.
+ */
+const PresenceCtx = createContext<Presence>({});
+
+/** Who (other than you) is editing this node right now, if anyone. Advisory only. */
+export function usePresence(nodeId: string | undefined) {
+  const p = useContext(PresenceCtx);
+  return nodeId ? p[nodeId] : undefined;
+}
 
 export function useSession() {
   const v = useContext(Ctx);
@@ -85,14 +95,33 @@ export function SessionProvider({
       me: membership.memberRef,
       activeAuthor,
       setActiveAuthor,
-      presence,
     }),
-    [user, membership, paired, activeAuthor, setActiveAuthor, presence],
+    [user, membership, paired, activeAuthor, setActiveAuthor],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <PresenceCtx.Provider value={presence}>{children}</PresenceCtx.Provider>
+    </Ctx.Provider>
+  );
 }
 
 type Signal = { type: string; nodeId?: string; author?: Author; at: string };
+
+/**
+ * Which tRPC namespaces a change signal can affect, so a partner's edit refetches
+ * what it touched rather than every cached query. Unknown signals refetch all.
+ */
+const CONTENT = ["manifesto", "node", "activity", "checkin"];
+const AFFECTS: Record<string, string[]> = {
+  "node.created": CONTENT,
+  "node.updated": CONTENT,
+  "node.removed": CONTENT,
+  "checkin.recorded": CONTENT,
+  "settings.updated": ["me", "manifesto", "checkin"],
+};
+
+/** tRPC query keys start with the procedure path, e.g. [["manifesto", "tree"], {...}]. */
+const namespaceOf = (key: readonly unknown[]) => (Array.isArray(key[0]) ? String(key[0][0]) : undefined);
 
 /**
  * Realtime (§4.9): subscribe to the manifesto's private channel; a change signal
@@ -116,8 +145,14 @@ function useRealtime(manifestoId: string, activeAuthor: Author): Presence {
       const pusher = new Pusher(key, { cluster, channelAuthorization: { endpoint: "/api/realtime/auth", transport: "ajax" } });
       const channel = pusher.subscribe(`private-manifesto-${manifestoId}`);
       let timer: ReturnType<typeof setTimeout> | null = null;
+      let pending: Set<string> | "all" = new Set();
+      const flush = () => {
+        const scope = pending;
+        pending = new Set();
+        if (scope === "all") void qc.invalidateQueries();
+        else void qc.invalidateQueries({ predicate: (q) => scope.has(namespaceOf(q.queryKey) ?? "") });
+      };
       channel.bind("signal", ({ signals }: { signals: Signal[] }) => {
-        let changed = false;
         for (const s of signals) {
           if (s.type === "node.editing.started" && s.nodeId && s.author) {
             if (s.author !== authorRef.current) setPresence((p) => ({ ...p, [s.nodeId!]: { author: s.author!, at: Date.now() } }));
@@ -126,13 +161,21 @@ function useRealtime(manifestoId: string, activeAuthor: Author): Presence {
               const { [s.nodeId!]: _, ...rest } = p;
               return rest;
             });
-          } else changed = true;
+          } else {
+            const scope = AFFECTS[s.type];
+            if (!scope) pending = "all";
+            else if (pending !== "all") {
+              const into = pending;
+              scope.forEach((n) => into.add(n));
+            }
+          }
         }
-        if (changed) {
+        if (pending === "all" || pending.size) {
           if (timer) clearTimeout(timer);
-          timer = setTimeout(() => void qc.invalidateQueries(), 150); // coalesce bursts
+          timer = setTimeout(flush, 150); // coalesce bursts
         }
       });
+      // (Re)connected: signals may have been missed while offline, so refetch everything.
       pusher.connection.bind("connected", () => void qc.invalidateQueries());
       cleanup = () => {
         if (timer) clearTimeout(timer);

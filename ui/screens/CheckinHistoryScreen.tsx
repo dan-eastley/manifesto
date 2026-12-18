@@ -12,9 +12,9 @@ import { t, tx } from "@/config/i18n";
 import { Carat, Icon, LEVEL_ICON } from "../components/icons";
 import { Body, Button, Card, Heading, Page, Small } from "../components/primitives";
 import { EmptyState, QueryState } from "../components/states";
-import { authorLabel, levelName, promptText } from "../lib/copy";
+import { authorLabel, dateTime, levelName, promptText } from "../lib/copy";
 import { domainCode } from "../lib/errors";
-import { routes, useNav, useParam } from "../platform/nav";
+import { routes, useLink, useNav, useParam } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
@@ -22,6 +22,7 @@ export function CheckinHistoryScreen() {
   const id = useParam("id") ?? "";
   const trpc = useTRPC();
   const nav = useNav();
+  const link = useLink();
   const s = useSession();
   const q = useQuery({
     ...trpc.checkin.historyDetail.queryOptions({ id }),
@@ -63,12 +64,10 @@ export function CheckinHistoryScreen() {
               </View>
             </View>
             <Small className="mt-2">
-              {`${d.author === "together" ? t("checkins.voiceChipTogether") : t("checkins.voiceChipPersonal", { name: authorLabel(s.members, d.author) })} · ${new Date(
-                d.at,
-              ).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`}
+              {`${d.author === "together" ? t("checkins.voiceChipTogether") : t("checkins.voiceChipPersonal", { name: authorLabel(s.members, d.author) })} · ${dateTime(new Date(d.at))}`}
             </Small>
 
-            <Card title={t("checkins.history.results")}>
+            <Card title={t("checkins.history.results")} tagline={t("checkins.history.resultsTagline")}>
               {d.entries.length === 0 ? <Body muted>{t("checkins.history.noEntries")}</Body> : null}
               {d.entries.map((e) => {
                 const notes = Object.entries(e.answers).flatMap(([qk, ok]) =>
@@ -77,10 +76,8 @@ export function CheckinHistoryScreen() {
                 return (
                   <View key={e.nodeId} className="py-2">
                     <Pressable
-                      role={e.removed ? undefined : "link"}
-                      disabled={e.removed}
-                      onPress={() => nav.push(routes.node(e.nodeId))}
-                      className="min-h-[44px] flex-row items-center"
+                      {...(e.removed ? { disabled: true } : link(routes.node(e.nodeId)))}
+                      className={`-mx-2 min-h-[44px] flex-row items-center rounded-xl px-2 ${e.removed ? "" : "hover:bg-paper"}`}
                     >
                       <View className="flex-1">
                         <Body className="font-semibold">{e.nodeName}</Body>
@@ -103,7 +100,7 @@ export function CheckinHistoryScreen() {
               })}
             </Card>
 
-            <Card title={t("checkins.history.talkingPoints")}>
+            <Card title={t("checkins.history.talkingPoints")} tagline={t("checkins.history.talkingPointsTagline")}>
               {d.prompts.length === 0 ? <Body muted>{t("checkins.history.noTalkingPoints")}</Body> : null}
               {d.prompts.map((p, i) => (
                 <View

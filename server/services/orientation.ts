@@ -7,7 +7,7 @@ import { DEFAULT_RHYTHM, type Rhythm } from "../../config/constants";
 import type { Db } from "../../db/client";
 import { manifestoMembers, manifestoSettings, manifestos, users } from "../../db/schema";
 import { fail } from "../errors";
-import { findMembership, getSettings, loadMembers } from "./scope";
+import { findMembership, membersOfUser, settingsOfUser } from "./scope";
 
 export async function ensureUser(db: Db, input: { id: string; email: string }) {
   await db
@@ -26,18 +26,17 @@ export async function setDisplayName(db: Db, userId: string, displayName: string
   if (!u) fail("NOT_FOUND");
 }
 
-/** Session bootstrap: who am I, and where am I in orientation? */
+/** Session bootstrap: who am I, and where am I in orientation? One round trip. */
 export async function me(db: Db, userId: string) {
-  const user = await getUser(db, userId);
+  const [user, members, settings] = await Promise.all([getUser(db, userId), membersOfUser(db, userId), settingsOfUser(db, userId)]);
   if (!user) return { user: null, membership: null } as const;
-  const membership = await findMembership(db, userId);
-  if (!membership) return { user, membership: null } as const;
-  const [members, settings] = await Promise.all([loadMembers(db, membership.manifestoId), getSettings(db, membership.manifestoId)]);
+  const mine = members.find((m) => m.userId === userId);
+  if (!mine || !settings) return { user, membership: null } as const;
   return {
     user,
     membership: {
-      manifestoId: membership.manifestoId,
-      memberRef: membership.memberRef,
+      manifestoId: mine.manifestoId,
+      memberRef: mine.memberRef,
       manifestoName: settings.name,
       rhythm: settings.rhythm,
       members: members.map((m) => ({ memberRef: m.memberRef, displayName: m.displayName, isMe: m.userId === userId })),

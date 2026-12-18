@@ -13,8 +13,8 @@ import { t } from "@/config/i18n";
 import { Icon, NODE_ICON, type IconName } from "./icons";
 import { Body, Button, Segmented, Small } from "./primitives";
 import { QueryState } from "./states";
-import { traceLine } from "../lib/copy";
-import { routes, useNav } from "../platform/nav";
+import { dateTime, traceLine } from "../lib/copy";
+import { routes, useLink } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 import type { AppRouter } from "@/server/routers";
@@ -30,7 +30,7 @@ function iconFor(item: Pick<Item, "action" | "nodeType">): IconName {
 
 /** One line of the story: icon, sentence, when. Links to the item or the Check-In it records. */
 export function ActivityRow({ item }: { item: Item }) {
-  const nav = useNav();
+  const link = useLink();
   const s = useSession();
   const href =
     item.action === "checked_in"
@@ -40,25 +40,15 @@ export function ActivityRow({ item }: { item: Item }) {
         : null;
   return (
     <Pressable
-      role={href ? "link" : undefined}
-      disabled={!href}
-      onPress={() => href && nav.push(href)}
-      className="min-h-[48px] flex-row items-center py-2"
+      {...(href ? link(href) : { disabled: true })}
+      className={`-mx-2 min-h-[48px] flex-row items-center rounded-xl px-2 py-2 ${href ? "hover:bg-paper" : ""}`}
     >
       <View className="h-8 w-8 items-center justify-center rounded-full bg-sage-soft">
         <Icon name={iconFor(item)} size={18} />
       </View>
       <View className="ml-3 flex-1">
         <Body>{traceLine(s.members, item, s.activeAuthor)}</Body>
-        <Small>
-          {new Date(item.at).toLocaleString(undefined, {
-            weekday: "short",
-            hour: "numeric",
-            minute: "2-digit",
-            day: "numeric",
-            month: "short",
-          })}
-        </Small>
+        <Small>{dateTime(new Date(item.at))}</Small>
       </View>
     </Pressable>
   );

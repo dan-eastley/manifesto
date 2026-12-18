@@ -5,12 +5,12 @@ Five layers, cheapest first. Each catches what the one before can't.
 | Layer | What | Where | Runs |
 |---|---|---|---|
 | 1. Static | Prettier, ESLint, `tsc` | whole repo | pre-push hook, CI |
-| 2. Unit + service | Rules, scoring, cadence, prompts; services against real Postgres (PGlite, real migrations) | `tests/unit`, `tests/services` | pre-push hook, CI |
+| 2. Unit + service + component | Rules, scoring, cadence, prompts; services against real Postgres (PGlite, real migrations); UI primitives and dialogs rendered in jsdom with Testing Library | `tests/unit`, `tests/services`, `tests/components` | pre-push hook, CI |
 | 3. API (SIT) | Every tRPC procedure: auth, membership, isolation between manifestos, orientation/invites, HTTP contract (status codes, no leaked detail), realtime channel auth | `tests/api` | pre-push hook, CI |
-| 4. Browser e2e | One spec per use case (UC-01…UC-22) driving the real UI in Chromium, signed in through Clerk | `e2e/specs` | on demand, CI (`E2E` workflow) |
+| 4. Browser e2e | One spec per use case (UC-01…UC-22) driving the real UI in Chromium, signed in through Clerk, plus an axe-core accessibility audit of every main screen (`@a11y`) | `e2e/specs` | on demand, CI (`E2E` workflow) |
 | 5. Smoke | Signed-out, read-only checks of a live deployment | `e2e/specs/smoke.spec.ts` | after every Vercel deploy + daily (`Smoke` workflow) |
 
-Plus Dependabot (weekly npm, monthly Actions) to keep dependencies patched.
+Plus a bundle budget (`npm run check:bundle`, after a build; CI runs it) that fails when a route's first-load JavaScript grows past its limit in `scripts/check-bundle.mjs`, and Dependabot (weekly npm, monthly Actions) to keep dependencies patched.
 
 ## Day to day
 
@@ -18,6 +18,7 @@ Plus Dependabot (weekly npm, monthly Actions) to keep dependencies patched.
 npm run verify        # layers 1–3 (~30s). The pre-push hook runs this for you.
 npm run test:e2e      # layer 4: builds the app, serves it on :3100, runs every use case
 npm run test:e2e -- --grep @UC-07      # one use case
+npm run test:e2e -- --grep @a11y       # accessibility audit only
 npm run test:e2e -- e2e/specs/uc08-daily-reflection.spec.ts
 npm run test:e2e:ui   # Playwright's UI mode: pick and watch tests one by one
 npm run e2e:report    # open the last HTML report (traces, screenshots, video on failure)
@@ -45,9 +46,13 @@ The hook is installed by `npm install` (`core.hooksPath=.githooks`). Bypass in a
 ### Writing a spec
 
 - Use `test` from `e2e/app.ts`. The `solo` fixture gives a signed-in, oriented user. `couple` gives two partners in one manifesto, each in their own browser.
-- Select by role and the app's own copy: `ui(page).button(t("editor.save"))`. Copy changes then flow into the suite automatically, and a missing accessible label fails the test (a free a11y check).
+- Select by role and the app's own copy: `ui(page).button(t("editor.save"))`. Anything that navigates is a link, so use `ui(page).link(...)` for it. Copy changes then flow into the suite automatically, and a missing accessible label fails the test (a free a11y check).
 - Tag the describe block with its use case (`{ tag: "@UC-07" }`) so `--grep` works.
 - Helpers: `addNode`, `plantChain`, `chooseAuthor`, `beginCheckin`, `growth`, `startManifesto`, `joinManifesto`.
+
+### Component tests
+
+Files under `tests/components` start with `// @vitest-environment jsdom` and import `tests/helpers/component-setup.ts`. That file stubs the icon set and `next/navigation`, and exports `router` for asserting navigation. React Native Web renders real DOM, so query by role as in the browser suite.
 
 ### What the browser suite doesn't cover (and where it is covered)
 

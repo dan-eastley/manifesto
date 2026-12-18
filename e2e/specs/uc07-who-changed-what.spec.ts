@@ -5,7 +5,7 @@ test.describe("UC-07 Who changed what", { tag: "@UC-07" }, () => {
     const u = ui(solo);
     await addNode(solo, { name: "Keep Learning" }); // so Home isn't empty afterwards
     await addNode(solo, { name: "Travel More" });
-    await u.button(t("node.edit")).click();
+    await u.link(t("node.edit")).click();
     await u.field(t("fields.name.label")).fill("Travel More Often");
     await u.button(t("editor.save")).click();
     await expect(u.heading("Travel More Often")).toBeVisible();

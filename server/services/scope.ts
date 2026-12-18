@@ -3,7 +3,7 @@
  * resolved from the signed-in user's membership. The active author is a
  * request parameter validated against membership — decoupled from login.
  */
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import type { Author, MemberRef } from "../../config/constants";
 import type { Db } from "../../db/client";
 import { manifestoMembers, manifestoSettings, manifestos, users } from "../../db/schema";
@@ -46,11 +46,37 @@ export async function findMembership(db: Db, userId: string) {
   return row ?? null;
 }
 
+/**
+ * Every member of the manifesto `userId` belongs to, in one round trip
+ * (membership lookup as a subquery). Empty when the user has no manifesto.
+ */
+export async function membersOfUser(db: Db, userId: string): Promise<(MemberInfo & { manifestoId: string })[]> {
+  const mine = db
+    .select({ manifestoId: manifestoMembers.manifestoId })
+    .from(manifestoMembers)
+    .where(eq(manifestoMembers.userId, userId))
+    .limit(1);
+  const rows = await db
+    .select({
+      id: manifestoMembers.id,
+      manifestoId: manifestoMembers.manifestoId,
+      memberRef: manifestoMembers.memberRef,
+      userId: manifestoMembers.userId,
+      displayName: users.displayName,
+    })
+    .from(manifestoMembers)
+    .innerJoin(users, eq(users.id, manifestoMembers.userId))
+    .where(inArray(manifestoMembers.manifestoId, mine))
+    .orderBy(asc(manifestoMembers.memberRef));
+  return rows.map((r) => ({ ...r, displayName: r.displayName ?? "" }));
+}
+
 export async function loadScope(db: Db, userId: string, emit: Emitter, now: () => Date = () => new Date()): Promise<Scope> {
-  const membership = await findMembership(db, userId);
-  if (!membership) return fail("NO_MANIFESTO");
-  const members = await loadMembers(db, membership.manifestoId);
-  return { db, userId, manifestoId: membership.manifestoId, members, emit, now };
+  const rows = await membersOfUser(db, userId);
+  const manifestoId = rows[0]?.manifestoId;
+  if (!manifestoId) return fail("NO_MANIFESTO");
+  const members = rows.map(({ manifestoId: _m, ...m }) => m);
+  return { db, userId, manifestoId, members, emit, now };
 }
 
 export const isPaired = (scope: Pick<Scope, "members">) => scope.members.length >= 2;
@@ -73,8 +99,26 @@ export function memberByRef(scope: Pick<Scope, "members">, ref: MemberRef) {
 }
 
 export async function getSettings(db: Db, manifestoId: string) {
-  const [s] = await db.select().from(manifestoSettings).where(eq(manifestoSettings.manifestoId, manifestoId));
-  const [m] = await db.select().from(manifestos).where(eq(manifestos.id, manifestoId));
-  if (!s || !m) return fail("NOT_FOUND");
-  return { rhythm: s.rhythm, name: m.name };
+  const [row] = await db
+    .select({ rhythm: manifestoSettings.rhythm, name: manifestos.name })
+    .from(manifestos)
+    .innerJoin(manifestoSettings, eq(manifestoSettings.manifestoId, manifestos.id))
+    .where(eq(manifestos.id, manifestoId));
+  if (!row) return fail("NOT_FOUND");
+  return row;
+}
+
+/** Settings for the manifesto `userId` belongs to (null without one), in one round trip. */
+export async function settingsOfUser(db: Db, userId: string) {
+  const mine = db
+    .select({ manifestoId: manifestoMembers.manifestoId })
+    .from(manifestoMembers)
+    .where(eq(manifestoMembers.userId, userId))
+    .limit(1);
+  const [row] = await db
+    .select({ rhythm: manifestoSettings.rhythm, name: manifestos.name })
+    .from(manifestos)
+    .innerJoin(manifestoSettings, eq(manifestoSettings.manifestoId, manifestos.id))
+    .where(inArray(manifestos.id, mine));
+  return row ?? null;
 }

@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { LAYERS, NODE_TYPES, PRESENCE_HEARTBEAT_MS, type MemberRef, type NodeType, type Ownership } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
-import { LIMITS } from "@/config/validation";
+import { LIMITS } from "@/config/limits";
 import { Icon } from "../components/icons";
 import {
   Body,
@@ -21,16 +21,17 @@ import {
   ButtonRow,
   PageTitle,
   RadioGroup,
-  Small,
   TextField,
   toBullets,
 } from "../components/primitives";
+import { Sheet } from "../components/Sheet";
 import { Slider } from "../components/Slider";
 import { QueryState } from "../components/states";
 import { useToast } from "../components/Toast";
 import { termOf } from "../lib/copy";
 import { friendly } from "../lib/errors";
 import { useOnline } from "../providers/online";
+import { useLeaveGuard } from "../platform/guard";
 import { routes, useNav, useParam, useSearchParam } from "../platform/nav";
 import { Plant } from "../components/Plant";
 import { useSession } from "../shell/session";
@@ -79,7 +80,7 @@ export function NodeEditorScreen() {
 }
 
 const Wrap = ({ children }: { children: React.ReactNode }) => (
-  <View className="w-full max-w-content self-center px-4 pb-64 pt-4">{children}</View>
+  <View className="w-full max-w-content self-center px-4 pb-[32rem] pt-4">{children}</View>
 );
 
 /** New entries look up their parent for the breadcrumb. */
@@ -97,6 +98,18 @@ function NewEditor({ type, parentId }: { type: NodeType; parentId: string | null
 
 /** Stored text → bullet lines; written back without bullet glyphs. */
 const cleanBullets = (text: string) => toBullets(text).join("\n");
+
+/** Same content, ignoring whitespace and bullet tidying the editor does on its own. */
+function sameForm(a: Form, b: Form) {
+  return (
+    a.name.trim() === b.name.trim() &&
+    cleanBullets(a.statement) === cleanBullets(b.statement) &&
+    cleanBullets(a.rationale) === cleanBullets(b.rationale) &&
+    a.ownership === b.ownership &&
+    a.ownerRef === b.ownerRef &&
+    a.horizonValue === b.horizonValue
+  );
+}
 
 function Editor({
   type,
@@ -139,6 +152,11 @@ function Editor({
         }
       : blank(),
   );
+  // What "unchanged" means: the form as loaded, or as reset after "Save & add another".
+  const [baseline, setBaseline] = useState(form);
+  const [saved, setSaved] = useState(false);
+  const dirty = !saved && !sameForm(form, baseline);
+  const guard = useLeaveGuard(dirty);
   // Bullet editors keep their own row state; bumping the key remounts them after a reset.
   const [formKey, setFormKey] = useState(0);
   const [expanded, setExpanded] = useState(!!original);
@@ -209,6 +227,7 @@ function Editor({
           patch.ownerRef = values.ownerRef;
         }
         await update.mutateAsync({ nodeId: original.id, author: s.activeAuthor, patch });
+        setSaved(true);
         await qc.invalidateQueries();
         toast(t("editor.saved"));
         nav.replace(routes.node(original.id));
@@ -218,10 +237,13 @@ function Editor({
         toast(t("editor.saved"));
         if (another) {
           // Keep belongs-to and the time horizon — the next one is usually similar.
-          setForm((f) => ({ ...blank(), ownership: f.ownership, ownerRef: f.ownerRef, horizonValue: f.horizonValue }));
+          const next = { ...blank(), ownership: form.ownership, ownerRef: form.ownerRef, horizonValue: form.horizonValue };
+          setForm(next);
+          setBaseline(next);
           setFormKey((k) => k + 1);
           setErrors({});
         } else {
+          setSaved(true);
           nav.replace(routes.node(n.id));
         }
       }
@@ -241,7 +263,9 @@ function Editor({
           variant="ghost"
           leadingCarat="back"
           label={t("editor.cancel")}
-          onPress={() => nav.back(original ? routes.node(original.id) : parent ? routes.node(parent.id) : routes.manifesto)}
+          onPress={() =>
+            guard.request(() => nav.back(original ? routes.node(original.id) : parent ? routes.node(parent.id) : routes.manifesto))
+          }
         />
       </View>
       <PageTitle
@@ -249,10 +273,7 @@ function Editor({
         tagline={tx(`editor.tagline.${type}`)}
       />
       {parent ? (
-        <Breadcrumb
-          label={t("editor.parentCrumb", { term: termOf(parent.type), name: parent.name })}
-          onPress={() => nav.push(routes.node(parent.id))}
-        />
+        <Breadcrumb label={t("editor.parentCrumb", { term: termOf(parent.type), name: parent.name })} href={routes.node(parent.id)} />
       ) : null}
 
       <RadioGroup
@@ -357,6 +378,14 @@ function Editor({
           />
         )}
       </ButtonRow>
+
+      <Sheet open={guard.leaving} onClose={guard.stay} title={t("editor.leaveTitle")}>
+        <Body className="mt-2">{t("editor.leaveBody", { term })}</Body>
+        <View className="mt-6 flex-row">
+          <Button variant="danger" label={t("editor.discard")} className="mr-2" onPress={guard.leave} />
+          <Button variant="secondary" label={t("editor.keepEditing")} onPress={guard.stay} />
+        </View>
+      </Sheet>
     </>
   );
 }

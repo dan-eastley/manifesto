@@ -14,6 +14,8 @@ export { expect, t, tx };
 const exact = { exact: true } as const;
 export const ui = (page: Page) => ({
   button: (name: string | RegExp) => page.getByRole("button", { name, ...exact }),
+  /** Controls that go somewhere are real links (open in a new tab, announced as links). */
+  link: (name: string | RegExp) => page.getByRole("link", { name, ...exact }),
   field: (name: string) => page.getByRole("textbox", { name, ...exact }),
   radio: (name: string | RegExp) => page.getByRole("radio", { name, ...exact }),
   heading: (name: string | RegExp) => page.getByRole("heading", { name, ...exact }),
@@ -164,9 +166,9 @@ export async function beginCheckin(page: Page, level: "reflection" | "retrospect
   const card = page
     .locator("div")
     .filter({ has: page.getByText(tx(`checkins.levelDesc.${level}`), { exact: true }) })
-    .filter({ has: page.getByRole("button") })
+    .filter({ has: page.getByRole("link") })
     .last();
-  await card.getByRole("button", { name: new RegExp(`^(${t("checkins.begin")}|${t("checkins.early")})$`) }).click();
+  await card.getByRole("link", { name: new RegExp(`^(${t("checkins.begin")}|${t("checkins.early")})$`) }).click();
   await page.waitForURL(`**/checkins/${level}`);
 }
 

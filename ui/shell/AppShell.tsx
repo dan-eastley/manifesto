@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { View } from "react-native";
+import { t } from "@/config/i18n";
 import { ErrorState, OfflineBanner, Skeleton } from "../components/states";
 import { routes, useNav } from "../platform/nav";
 import { useTRPC } from "../trpc";
@@ -48,9 +49,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider user={data.user} membership={data.membership}>
       <View className="min-h-screen flex-1">
+        {/* Plain element: a skip link must be the first stop in tab order. */}
+        <a href="#main" className="mf-skip">
+          {t("common.skipToContent")}
+        </a>
         <OfflineBanner />
         <Header />
-        <View className="flex-1">{children}</View>
+        <View role="main" nativeID="main" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </View>
         <TabBar />
       </View>
     </SessionProvider>

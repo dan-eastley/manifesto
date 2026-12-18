@@ -6,7 +6,7 @@ test.describe("UC-05 Paths & Roots", { tag: "@UC-05" }, () => {
     await addNode(solo, { name: "Healthy Home" });
 
     // From the Horizon's detail: "+ add a Path" (unit months).
-    await u.button(t("node.addChild.strategy")).click();
+    await u.link(t("node.addChild.strategy")).click();
     await expect(u.heading(t("editor.newTitle", { term: "Path" }))).toBeVisible();
     await u.button(t("editor.addDetail")).click();
     await expect(solo.getByRole("slider", { name: t("fields.horizonValue.label") })).toHaveAttribute("aria-valuetext", /\d+ months?$/);
@@ -15,12 +15,12 @@ test.describe("UC-05 Paths & Roots", { tag: "@UC-05" }, () => {
     await expect(u.heading("Cook Together")).toBeVisible();
 
     // From the Path: "+ add a Root" (unit days).
-    await u.button(t("node.addChild.principle")).click();
+    await u.link(t("node.addChild.principle")).click();
     await expect(u.heading(t("editor.newTitle", { term: "Root" }))).toBeVisible();
     await u.field(t("fields.name.label")).fill("Phones Away at Dinner");
     await u.button(t("editor.save")).click();
     await expect(u.heading("Phones Away at Dinner")).toBeVisible();
-    await expect(u.button(t("node.addChild.principle"))).toHaveCount(0); // Roots have no children
+    await expect(u.link(t("node.addChild.principle"))).toHaveCount(0); // Roots have no children
 
     // The Tree nests them, and collapses/expands.
     await u.tab("manifesto").click();
@@ -36,7 +36,7 @@ test.describe("UC-05 Paths & Roots", { tag: "@UC-05" }, () => {
     await addNode(solo, { name: "Adventure" });
     await u.tab("manifesto").click();
     // Straight to the editor — no "what would you like to add?" step.
-    await u.button(t("tree.addPathA11y", { parent: "Adventure" })).click();
+    await u.link(t("tree.addPathA11y", { parent: "Adventure" })).click();
     await expect(u.heading(t("editor.newTitle", { term: "Path" }))).toBeVisible();
     await expect(solo.getByRole("link", { name: t("editor.parentCrumb", { term: "Horizon", name: "Adventure" }) })).toBeVisible();
     await u.field(t("fields.name.label")).fill("Monthly Day Trip");
@@ -51,7 +51,7 @@ test.describe("UC-05 Paths & Roots", { tag: "@UC-05" }, () => {
     const u = ui(solo);
     await addNode(solo, { name: "Adventure" });
     await u.tab("manifesto").click();
-    await u.button(t("tree.addHorizonA11y")).click();
+    await u.link(t("tree.addHorizonA11y")).click();
     await expect(u.heading(t("editor.newTitle", { term: "Horizon" }))).toBeVisible();
     await u.field(t("fields.name.label")).fill("Rest Well");
     await u.button(t("editor.saveAndAnother")).click();

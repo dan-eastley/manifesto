@@ -12,11 +12,11 @@ import type { MemberRef, NodeType } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { Icon, NODE_ICON } from "../components/icons";
-import { Body, Button, Card, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
-import { ShareBar, ShareSwatch, type ShareKind } from "../components/ShareBar";
+import { Body, Button, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
+import { ShareTable, type ShareColumn } from "../components/ShareTable";
 import { EmptyState, QueryState } from "../components/states";
 import { ownershipLabel, termOf, termsOf, timePhrase } from "../lib/copy";
-import { routes, useNav, useSearchParam } from "../platform/nav";
+import { routes, useLink, useSearchParam } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 import type { AppRouter } from "@/server/routers";
@@ -45,7 +45,7 @@ const flatten = (list: TNode[]): TNode[] => list.flatMap((n) => [n, ...flatten(n
 
 export function TreeScreen() {
   const trpc = useTRPC();
-  const nav = useNav();
+  const link = useLink();
   const s = useSession();
   const q = useQuery(trpc.manifesto.tree.queryOptions());
   const section = useSearchParam("section");
@@ -85,9 +85,8 @@ export function TreeScreen() {
             <View className="w-8" />
           )}
           <Pressable
-            role="link"
-            onPress={() => nav.push(routes.node(n.id))}
-            className={`min-h-[48px] flex-1 flex-row items-center ${dim ? "opacity-60" : ""}`}
+            {...link(routes.node(n.id))}
+            className={`min-h-[48px] flex-1 flex-row items-center rounded-xl hover:bg-paper ${dim ? "opacity-60" : ""}`}
           >
             <Icon name={NODE_ICON[n.type]} size={depth === 0 ? 24 : 16} />
             <View className="ml-2 flex-1">
@@ -104,12 +103,11 @@ export function TreeScreen() {
           </Pressable>
           {childType ? (
             <Pressable
-              role="button"
+              {...link(routes.newNode(childType, n.id))}
               aria-label={t(n.type === "strategy" ? "tree.addPathA11y" : "tree.addRootA11y", { parent: n.name })}
-              onPress={() => nav.push(routes.newNode(childType, n.id))}
-              className="h-12 w-12 items-center justify-center"
+              className="group h-12 w-12 items-center justify-center"
             >
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-sage-soft">
+              <View className="h-8 w-8 items-center justify-center rounded-full bg-sage-soft group-hover:bg-sage">
                 <Icon name="plus" size={16} />
               </View>
             </Pressable>
@@ -132,19 +130,14 @@ export function TreeScreen() {
               label={t("tree.add")}
               a11yLabel={t("tree.addHorizonA11y")}
               leadingCarat="plus"
-              onPress={() => nav.push(routes.newNode("strategy"))}
+              href={routes.newNode("strategy")}
             />
           ) : null
         }
       />
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {all.length === 0 ? (
-          <EmptyState
-            title={t("empty.treeTitle")}
-            body={t("empty.tree")}
-            cta={t("empty.treeCta")}
-            onCta={() => nav.push(routes.newNode("strategy"))}
-          />
+          <EmptyState title={t("empty.treeTitle")} body={t("empty.tree")} cta={t("empty.treeCta")} ctaHref={routes.newNode("strategy")} />
         ) : (
           <>
             <Segmented
@@ -168,6 +161,7 @@ export function TreeScreen() {
         id="manifesto-activity"
         persistKey="manifesto-activity"
         title={t("tree.activity")}
+        tagline={t("tree.activityTagline")}
         openNow={section === "activity"}
         tone="lime"
       >
@@ -183,11 +177,10 @@ const TYPES: NodeType[] = ["strategy", "principle", "guardrail"];
 function Harmony({ nodes }: { nodes: TNode[] }) {
   const s = useSession();
   // Together, then Personal broken down per member, each named (v1.3).
-  const cols: { key: string; kind: ShareKind; kicker: string; label: string; a11y: string; match: (n: TNode) => boolean }[] = [
+  const cols: (ShareColumn & { match: (n: TNode) => boolean })[] = [
     {
       key: "together",
       kind: "together",
-      kicker: "",
       label: t("tree.harmonyTogether"),
       a11y: t("tree.harmonyTogether"),
       match: (n) => n.ownership === "shared",
@@ -201,53 +194,21 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
       match: (n: TNode) => n.ownership === "individual" && (n.ownerRef === (m.memberRef as MemberRef) || !s.paired),
     })),
   ];
+  const count = (type: string, col: string) => {
+    const c = cols.find((x) => x.key === col)!;
+    return nodes.filter((n) => n.type === type && c.match(n)).length;
+  };
   return (
-    <Card title={t("tree.harmony")} tone="data">
-      <Small>{t("tree.harmonyTagline")}</Small>
-      <View className="mt-4">
-        <ShareBar parts={cols.map((c) => ({ key: c.key, kind: c.kind, count: nodes.filter(c.match).length }))} />
-      </View>
-      <View role="table" aria-label={t("tree.harmony")} className="mt-4">
-        <View role="row" className="flex-row items-end pb-2">
-          <View className="w-24" />
-          {cols.map((c) => (
-            <View key={c.key} role="columnheader" aria-label={c.a11y} className="mx-1 flex-1 items-center">
-              {c.kicker ? (
-                <Text numberOfLines={1} className="font-sans text-xs text-muted">
-                  {c.kicker}
-                </Text>
-              ) : null}
-              <View className="flex-row items-center">
-                <ShareSwatch kind={c.kind} />
-                <Text numberOfLines={1} className="ml-1 font-sans text-xs font-semibold text-ink">
-                  {c.label}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-        {TYPES.map((type) => (
-          <View key={type} role="row" className="h-12 flex-row items-center border-t border-sage">
-            <View role="rowheader" className="w-24 flex-row items-center">
-              <Icon name={NODE_ICON[type]} size={16} />
-              <Text className="ml-2 font-sans text-sm text-ink">{termsOf(type)}</Text>
-            </View>
-            {cols.map((c) => {
-              const count = nodes.filter((n) => n.type === type && c.match(n)).length;
-              return (
-                <View
-                  key={c.key}
-                  role="cell"
-                  aria-label={tx("tree.harmonyA11y", { count, term: count === 1 ? termOf(type) : termsOf(type), owner: c.a11y })}
-                  className="mx-1 flex-1 items-center"
-                >
-                  <Text className={`font-serif text-lg tabular-nums ${count === 0 ? "text-muted" : "text-ink"}`}>{count}</Text>
-                </View>
-              );
-            })}
-          </View>
-        ))}
-      </View>
-    </Card>
+    <ShareTable
+      title={t("tree.harmony")}
+      tagline={t("tree.harmonyTagline")}
+      rows={TYPES.map((type) => ({ key: type, icon: NODE_ICON[type], label: termsOf(type) }))}
+      cols={cols}
+      count={count}
+      cellA11y={(type, c, n) => {
+        const nt = type as NodeType;
+        return tx("tree.harmonyA11y", { count: n, term: n === 1 ? termOf(nt) : termsOf(nt), owner: c.a11y });
+      }}
+    />
   );
 }

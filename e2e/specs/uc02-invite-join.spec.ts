@@ -60,7 +60,7 @@ test.describe("UC-02 Invite & join", { tag: "@UC-02" }, () => {
     await signInFresh(page, "uc02regen");
     const code = await startManifesto(page, "Sam");
     await ui(page).tab("settings").click();
-    await page.getByRole("button", { name: t("settings.invite") }).click();
+    await page.getByRole("link", { name: t("settings.invite") }).click();
     await ui(page).button(t("invite.newCode")).click();
     await expect(page.getByText(t("invite.newCodeDone"))).toBeVisible();
     await expect(page.getByText(code, { exact: true })).toHaveCount(0);

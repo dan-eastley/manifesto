@@ -31,7 +31,7 @@ const srcOf = (a: Asset) => (typeof a === "string" ? a : a.src);
 export function Plant({ name, size = 40, className = "" }: { name: PlantName; size?: number; className?: string }) {
   return (
     <View aria-hidden className={className} style={{ width: size, height: size }}>
-      <Image source={{ uri: srcOf(PLANTS[name]) }} resizeMode="contain" style={{ width: size, height: size }} />
+      <Image alt="" source={{ uri: srcOf(PLANTS[name]) }} resizeMode="contain" style={{ width: size, height: size }} />
     </View>
   );
 }

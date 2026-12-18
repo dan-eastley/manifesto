@@ -17,7 +17,20 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
   );
 }
 
-export function EmptyState({ title, body, cta, onCta }: { title: string; body: string; cta?: string; onCta?: () => void }) {
+export function EmptyState({
+  title,
+  body,
+  cta,
+  onCta,
+  ctaHref,
+}: {
+  title: string;
+  body: string;
+  cta?: string;
+  onCta?: () => void;
+  /** Where the call to action goes, when it navigates. Prefer this to `onCta` for navigation. */
+  ctaHref?: string;
+}) {
   return (
     <View className="mt-6 items-center rounded-3xl bg-surface px-6 py-8">
       <View className="h-16 w-16 items-center justify-center rounded-full bg-sage-soft">
@@ -29,7 +42,7 @@ export function EmptyState({ title, body, cta, onCta }: { title: string; body: s
       <Body muted className="mt-2 text-center">
         {body}
       </Body>
-      {cta && onCta ? <Button className="mt-6" label={cta} leadingCarat="plus" onPress={onCta} /> : null}
+      {cta && (onCta || ctaHref) ? <Button className="mt-6" label={cta} leadingCarat="plus" href={ctaHref} onPress={onCta} /> : null}
     </View>
   );
 }

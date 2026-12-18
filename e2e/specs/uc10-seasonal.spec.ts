@@ -42,11 +42,11 @@ test.describe("UC-10 Seasonal, together", { tag: "@UC-10" }, () => {
     await expect(u.heading(t("prompts.title"))).toBeVisible();
 
     // A prompt's Open goes to the entry, where Edit is one tap away.
-    const open = u.button(t("prompts.open"));
+    const open = u.link(t("prompts.open"));
     if (await open.count()) {
       await open.first().click();
       await a.waitForURL(`**/manifesto/node/${horizon}`);
-      await expect(u.button(t("node.edit"))).toBeVisible();
+      await expect(u.link(t("node.edit"))).toBeVisible();
     } else {
       await expect(a.getByText(tx("prompts.none"))).toBeVisible();
     }

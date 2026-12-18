@@ -11,7 +11,7 @@ test.describe("UC-04 Personal Horizon", { tag: "@UC-04" }, () => {
 
     // B (the owner) edits it — and so could A: ownership never gates edits.
     await b.goto(`/manifesto/node/${id}`);
-    await ui(b).button(t("node.edit")).click();
+    await ui(b).link(t("node.edit")).click();
     await ui(b).field(t("fields.name.label")).fill("Run a Half Marathon");
     await ui(b).button(t("editor.save")).click();
     await expect(ui(b).heading("Run a Half Marathon")).toBeVisible();

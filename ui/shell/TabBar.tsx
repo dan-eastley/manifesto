@@ -7,7 +7,7 @@
 import { Pressable, Text, View } from "react-native";
 import { t } from "@/config/i18n";
 import { Icon, type IconName } from "../components/icons";
-import { routes, useNav, usePath } from "../platform/nav";
+import { routes, useLink, usePath } from "../platform/nav";
 import { C } from "@/ui/palette";
 
 const TABS: { href: string; icon: IconName; label: () => string }[] = [
@@ -19,7 +19,7 @@ const TABS: { href: string; icon: IconName; label: () => string }[] = [
 
 export function TabBar() {
   const path = usePath();
-  const nav = useNav();
+  const link = useLink();
   return (
     <View role="navigation" nativeID="tabbar" className="fixed bottom-0 left-0 right-0 z-10 border-t border-line bg-surface">
       <View className="h-[76px] w-full max-w-content flex-row items-center self-center px-2">
@@ -28,13 +28,12 @@ export function TabBar() {
           return (
             <Pressable
               key={tab.href}
-              role="link"
+              {...link(tab.href)}
               aria-current={on ? "page" : undefined}
               aria-label={tab.label()}
-              onPress={() => nav.push(tab.href)}
-              className="h-full flex-1 items-center justify-center"
+              className="group h-full flex-1 items-center justify-center"
             >
-              <View className={`h-10 w-10 items-center justify-center rounded-full ${on ? "bg-ink" : "bg-sage"}`}>
+              <View className={`h-10 w-10 items-center justify-center rounded-full ${on ? "bg-ink" : "bg-sage group-hover:bg-sage-deep"}`}>
                 <Icon name={tab.icon} size={24} color={on ? C.surface : C.ink} />
               </View>
               <Text className={`mt-1 font-sans text-xs font-semibold ${on ? "text-ink" : "text-muted"}`}>{tab.label()}</Text>
