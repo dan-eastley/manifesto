@@ -1,4 +1,5 @@
 import { ClerkProvider } from "@clerk/nextjs";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Figtree, Fraunces } from "next/font/google";
 import { t } from "@/config/i18n";
@@ -27,6 +28,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <html lang="en" className={`${serif.variable} ${sans.variable}`}>
         <body>
           <Providers>{children}</Providers>
+          {/* Vercel Web Analytics: cookie-free page views; only reports on Vercel deployments. */}
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>
