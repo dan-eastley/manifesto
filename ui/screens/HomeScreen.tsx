@@ -201,9 +201,9 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
         <View className="mt-4">
           <View role="list" aria-label={t("home.growingSummary")}>
             {shown.map((s) => (
-              <View key={s.key} role="listitem" className="min-h-[32px] flex-row items-center">
+              <View key={s.key} role="listitem" className="min-h-[24px] flex-row items-center">
                 <Swatch colour={voiceColour(s.key as Voice)} />
-                <Small className="ml-2 w-24 font-semibold text-paper">{label(s.key)}</Small>
+                <Small className="ml-2 w-20 font-semibold text-paper">{label(s.key)}</Small>
                 <Small className="flex-1">{position(s)}</Small>
               </View>
             ))}
@@ -225,4 +225,5 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
   );
 }
 
-const ORDER = ["together", "member_one", "member_two"];
+// People first, then Together: the same order as the "You're here" menu and the Harmony tables.
+const ORDER = ["member_one", "member_two", "together"];
