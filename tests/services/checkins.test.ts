@@ -217,7 +217,7 @@ describe("check-ins (§2.6–§2.12)", () => {
     expect(o.counts).toMatchObject({ strategy: 1, principle: 1, guardrail: 3, together: 3, personal: 2 });
     expect(o.paired).toBe(true);
     expect(o.overdue).toBe(true);
-    expect(o.checkin.ready).not.toBeNull();
+    expect(o.checkin.ready.length).toBeGreaterThan(0);
     expect(o.recent.length).toBe(5);
   });
 

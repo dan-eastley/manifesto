@@ -22,6 +22,8 @@ module.exports = {
         moss: { DEFAULT: p.moss, deep: p.mossDeep },
         sage: { DEFAULT: p.sage, soft: p.sageSoft, deep: p.sageDeep },
         olive: p.olive,
+        /** The pale green field in the landscape: activity sections (v1.5). */
+        lime: p.lime,
         earth: { DEFAULT: p.earth, soft: p.earthSoft },
       },
       fontFamily: {

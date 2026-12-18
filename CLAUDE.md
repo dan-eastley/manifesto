@@ -6,12 +6,13 @@
 
 The app is specified by the **Blueprint**. The Blueprint is the build spec: treat it as the source of truth for product behaviour, architecture, data model, screens, copy and scope.
 
-**Status:** MVP built to Blueprint v1.4 (v1.1 + the v1.2 UI/UX refresh + the v1.3 Check-In and look-and-feel round + the v1.4 icon and identity round) — see `README.md`, `DECISIONS.md` and `docs/ACCEPTANCE.md`.
+**Status:** MVP built to Blueprint v1.5 (v1.1 + the v1.2 UI/UX refresh + the v1.3 Check-In and look-and-feel round + the v1.4 icon and identity round + the v1.5 Home, wording and dialog round) — see `README.md`, `DECISIONS.md` and `docs/ACCEPTANCE.md`.
 
 ## The Blueprint
 
-Current version (loaded below): **`Blueprint.v1.4.md`** — a delta over `Blueprint.v1.3.md`, over `Blueprint.v1.2.md`, over `Blueprint.v1.1.md`; all four are loaded.
+Current version (loaded below): **`Blueprint.v1.5.md`** — a delta over `Blueprint.v1.4.md`, over `Blueprint.v1.3.md`, over `Blueprint.v1.2.md`, over `Blueprint.v1.1.md`; all five are loaded.
 
+@Blueprint.v1.5.md
 @Blueprint.v1.4.md
 @Blueprint.v1.3.md
 
@@ -23,7 +24,7 @@ Current version (loaded below): **`Blueprint.v1.4.md`** — a delta over `Bluepr
 
 v1.1 is a revision of `Blueprint.v1.0.md`, not a full rewrite. Resolve conflicts like this:
 
-0. **v1.4 wins** wherever it speaks (Lucide icons, the tree-deciduous mark, the sign-in tagline, plain tree connectors). **v1.3 wins** next, wherever it speaks (Check-In voice and history, one Horizon at a time, per-Check-In trend line, revised question options, landscape palette, Add to Home Screen). It is a delta over v1.2. **v1.2 wins** next, wherever it speaks (Orientation not Onboarding, three prompts not four, four tabs with Activity on the Manifesto page, the visual refresh). It is a delta: for anything it doesn't restate, read v1.1.
+0. **v1.5 wins** wherever it speaks (Home card format, activity names and colour, How/Why prompts, centred dialogs). **v1.4 wins** next, wherever it speaks (Lucide icons, the tree-deciduous mark, the sign-in tagline, plain tree connectors). **v1.3 wins** next, wherever it speaks (Check-In voice and history, one Horizon at a time, per-Check-In trend line, revised question options, landscape palette, Add to Home Screen). It is a delta over v1.2. **v1.2 wins** next, wherever it speaks (Orientation not Onboarding, three prompts not four, four tabs with Activity on the Manifesto page, the visual refresh). It is a delta: for anything it doesn't restate, read v1.1.
 1. **v1.1 wins over v1.0** wherever it speaks (renames, new sections, changed rules — e.g. "Remove" not "Delete", "You're here as" not "Editing as", soft delete, per-manifesto Rhythm, trend shape with no arrows).
 2. **Read v1.0 for content v1.1 inherits by reference:**
    - Appendix A — seed data **and the check-in question sets** (v1.0 §Appendix A, incl. "Check-in Question Sets")
@@ -39,6 +40,10 @@ v1.1 is a revision of `Blueprint.v1.0.md`, not a full rewrite. Resolve conflicts
 - **Respect MVP scope (§10).** Backlog items are "reserve, don't build" — model the data so they can be added later, but don't implement them.
 - **Don't invent answers to Appendix F open questions** (realtime provider, presence timeout, conflict UX, scoring examples, config content, final copy, trend spec). Raise them with the user, propose a default, and record the decision.
 - Acceptance criteria = the use cases in Appendix C (both versions, per the precedence above).
+
+### Branches and environments
+
+`feature/<name>` → PR into `develop` (preview deploy plus its own Neon branch) → release PR `develop` → `main` (production). Merge features with a squash, and releases with a merge commit. Never push to `main` or `develop` directly. The full map is in `docs/ENVIRONMENTS.md`.
 
 ### Changing the Blueprint
 

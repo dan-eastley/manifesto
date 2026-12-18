@@ -57,11 +57,14 @@ The hook is installed by `npm install` (`core.hooksPath=.githooks`). Bypass in a
 
 ## CI/CD
 
+Branches and environments are mapped in [`ENVIRONMENTS.md`](ENVIRONMENTS.md).
+
 ```
-push branch ─▶ pre-push hook (verify)
-open PR     ─▶ CI "checks" (format, lint, types, tests, build)  ─┐
-            ─▶ E2E (all use cases, throwaway Postgres)          ─┼─▶ merge to main ─▶ Vercel prod deploy ─▶ Smoke
-            ─▶ Vercel preview deploy ─▶ Smoke (with bypass)     ─┘
+push feature/x ─▶ pre-push hook (verify)
+PR → develop   ─▶ CI "checks" + E2E "e2e" + Vercel preview (own Neon branch) ─▶ Smoke
+merge          ─▶ develop deploy (manifesto-develop.vercel.app)              ─▶ Smoke
+PR develop → main ─▶ checks + e2e + release-source
+merge          ─▶ production deploy (manifesto-orcin.vercel.app)             ─▶ Smoke
 ```
 
 Repository settings this relies on:
@@ -71,6 +74,7 @@ Repository settings this relies on:
 | `CLERK_SECRET_KEY` | GitHub → Settings → Secrets → Actions | dev instance `sk_test_…` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | GitHub → Settings → Variables → Actions | dev instance `pk_test_…` |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | GitHub secret, from Vercel → Project → Settings → Deployment Protection → Protection Bypass for Automation | lets Smoke reach preview URLs |
-| Branch protection on `main` | GitHub → Settings → Branches | require PRs, and status checks `checks` and `e2e` |
+| Branch protection on `develop` | GitHub → Settings → Branches | require PRs, and status checks `checks` and `e2e` |
+| Branch protection on `main` | GitHub → Settings → Branches | require PRs, and status checks `checks`, `e2e` and `release-source` |
 
 Until the Clerk keys exist, the E2E workflow skips with a warning rather than failing.

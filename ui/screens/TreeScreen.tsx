@@ -164,7 +164,13 @@ export function TreeScreen() {
           </>
         )}
       </QueryState>
-      <Collapsible id="manifesto-activity" persistKey="manifesto-activity" title={t("tree.activity")} openNow={section === "activity"}>
+      <Collapsible
+        id="manifesto-activity"
+        persistKey="manifesto-activity"
+        title={t("tree.activity")}
+        openNow={section === "activity"}
+        tone="lime"
+      >
         <ActivityFeed />
       </Collapsible>
     </Page>
@@ -173,7 +179,7 @@ export function TreeScreen() {
 
 const TYPES: NodeType[] = ["strategy", "principle", "guardrail"];
 
-/** "Manifesto Harmony": per layer, how many are Together and how many are each person's own. */
+/** "Our Manifesto harmony": per layer, how many are Together and how many are each person's own. */
 function Harmony({ nodes }: { nodes: TNode[] }) {
   const s = useSession();
   // Together, then Personal broken down per member, each named (v1.3).
@@ -196,7 +202,7 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
     })),
   ];
   return (
-    <Card title={t("tree.harmony")}>
+    <Card title={t("tree.harmony")} tone="data">
       <Small>{t("tree.harmonyTagline")}</Small>
       <View className="mt-4">
         <ShareBar parts={cols.map((c) => ({ key: c.key, kind: c.kind, count: nodes.filter(c.match).length }))} />
@@ -221,7 +227,7 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
           ))}
         </View>
         {TYPES.map((type) => (
-          <View key={type} role="row" className="h-12 flex-row items-center border-t border-line">
+          <View key={type} role="row" className="h-12 flex-row items-center border-t border-sage">
             <View role="rowheader" className="w-24 flex-row items-center">
               <Icon name={NODE_ICON[type]} size={16} />
               <Text className="ml-2 font-sans text-sm text-ink">{termsOf(type)}</Text>

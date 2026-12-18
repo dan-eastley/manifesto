@@ -1,7 +1,7 @@
 "use client";
 /**
  * Sticky full-width top bar on every screen (a quiet surface band, like the tab bar): logo mark + Manifesto name (one line, ellipsis) +
- * "You're here as…" (two members only, UC-06). Never reads "Editing as"; switching
+ * "You're here as…" (two members only, UC-06); "You're here: Together" when it's both of you. Never reads "Editing as"; switching
  * never changes the login.
  */
 import { useState } from "react";
@@ -32,7 +32,10 @@ export function AuthorSwitch() {
         onPress={() => setOpen(true)}
         className="ml-2 min-h-[40px] flex-row items-center rounded-full bg-paper px-4"
       >
-        <Text className="font-sans text-xs text-muted">{t("activeAuthor.label")}: </Text>
+        {/* "You're here as Dan", but simply "You're here: Together" (v1.5). */}
+        <Text className="font-sans text-xs text-muted">
+          {s.activeAuthor === "together" ? t("activeAuthor.labelTogether") : t("activeAuthor.label")}:{" "}
+        </Text>
         <Text className="font-sans text-xs font-semibold text-ink">{current}</Text>
         <View className="ml-1">
           <Icon name="chevronDown" size={16} />

@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { LIMITS, displayNameSchema, manifestoNameSchema } from "@/config/validation";
-import { Body, Button, ButtonRow, Card, Divider, Page, PageTitle, RadioGroup, RowLink, Small, TextField } from "../components/primitives";
+import { Body, Button, ButtonRow, Card, Divider, Page, PageTitle, RadioGroup, RowLink, TextField } from "../components/primitives";
 import { Icon } from "../components/icons";
 import { Tutorial } from "../components/Tutorial";
 import { Sheet } from "../components/Sheet";
@@ -121,7 +121,6 @@ export function SettingsScreen() {
             icon: <Icon name="rhythm" size={24} />,
           }))}
         />
-        <Small className="mt-2">{t("settings.futureOnlyNote")}</Small>
       </Card>
 
       <Card>

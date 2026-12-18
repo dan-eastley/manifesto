@@ -16,13 +16,14 @@ export async function overview(scope: Scope, timeZone: string) {
     listActivity(scope, { limit: 5 }),
     recentScored(scope),
   ]);
-  const ready = levels.find((l) => l.available && l.ready) ?? null;
+  /** Every level that's ready now, in rhythm order (Reflection, Retrospective, Seasonal). */
+  const ready = levels.filter((l) => l.available && l.ready).map((l) => l.level);
   const upcoming = levels.filter((l) => l.available && !l.ready).sort((a, b) => (a.daysUntil ?? 0) - (b.daysUntil ?? 0))[0] ?? null;
   return {
     paired,
     counts,
     trends: scored.length ? buildTrends(scored, scope.now(), paired) : [],
-    checkin: { ready: ready?.level ?? null, upcoming: upcoming ? { level: upcoming.level, daysUntil: upcoming.daysUntil } : null },
+    checkin: { ready, upcoming: upcoming ? { level: upcoming.level, daysUntil: upcoming.daysUntil } : null },
     /** Shown only on app open, never as pressure (§2.11, UC-19). */
     overdue: levels.some((l) => l.available && l.overdue),
     recent: recent.items,

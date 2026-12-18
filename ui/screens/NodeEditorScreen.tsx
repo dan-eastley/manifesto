@@ -276,12 +276,12 @@ function Editor({
         ]}
       />
       {form.ownership === "individual" && s.paired ? (
+        // Stacked one per row, so it holds more than two people later (v1.5).
         <RadioGroup
-          layout="row"
           label={t("fields.whose.label")}
           value={form.ownerRef ?? defaultOwner}
           onChange={(v) => set("ownerRef", v)}
-          options={s.members.map((m) => ({ value: m.memberRef, label: m.displayName, icon: <Icon name="sprouting" size={24} /> }))}
+          options={s.members.map((m) => ({ value: m.memberRef, label: m.displayName, icon: <Icon name="person" size={24} /> }))}
         />
       ) : null}
 
