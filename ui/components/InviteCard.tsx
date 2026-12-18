@@ -1,5 +1,9 @@
 "use client";
-/** B10 Invite card — code + QR (same token), single-use, 5 days, regenerable. */
+/**
+ * B10 Invite card — code + QR (same token), single-use, 5 days, regenerable.
+ * "full" (Settings, Orientation) shows everything; "compact" (Home, R14) leads with the code and
+ * keeps the QR one tap away, so the card doesn't take over the page.
+ */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Image, Text, View } from "react-native";
@@ -11,13 +15,22 @@ import { QueryState } from "./states";
 import { shortDate } from "../lib/copy";
 import { useToast } from "./Toast";
 
-export function InviteCard({ members, title }: { members?: { displayName: string }[]; title?: string }) {
+export function InviteCard({
+  members,
+  title,
+  layout = "full",
+}: {
+  members?: { displayName: string }[];
+  title?: string;
+  layout?: "full" | "compact";
+}) {
   const trpc = useTRPC();
   const qc = useQueryClient();
   const toast = useToast();
   const online = useOnline();
   const q = useQuery(trpc.invite.current.queryOptions());
   const [copied, setCopied] = useState(false);
+  const [qrOpen, setQrOpen] = useState(layout === "full");
   const regen = useMutation(
     trpc.invite.regenerate.mutationOptions({
       onSuccess: async () => {
@@ -49,12 +62,14 @@ export function InviteCard({ members, title }: { members?: { displayName: string
             <Body muted className="text-center">
               {t("invite.body")}
             </Body>
-            <Image
-              source={{ uri: invite.qr }}
-              alt={t("invite.qrA11y", { code: invite.code })}
-              accessibilityLabel={t("invite.qrA11y", { code: invite.code })}
-              style={{ width: 200, height: 200, marginTop: 12 }}
-            />
+            {qrOpen ? (
+              <Image
+                source={{ uri: invite.qr }}
+                alt={t("invite.qrA11y", { code: invite.code })}
+                accessibilityLabel={t("invite.qrA11y", { code: invite.code })}
+                style={{ width: 200, height: 200, marginTop: 12 }}
+              />
+            ) : null}
             <Small className="mt-3">{t("invite.code")}</Small>
             <Text selectable className="font-serif text-3xl tracking-widest text-ink">
               {invite.code}
@@ -64,14 +79,23 @@ export function InviteCard({ members, title }: { members?: { displayName: string
               <Button variant="secondary" label={copied ? t("invite.copied") : t("invite.copy")} onPress={copy} className="mr-2" />
               <Button variant="secondary" label={t("invite.share")} carat="arrow" onPress={share} />
             </View>
-            <Button
-              className="mt-2"
-              variant="ghost"
-              label={t("invite.newCode")}
-              busy={regen.isPending}
-              disabled={!online}
-              onPress={() => regen.mutate()}
-            />
+            {layout === "compact" ? (
+              <Button
+                className="mt-2"
+                variant="ghost"
+                label={qrOpen ? t("invite.hideQr") : t("invite.showQr")}
+                onPress={() => setQrOpen((v) => !v)}
+              />
+            ) : (
+              <Button
+                className="mt-2"
+                variant="ghost"
+                label={t("invite.newCode")}
+                busy={regen.isPending}
+                disabled={!online}
+                onPress={() => regen.mutate()}
+              />
+            )}
           </View>
         ) : (
           <View>

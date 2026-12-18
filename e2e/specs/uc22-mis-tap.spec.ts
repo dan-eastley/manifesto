@@ -8,16 +8,16 @@ test.describe("UC-22 Mis-tap", { tag: "@UC-22" }, () => {
 
     await beginCheckin(solo, "reflection");
     await growth(solo, "perishing").first().click(); // oops
-    await expect(solo.getByText(t("checkins.progress", { current: 2, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 2, total: 2 }))).toBeVisible();
 
     await u.button(t("checkins.undo")).click();
-    await expect(solo.getByText(t("checkins.progress", { current: 1, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 1, total: 2 }))).toBeVisible();
     await expect(growth(solo, "perishing").first()).toHaveAttribute("aria-checked", "false");
 
     await growth(solo, "growing").first().click();
-    await expect(solo.getByText(t("checkins.progress", { current: 2, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 2, total: 2 }))).toBeVisible();
     await u.button(t("checkins.backOne")).click();
-    await expect(solo.getByText(t("checkins.progress", { current: 1, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 1, total: 2 }))).toBeVisible();
     await expect(growth(solo, "growing").first()).toHaveAttribute("aria-checked", "true");
   });
 

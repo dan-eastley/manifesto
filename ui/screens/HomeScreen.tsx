@@ -61,8 +61,9 @@ export function HomeScreen() {
               body={t("home.firstRunBody")}
               cta={t("home.firstHorizon")}
               ctaHref={routes.newNode("strategy")}
+              ctaKind="add"
             />
-            {!s.paired ? <InviteCard title={t("invite.title")} /> : null}
+            {!s.paired ? <InviteCard title={t("invite.title")} layout="compact" /> : null}
           </>
         ) : d ? (
           <>
@@ -109,7 +110,7 @@ export function HomeScreen() {
                   <Body className="text-moss-deep">{t("home.inviteBody")}</Body>
                   <Carat name={inviteOpen ? "chevronUp" : "arrow"} />
                 </Pressable>
-                {inviteOpen ? <InviteCard /> : null}
+                {inviteOpen ? <InviteCard layout="compact" /> : null}
               </Card>
             ) : null}
 
@@ -138,7 +139,12 @@ export function HomeScreen() {
               {/* Begin starts the most frequent one; the rest wait their turn on the Check-Ins tab. */}
               <CardAction>
                 {d.checkin.ready[0] ? (
-                  <Button className="mr-2" label={t("home.begin")} carat="arrow" href={routes.checkin(d.checkin.ready[0])} />
+                  <Button
+                    className="mr-2"
+                    label={t("home.beginLevel", { level: levelName(d.checkin.ready[0]) })}
+                    carat="arrow"
+                    href={routes.checkin(d.checkin.ready[0])}
+                  />
                 ) : null}
                 <Button
                   variant="secondary"
@@ -208,17 +214,20 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
               </View>
             ))}
           </View>
-          {shown.map((s) => (
-            <View key={s.key} className="mt-4 border-t border-night-line pt-4">
-              <View className="flex-row items-center">
-                <Swatch colour={voiceColour(s.key as Voice)} />
-                <Small className="ml-2">{label(s.key)}</Small>
+          {/* Only voices with Check-Ins get a graph; the summary above still names everyone (R5). */}
+          {shown
+            .filter((s) => s.shape.length > 0)
+            .map((s) => (
+              <View key={s.key} className="mt-4 border-t border-night-line pt-4">
+                <View className="flex-row items-center">
+                  <Swatch colour={voiceColour(s.key as Voice)} />
+                  <Small className="ml-2">{label(s.key)}</Small>
+                </View>
+                <View className="ml-4 mt-2">
+                  <Sparkline shape={s.shape} colour={voiceColour(s.key as Voice)} a11yLabel={`${label(s.key)}: ${position(s)}`} />
+                </View>
               </View>
-              <View className="ml-4 mt-2">
-                <Sparkline shape={s.shape} colour={voiceColour(s.key as Voice)} a11yLabel={`${label(s.key)}: ${position(s)}`} />
-              </View>
-            </View>
-          ))}
+            ))}
         </View>
       }
     />

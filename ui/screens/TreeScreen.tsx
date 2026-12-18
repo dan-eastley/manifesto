@@ -11,7 +11,7 @@ import { Pressable, Text, View } from "react-native";
 import type { MemberRef, NodeType } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { ActivityFeed } from "../components/ActivityFeed";
-import { Icon, NODE_ICON } from "../components/icons";
+import { Carat, Icon, NODE_ICON } from "../components/icons";
 import { ActivitySection, Body, Button, Page, PageTitle, Segmented, Small } from "../components/primitives";
 import { ShareTable, type ShareColumn } from "../components/ShareTable";
 import { voiceColour } from "../components/series";
@@ -101,6 +101,12 @@ export function TreeScreen() {
                 <Small>{`${ownershipLabel(s.members, n.ownership, n.ownerRef, s.paired)} · ${timePhrase(n.type, n.horizonValue)}`}</Small>
               ) : null}
             </View>
+            {/* Roots have nothing to add beneath them: an arrow in the add column says the row opens (R17). */}
+            {childType ? null : (
+              <View aria-hidden className="w-12 items-center justify-center">
+                <Carat name="arrow" />
+              </View>
+            )}
           </Pressable>
           {childType ? (
             <Pressable
@@ -138,7 +144,13 @@ export function TreeScreen() {
       />
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {all.length === 0 ? (
-          <EmptyState title={t("empty.treeTitle")} body={t("empty.tree")} cta={t("empty.treeCta")} ctaHref={routes.newNode("strategy")} />
+          <EmptyState
+            title={t("empty.treeTitle")}
+            body={t("empty.tree")}
+            cta={t("empty.treeCta")}
+            ctaHref={routes.newNode("strategy")}
+            ctaKind="add"
+          />
         ) : (
           <>
             <Segmented

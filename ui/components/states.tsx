@@ -23,6 +23,7 @@ export function EmptyState({
   cta,
   onCta,
   ctaHref,
+  ctaKind = "go",
 }: {
   title: string;
   body: string;
@@ -30,6 +31,8 @@ export function EmptyState({
   onCta?: () => void;
   /** Where the call to action goes, when it navigates. Prefer this to `onCta` for navigation. */
   ctaHref?: string;
+  /** "add" plants something new (leading +); "go" takes you somewhere (trailing arrow). */
+  ctaKind?: "add" | "go";
 }) {
   return (
     <View className="mt-6 items-center rounded-3xl bg-surface px-6 py-8">
@@ -42,7 +45,16 @@ export function EmptyState({
       <Body muted className="mt-2 text-center">
         {body}
       </Body>
-      {cta && (onCta || ctaHref) ? <Button className="mt-6" label={cta} leadingCarat="plus" href={ctaHref} onPress={onCta} /> : null}
+      {cta && (onCta || ctaHref) ? (
+        <Button
+          className="mt-6"
+          label={cta}
+          leadingCarat={ctaKind === "add" ? "plus" : undefined}
+          carat={ctaKind === "go" ? "arrow" : undefined}
+          href={ctaHref}
+          onPress={onCta}
+        />
+      ) : null}
     </View>
   );
 }

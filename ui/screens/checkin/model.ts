@@ -11,7 +11,7 @@ export type Entry = { growth?: number; answers: Record<string, string> };
 export type Draft = { step: number; entries: Record<string, Entry> };
 export type Step = { item: number; kind: "growth" | "retro" | "question" | "between"; question?: string };
 
-export const draftKey = (manifestoId: string, level: Level, author: string) => `checkin:${manifestoId}:${level}:${author}`;
+export { draftKey } from "../../lib/drafts";
 
 export function buildSteps(level: Level, data: SessionData): Step[] {
   return data.items.flatMap((_, i): Step[] => {

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import type { NodeType } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { Carat, Icon, NODE_ICON } from "../components/icons";
 import { Body, Breadcrumb, Button, ActivitySection, Card, Heading, Small, toBullets } from "../components/primitives";
@@ -166,7 +167,7 @@ export function NodeDetailScreen() {
       {d ? (
         <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("remove.confirm", { term })}>
           <Body className="mt-2">{t("remove.body")}</Body>
-          {d.descendantCount ? <Body className="mt-2">{t("remove.cascadeNote", { count: d.descendantCount })}</Body> : null}
+          {d.descendantCount ? <Body className="mt-2">{cascadeNote(d.node.type, d.descendantCount)}</Body> : null}
           <Small className="mt-2">{t("remove.keepNote")}</Small>
           <View className="mt-6 flex-row">
             <Button
@@ -192,4 +193,12 @@ export function NodeDetailScreen() {
       ) : null}
     </View>
   );
+}
+
+/** "The 3 Paths and Roots beneath it go too" / "The Root beneath it goes too" (R6). */
+function cascadeNote(type: NodeType, count: number) {
+  const kind = type === "strategy" ? "strategy" : "principle";
+  return count === 1
+    ? t("remove.cascadeNoteOne", { what: tx(`remove.cascadeWhat.${kind}One`) })
+    : t("remove.cascadeNote", { count, what: tx(`remove.cascadeWhat.${kind}`) });
 }

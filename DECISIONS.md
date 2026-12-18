@@ -162,3 +162,24 @@ These are the calls made where the Blueprint (v1.2 over v1.1, plus v1.0 by refer
 | D-15 | Home summary | Summary rows are 24px tall (was 32px), with an 80px name column (was 96px). | Asked for: condense the names. | `HomeScreen` |
 | D-16 | Node Activity | Horizon, Path and Root pages use `ActivitySection`: a rule above, lime field. | Asked for: the same Activity branding everywhere. | `ui/screens/NodeDetailScreen.tsx` |
 | D-17 | Sign out | Removed from Settings. Paired: a ghost button at the foot of the *Who's here* sheet, below a rule. Solo: the header pill (same style) is Sign out. Both return to /welcome. | Asked for. Sign out stays one tap away when there is no menu. | `ui/shell/Header.tsx` |
+
+## UX review round (R1–R18)
+
+From `docs/UX-REVIEW.md`, measured against `docs/USE-CASES.md`. Refinements only; no new features.
+
+| # | Topic | Decision | Why | Where |
+|---|---|---|---|---|
+| U-1 | Check-In progress | The header counts items ("Horizon 1 of 2", "Root 3 of 7"), not screens. A Seasonal's dots cover only the Horizon in hand and start afresh after each pause. | "1/22" for two Horizons felt endless (R1). | `CheckinFlowScreen`, `checkin/ItemStep.tsx` |
+| U-2 | One main button | Next and Finish are one full-width primary button in the same place at every level, with Back, Undo and Skip as quiet buttons below. When it's waiting, a muted line says why (choose how it's growing; offline). Reflection still moves on by itself until the last Root. | Buttons moved between levels and sat silently disabled (R2). | `checkin/ItemStep.tsx` |
+| U-3 | Home Begin | The Home Check-Ins card says "Begin Retrospective" (the first ready level), not "Begin". | Say what starts (R3). | `HomeScreen` |
+| U-4 | Summary header | The after-Check-In summary uses the standard page title: "Worth talking about". | Match every other page (R4). | `checkin/Summary.tsx` |
+| U-5 | Graphs with no data | Home draws a graph only for voices with Check-Ins (the summary still names everyone). One Check-In is a lone dot, not a flat line. | A flat line implied a trend that wasn't there (R5). | `HomeScreen`, `Sparkline.tsx` |
+| U-6 | Copy | Remove: "Nothing is lost. Its story stays in your Manifesto Activity" and a counted cascade note ("The 2 Paths and Roots beneath it go too"). Activity filter "Us" is "Together"; the in-section subtitle is gone. Clearer *Who's here* and *Just me* descriptions. The time slider asks "How far ahead?", "For how long?" or "How often?" by layer. | Plainer, and no promise of a restore that doesn't exist (R6–R10). | `config/locale/en.ts` |
+| U-7 | Empty-state actions | `EmptyState` actions are "go" (trailing arrow, default) or "add" (leading plus). Only planting the first Horizon is "add". | A plus on "Go to your Manifesto" suggested it would create something (R11). | `ui/components/states.tsx` |
+| U-8 | Toast position | Toasts sit just below the header. | They covered the page title on phones (R12). | `ui/components/Toast.tsx` |
+| U-9 | Start icon | "Start a new Manifesto" uses the sprout, not sparkles. | Sparkles read as decoration (R13). | `ui/components/icons.tsx` |
+| U-10 | Home invite | Home's invite card is compact: code, Copy and Share, with the QR behind "Show QR code". The full card (QR and New code) stays in Settings and Orientation. | The QR took over Home (R14). | `InviteCard` (`layout`), `HomeScreen` |
+| U-11 | Paired invite page | Lists both people with their colour dots and a "Back to Settings" button. | A dead end once paired (R15). | `InviteScreen` |
+| U-12 | Rhythm options | No icon on each option, so descriptions use the full width. | The same calendar four times said nothing (R16). | `SettingsScreen` |
+| U-13 | Root rows | Roots show a trailing arrow in the add column. | Rows without a + didn't look tappable (R17). | `TreeScreen` |
+| U-14 | Drafts on sign out | Signing out clears this device's Check-In drafts. | A shared device shouldn't hand half-answered Check-Ins to the next person (R18). | `ui/lib/drafts.ts`, `ui/shell/Header.tsx` |
