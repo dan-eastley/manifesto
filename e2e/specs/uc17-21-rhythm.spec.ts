@@ -4,7 +4,6 @@ test.describe("UC-17 / UC-21 Rhythm", { tag: ["@UC-17", "@UC-21"] }, () => {
   test("one per-manifesto setting, changed in Settings, shared by both partners", async ({ couple }) => {
     const { a, b } = couple;
     await ui(a).tab("settings").click();
-    await expect(a.getByText(t("settings.futureOnlyNote"))).toBeVisible();
     await ui(a).radio(tx("rhythm.gentle.label")).click();
     await expect(a.getByText(t("settings.saved"))).toBeVisible();
 

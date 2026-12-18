@@ -106,7 +106,7 @@ function History() {
   const q = useInfiniteQuery(trpc.checkin.history.infiniteQueryOptions({}, { getNextPageParam: (p) => p.nextCursor ?? undefined }));
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
-    <Collapsible persistKey="checkin-history" title={t("checkins.history.title")} plant="checkins">
+    <Collapsible persistKey="checkin-history" title={t("checkins.history.title")} plant="checkins" tone="lime">
       <Small>{t("checkins.history.subtitle")}</Small>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={3}>
         {items.length === 0 ? (

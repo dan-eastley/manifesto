@@ -9,11 +9,44 @@ import { t, tx } from "@/config/i18n";
 import { Icon, type IconName } from "./icons";
 import { Button, ButtonRow } from "./primitives";
 
-const SLIDES: { key: string; icon: IconName }[] = [
-  { key: "horizons", icon: "horizon" },
-  { key: "paths", icon: "path" },
-  { key: "roots", icon: "root" },
-  { key: "checkins", icon: "checkins" },
+/** Each slide: one sentence, then three statements with an icon each, like the welcome page (v1.5). */
+const SLIDES: { key: string; icon: IconName; points: [string, IconName][] }[] = [
+  {
+    key: "horizons",
+    icon: "horizon",
+    points: [
+      ["years", "years"],
+      ["together", "together"],
+      ["personal", "person"],
+    ],
+  },
+  {
+    key: "paths",
+    icon: "path",
+    points: [
+      ["months", "retrospective"],
+      ["horizon", "horizon"],
+      ["several", "path"],
+    ],
+  },
+  {
+    key: "roots",
+    icon: "root",
+    points: [
+      ["small", "root"],
+      ["grounded", "repeat"],
+      ["tap", "reflection"],
+    ],
+  },
+  {
+    key: "checkins",
+    icon: "checkins",
+    points: [
+      ["reflection", "reflection"],
+      ["retrospective", "retrospective"],
+      ["seasonal", "seasonal"],
+    ],
+  },
 ];
 
 export function Tutorial({ onDone }: { onDone: () => void }) {
@@ -69,7 +102,17 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
               <Text role="heading" aria-level={1} className="mt-6 font-serif text-3xl text-ink">
                 {tx(`tutorial.slides.${slide.key}.title`)}
               </Text>
-              <Text className="mt-4 text-center font-sans text-base text-muted">{tx(`tutorial.slides.${slide.key}.body`)}</Text>
+              <Text className="mt-4 text-center font-sans text-base text-ink">{tx(`tutorial.slides.${slide.key}.body`)}</Text>
+              <View role="list" className="mt-4 w-full">
+                {slide.points.map(([point, icon]) => (
+                  <View key={point} role="listitem" className="mt-3 flex-row items-start">
+                    <View className="mr-3 mt-0.5">
+                      <Icon name={icon} size={20} />
+                    </View>
+                    <Text className="flex-1 font-sans text-base text-ink">{tx(`tutorial.slides.${slide.key}.points.${point}`)}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
           ))}
         </ScrollView>

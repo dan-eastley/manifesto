@@ -8,7 +8,18 @@
  * sentence-case buttons, small olive "carats", and an 8px spacing grid
  * (spacing classes are even steps: 2 = 8px, 4 = 16px, 6 = 24px…).
  */
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import {
+  createContext,
+  forwardRef,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from "react";
 
 import { Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
 import { Carat, Icon, type IconName } from "./icons";
@@ -59,17 +70,27 @@ export function PageTitle({ title, tagline, right }: { title: string; tagline?: 
   );
 }
 
+/**
+ * True inside a tinted surface (the lime activity sections). Muted text there would miss 4.5:1,
+ * so secondary text steps up to the deep moss instead.
+ */
+const OnTint = createContext(false);
+function useMutedClass() {
+  return useContext(OnTint) ? "text-moss-deep" : "text-muted";
+}
+
 export function Body({ children, muted, className = "" }: { children: ReactNode; muted?: boolean; className?: string }) {
-  return <Text className={`font-sans text-base ${muted ? "text-muted" : "text-ink"} ${className}`}>{children}</Text>;
+  const mutedClass = useMutedClass();
+  return <Text className={`font-sans text-base ${muted ? mutedClass : "text-ink"} ${className}`}>{children}</Text>;
 }
 
 export function Small({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <Text className={`font-sans text-sm text-muted ${className}`}>{children}</Text>;
+  return <Text className={`font-sans text-sm ${useMutedClass()} ${className}`}>{children}</Text>;
 }
 
 /** Section label: small caps above grouped content. */
 export function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <Text className={`font-sans text-xs font-semibold text-muted ${className}`}>{children}</Text>;
+  return <Text className={`font-sans text-xs font-semibold ${useMutedClass()} ${className}`}>{children}</Text>;
 }
 
 /** A cream card. `plant` adds a small illustration, aligned left, beside the title and content. */
@@ -79,6 +100,7 @@ export function Card({
   className = "",
   plant,
   footer,
+  tone = "surface",
 }: {
   title?: string;
   children: ReactNode;
@@ -86,6 +108,8 @@ export function Card({
   plant?: PlantName;
   /** Full-width content under the plant row (e.g. a chart that needs the card's whole width). */
   footer?: ReactNode;
+  /** "data": the two chart cards (How we're growing, Our Manifesto harmony) share one soft sage (v1.5). */
+  tone?: "surface" | "data";
 }) {
   const body = (
     <>
@@ -98,7 +122,7 @@ export function Card({
     </>
   );
   return (
-    <View className={`mt-4 rounded-3xl bg-surface p-4 ${className}`}>
+    <View className={`mt-4 rounded-3xl p-4 ${tone === "data" ? "bg-sage-soft" : "bg-surface"} ${className}`}>
       {plant ? (
         <View className="flex-row items-start">
           <Plant name={plant} size={48} className="mr-4" />
@@ -545,6 +569,7 @@ export function Collapsible({
   persistKey,
   id,
   plant,
+  tone = "surface",
 }: {
   title: string;
   children: ReactNode;
@@ -553,13 +578,15 @@ export function Collapsible({
   persistKey: string;
   id?: string;
   plant?: PlantName;
+  /** "lime": the activity sections (Recent, Manifesto and Check-In Activity) share the landscape's pale green. */
+  tone?: "surface" | "lime";
 }) {
   const [open, setOpen] = usePersistentState(`collapsible:${persistKey}`, defaultOpen);
   useEffect(() => {
     if (openNow) setOpen(true);
   }, [openNow, setOpen]);
   return (
-    <View nativeID={id} className="mt-4 rounded-3xl bg-surface px-4">
+    <View nativeID={id} className={`mt-4 rounded-3xl px-4 ${tone === "lime" ? "bg-lime" : "bg-surface"}`}>
       <Pressable
         role="button"
         aria-expanded={open}
@@ -575,7 +602,11 @@ export function Collapsible({
         </View>
         <Icon name={open ? "chevronUp" : "chevronDown"} size={16} />
       </Pressable>
-      {open ? <View className="pb-4">{children}</View> : null}
+      {open ? (
+        <OnTint.Provider value={tone !== "surface"}>
+          <View className="pb-4">{children}</View>
+        </OnTint.Provider>
+      ) : null}
     </View>
   );
 }

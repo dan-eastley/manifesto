@@ -3,15 +3,17 @@
  * B3 Home: populated · solo · first-run. Trend SHAPE only; overdue is a calm line, on app-open only.
  * v1.3: plant accents on the cards; the trend is one point per Check-In; "Recently" is collapsible
  * and shares the Manifesto Activity row format; the invite toggle remembers its state.
+ * v1.5: taller cards, icon-led lines with the action on its own row at the bottom; one row per
+ * ready Check-In; "Recent Activity" in the landscape's pale green.
  */
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePersistentState } from "../lib/persist";
 import { Pressable, View } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
 import { ActivityRow } from "../components/ActivityFeed";
-import { Carat, Icon, LEVEL_ICON } from "../components/icons";
+import { Carat, Icon, LEVEL_ICON, NODE_ICON, type IconName } from "../components/icons";
 import { Body, Button, Card, Collapsible, Page, PageTitle, Small } from "../components/primitives";
 import { Sparkline } from "../components/Sparkline";
 import { EmptyState, QueryState } from "../components/states";
@@ -74,16 +76,14 @@ export function HomeScreen() {
             />
 
             <Card title={t("home.yourManifesto")} plant="manifesto">
-              <View className="flex-row items-center justify-between">
-                <Body className="mr-3 flex-1">
-                  {t("home.counts", {
-                    h: count(d.counts.strategy, "strategy"),
-                    p: count(d.counts.principle, "principle"),
-                    r: count(d.counts.guardrail, "guardrail"),
-                  })}
-                </Body>
-                <Button variant="secondary" label={t("home.open")} carat="arrow" onPress={() => nav.push(routes.manifesto)} />
+              <View role="list">
+                {TYPES.map((type) => (
+                  <IconLine key={type} icon={NODE_ICON[type]} text={count(d.counts[type], type)} />
+                ))}
               </View>
+              <CardAction>
+                <Button variant="secondary" label={t("home.open")} carat="arrow" onPress={() => nav.push(routes.manifesto)} />
+              </CardAction>
             </Card>
 
             {!s.paired ? (
@@ -104,20 +104,24 @@ export function HomeScreen() {
             {d.trends.length ? (
               <GrowingCard trends={d.trends} label={seriesLabel} />
             ) : (
-              <Card title={t("home.growingTitle")} plant="growing">
+              <Card title={t("home.growingTitle")} plant="growing" tone="data">
                 <Body muted>{t("home.growingEmpty")}</Body>
               </Card>
             )}
 
             <Card title={t("home.checkinsTitle")} plant="checkins">
-              {d.checkin.ready ? (
-                <View className="flex-row items-center">
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-sage-soft">
-                    <Icon name={LEVEL_ICON[d.checkin.ready]} />
+              {d.checkin.ready[0] ? (
+                <>
+                  <View role="list">
+                    {d.checkin.ready.map((level) => (
+                      <IconLine key={level} icon={LEVEL_ICON[level]} text={t("home.ready", { level: levelName(level) })} />
+                    ))}
                   </View>
-                  <Body className="ml-4 flex-1">{t("home.ready", { level: levelName(d.checkin.ready) })}</Body>
-                  <Button label={t("home.begin")} carat="arrow" onPress={() => nav.push(routes.checkin(d.checkin.ready!))} />
-                </View>
+                  {/* Begin starts the most frequent one; the rest wait their turn on the Check-Ins tab. */}
+                  <CardAction>
+                    <Button label={t("home.begin")} carat="arrow" onPress={() => nav.push(routes.checkin(d.checkin.ready[0]!))} />
+                  </CardAction>
+                </>
               ) : d.checkin.upcoming ? (
                 <Body muted>
                   {t("home.allTended", { level: levelName(d.checkin.upcoming.level), when: whenPhrase(d.checkin.upcoming.daysUntil) })}
@@ -128,7 +132,7 @@ export function HomeScreen() {
             </Card>
 
             {d.recent.length ? (
-              <Collapsible persistKey="home-recently" defaultOpen title={t("home.recently")}>
+              <Collapsible persistKey="home-recently" defaultOpen title={t("home.recently")} tone="lime">
                 {d.recent.map((r) => (
                   <ActivityRow key={r.id} item={r} />
                 ))}
@@ -139,6 +143,23 @@ export function HomeScreen() {
       </QueryState>
     </Page>
   );
+}
+
+const TYPES = ["strategy", "principle", "guardrail"] as const;
+
+/** One icon-led line in a Home card: "2 Horizons", "A Reflection Check-In is ready". */
+function IconLine({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <View role="listitem" className="mt-2 flex-row items-center">
+      <Icon name={icon} size={20} />
+      <Body className="ml-3 flex-1">{text}</Body>
+    </View>
+  );
+}
+
+/** Every Home card ends the same way: its one action, on its own row at the bottom (v1.5). */
+function CardAction({ children }: { children: ReactNode }) {
+  return <View className="mt-4 flex-row">{children}</View>;
 }
 
 type Trend = { key: string; shape: number[]; position: string };
@@ -155,13 +176,14 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
     <Card
       title={t("home.growingTitle")}
       plant="growing"
+      tone="data"
       footer={
         <>
           <View className="mt-4">
             <Sparkline variant="hero" shape={lead.shape} a11yLabel={`${label(lead.key)}: ${position(lead)}`} />
           </View>
           {rest.map((series) => (
-            <View key={series.key} className="mt-4 border-t border-line pt-4">
+            <View key={series.key} className="mt-4 border-t border-sage pt-4">
               <View className="flex-row items-baseline justify-between">
                 <Small className="font-semibold text-ink">{label(series.key)}</Small>
                 <Small>{position(series)}</Small>

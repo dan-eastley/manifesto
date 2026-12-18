@@ -21,8 +21,10 @@ import {
   History,
   House,
   Leaf,
+  Mountain,
   MessageCircleHeart,
   Pencil,
+  Repeat,
   Plus,
   Route,
   Settings,
@@ -32,6 +34,8 @@ import {
   TreeDeciduous,
   Trees,
   UserPlus,
+  UserRound,
+  Users,
   Wind,
   X,
   type LucideIcon,
@@ -78,6 +82,10 @@ const GLYPHS = {
   start: Sparkles,
   join: UserPlus,
   rhythm: CalendarRange,
+  years: Mountain,
+  together: Users,
+  person: UserRound,
+  repeat: Repeat,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof GLYPHS;
