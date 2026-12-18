@@ -45,8 +45,6 @@ module.exports = {
       },
       // v1.6 halved the corners: cards 12px, controls and rows inside them 8px.
       borderRadius: { xl: "8px", "2xl": "8px", "3xl": "12px" },
-      // v1.6: a very faint, all-round lift so cards sit just off the canvas.
-      boxShadow: { card: "0 0 0 1px rgba(13, 49, 60, 0.04), 0 1px 6px rgba(13, 49, 60, 0.06)" },
       maxWidth: { content: "640px" },
     },
   },

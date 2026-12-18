@@ -81,7 +81,7 @@ export function OrientationScreen() {
   }));
 
   return (
-    <View className="w-full flex-1 px-4 pb-[32rem] pt-8">
+    <View className="w-full flex-1 px-4 pb-[26rem] pt-8">
       <View className="w-full max-w-[480px] self-center">
         {step === "name" && (
           <>

@@ -38,7 +38,7 @@ function smooth(pts: Pt[], lo: number, hi: number) {
 export function Sparkline({
   shape,
   colour,
-  height = 64,
+  height = 48,
   a11yLabel,
 }: {
   shape: number[];
