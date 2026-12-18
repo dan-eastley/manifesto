@@ -9,7 +9,7 @@ test.describe("UC-14 Evolve (remove)", { tag: "@UC-14" }, () => {
     await solo.goto(`/manifesto/node/${horizon}`);
     await u.button(t("node.remove")).click();
     const sheet = solo.getByRole("dialog", { name: t("remove.confirm", { term: "Horizon" }) });
-    await expect(sheet.getByText(t("remove.cascadeNote", { count: 2 }))).toBeVisible();
+    await expect(sheet.getByText(t("remove.cascadeNote", { count: 2, what: "Paths and Roots" }))).toBeVisible();
 
     // Keep backs out.
     await sheet.getByRole("button", { name: t("remove.keep"), exact: true }).click();

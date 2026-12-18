@@ -7,7 +7,7 @@ import { View } from "react-native";
 import type { Level } from "@/config/constants";
 import { t } from "@/config/i18n";
 import { GrowthScale } from "../../components/GrowthScale";
-import { Body, Button } from "../../components/primitives";
+import { Body, Button, Small } from "../../components/primitives";
 import type { Entry, Item, SessionData, Step } from "./model";
 import { ItemHeading, Question, SaveFailed } from "./parts";
 
@@ -24,6 +24,8 @@ export function ItemStep({
   step,
   stepIndex,
   stepCount,
+  dots,
+  online,
   entry,
   together,
   canUndo,
@@ -44,6 +46,9 @@ export function ItemStep({
   step: Step;
   stepIndex: number;
   stepCount: number;
+  /** Progress dots for this stretch: the current Horizon's questions in a Seasonal, every step otherwise. */
+  dots: { index: number; count: number };
+  online: boolean;
   entry: Entry;
   together: boolean;
   canUndo: boolean;
@@ -60,6 +65,15 @@ export function ItemStep({
 }) {
   const atEnd = stepIndex >= stepCount - 1;
   const needsGrowth = step.kind !== "question" && entry.growth === undefined;
+  const hasPrimary = atEnd || level !== "reflection";
+  // Say why the main button is waiting, rather than leaving it silently disabled.
+  const blocked = !hasPrimary
+    ? null
+    : needsGrowth
+      ? t("checkins.needsGrowth")
+      : atEnd && !canFinish && !online
+        ? t("checkins.offlineHint")
+        : null;
   const question = step.kind === "question" ? data.questions.find((x) => x.key === step.question) : undefined;
   return (
     <View>
@@ -94,30 +108,33 @@ export function ItemStep({
 
       {/* Progress dots */}
       <View className="mt-5 flex-row flex-wrap justify-center" aria-hidden>
-        {Array.from({ length: stepCount }, (_, i) => (
-          <View key={i} className={`m-0.5 h-2 w-2 rounded-full ${i <= stepIndex ? "bg-moss" : "bg-line"}`} />
+        {Array.from({ length: dots.count }, (_, i) => (
+          <View key={i} className={`m-0.5 h-2 w-2 rounded-full ${i <= dots.index ? "bg-moss" : "bg-line"}`} />
         ))}
       </View>
 
-      <View className="mt-4 flex-row items-center justify-between">
-        {stepIndex > 0 ? <Button variant="ghost" leadingCarat="back" label={t("checkins.backOne")} onPress={onBack} /> : <View />}
-        {canUndo ? <Button variant="ghost" label={t("checkins.undo")} onPress={onUndo} /> : null}
-        {step.kind === "question" && !atEnd ? <Button variant="ghost" label={t("checkins.skip")} onPress={onNext} /> : null}
-        {!atEnd && level !== "reflection" ? <Button label={t("checkins.next")} disabled={needsGrowth} onPress={onNext} /> : null}
-      </View>
-
+      {/* One primary action, always full width and in the same place (R2). Reflection moves on by itself until the last Root. */}
       {atEnd ? (
         <>
           {failed ? <SaveFailed /> : null}
           <Button
-            className="mt-4"
+            className="mt-4 w-full"
             label={failed ? t("states.retry") : t("checkins.finish")}
             busy={saving}
             disabled={!canFinish || needsGrowth}
             onPress={onFinish}
           />
         </>
+      ) : level !== "reflection" ? (
+        <Button className="mt-4 w-full" label={t("checkins.next")} disabled={needsGrowth} onPress={onNext} />
       ) : null}
+      {blocked ? <Small className="mt-2 text-center">{blocked}</Small> : null}
+
+      <View className="mt-2 flex-row flex-wrap items-center justify-between">
+        {stepIndex > 0 ? <Button variant="ghost" leadingCarat="back" label={t("checkins.backOne")} onPress={onBack} /> : <View />}
+        {canUndo ? <Button variant="ghost" label={t("checkins.undo")} onPress={onUndo} /> : null}
+        {step.kind === "question" && !atEnd ? <Button variant="ghost" label={t("checkins.skip")} onPress={onNext} /> : null}
+      </View>
     </View>
   );
 }

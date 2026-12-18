@@ -7,12 +7,12 @@ test.describe("UC-08 Daily Reflection", { tag: "@UC-08" }, () => {
     await addNode(solo, { type: "guardrail", name: "Walk After Dinner", parentId: path });
 
     await beginCheckin(solo, "reflection");
-    await expect(solo.getByText(t("checkins.progress", { current: 1, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 1, total: 2 }))).toBeVisible();
     await expect(solo.getByText(t("checkins.howFeeling"))).toBeVisible();
     await growth(solo, "growing").first().click();
 
     // Auto-advances to the second Root.
-    await expect(solo.getByText(t("checkins.progress", { current: 2, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 2, total: 2 }))).toBeVisible();
     await growth(solo, "thriving").first().click();
     await u.button(t("checkins.finish")).click();
 
@@ -39,7 +39,7 @@ test.describe("UC-08 Daily Reflection", { tag: "@UC-08" }, () => {
     await addNode(solo, { type: "guardrail", name: "Second", parentId: path });
     await beginCheckin(solo, "reflection");
     await growth(solo, "sprouting").first().click();
-    await expect(solo.getByText(t("checkins.progress", { current: 2, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 2, total: 2 }))).toBeVisible();
 
     await u.button(t("checkins.close")).click();
     await expect(solo.getByRole("dialog", { name: t("checkins.leaveTitle") })).toBeVisible();
@@ -49,6 +49,6 @@ test.describe("UC-08 Daily Reflection", { tag: "@UC-08" }, () => {
     await beginCheckin(solo, "reflection");
     await expect(solo.getByText(t("checkins.resumeTitle"))).toBeVisible();
     await u.button(t("checkins.resume")).click();
-    await expect(solo.getByText(t("checkins.progress", { current: 2, total: 2 }))).toBeVisible();
+    await expect(solo.getByText(t("checkins.progress", { term: t("terms.root"), current: 2, total: 2 }))).toBeVisible();
   });
 });

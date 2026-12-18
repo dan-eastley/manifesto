@@ -89,12 +89,11 @@ export function ActivityFeed() {
   const options = [
     { value: "all" as const, label: t("activity.filterAll") },
     ...s.members.map((m) => ({ value: m.memberRef as Author, label: m.displayName })),
-    { value: "together" as const, label: t("activity.filterUs") },
+    { value: "together" as const, label: t("activity.filterTogether") },
   ];
 
   return (
     <View>
-      <Small>{t("activity.subtitle")}</Small>
       {s.paired ? <Segmented label={t("activity.filterA11y")} value={filter} onChange={setFilter} options={options} /> : null}
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={6}>
         {groups.length === 0 ? (

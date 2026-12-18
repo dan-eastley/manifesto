@@ -336,7 +336,7 @@ function Editor({
             );
           })}
           <Slider
-            label={t("fields.horizonValue.label")}
+            label={tx(`fields.horizonValue.label.${type}`)}
             value={form.horizonValue}
             min={layer.min}
             max={layer.max}

@@ -14,6 +14,7 @@ import { Icon } from "../components/icons";
 import { Logo } from "../components/Logo";
 import { Body, Button, Divider, RadioGroup } from "../components/primitives";
 import { authorLabel } from "../lib/copy";
+import { clearDrafts } from "../lib/drafts";
 import { routes } from "../platform/nav";
 import { C } from "../palette";
 import { useSession } from "./session";
@@ -36,7 +37,14 @@ export function AuthorSwitch() {
   const s = useSession();
   const { signOut } = useClerk();
   const [open, setOpen] = useState(false);
-  const leave = () => void signOut({ redirectUrl: routes.welcome });
+  const leave = () => {
+    try {
+      clearDrafts();
+    } catch {
+      // Storage unavailable (private mode): nothing was kept, so nothing to clear.
+    }
+    void signOut({ redirectUrl: routes.welcome });
+  };
   if (!s.paired)
     return (
       <HeaderPill a11y={t("settings.signOut")} onPress={leave}>
