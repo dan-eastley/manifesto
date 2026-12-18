@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { usePersistentState } from "../../lib/persist";
 import { Icon } from "../icons";
 import { Plant, type PlantName } from "../Plant";
+import { Divider } from "./layout";
 import { OnTint } from "./text";
 
 /**
@@ -39,7 +40,7 @@ export function Collapsible({
     if (openNow) setOpen(true);
   }, [openNow, setOpen]);
   return (
-    <View nativeID={id} className={`mt-4 rounded-3xl px-4 ${tone === "lime" ? "bg-lime" : "bg-surface"}`}>
+    <View nativeID={id} className={`mt-4 rounded-3xl px-4 shadow-card ${tone === "lime" ? "bg-lime" : "bg-surface"}`}>
       <Pressable
         role="button"
         aria-expanded={open}
@@ -67,5 +68,18 @@ export function Collapsible({
         </OnTint.Provider>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * The activity section at the foot of Home, the Manifesto and Check-Ins (v1.6): the same rule
+ * above it and the same pale green section on all three, with no illustration.
+ */
+export function ActivitySection(props: Omit<Parameters<typeof Collapsible>[0], "tone" | "plant">) {
+  return (
+    <>
+      <Divider className="mb-2 mt-6" />
+      <Collapsible {...props} tone="lime" />
+    </>
   );
 }

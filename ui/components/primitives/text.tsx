@@ -29,13 +29,23 @@ export function PageTitle({ title, tagline, right }: { title: string; tagline?: 
  * so secondary text steps up to the deep moss instead.
  */
 export const OnTint = createContext(false);
+
+/** True inside a dark data card (v1.6): text steps up to cream, secondary text to sage. */
+export const OnNight = createContext(false);
+
 function useMutedClass() {
-  return useContext(OnTint) ? "text-moss-deep" : "text-muted";
+  const night = useContext(OnNight);
+  const tint = useContext(OnTint);
+  return night ? "text-night-muted" : tint ? "text-moss-deep" : "text-muted";
+}
+function useInkClass() {
+  return useContext(OnNight) ? "text-paper" : "text-ink";
 }
 
 export function Body({ children, muted, className = "" }: { children: ReactNode; muted?: boolean; className?: string }) {
   const mutedClass = useMutedClass();
-  return <Text className={`font-sans text-base ${muted ? mutedClass : "text-ink"} ${className}`}>{children}</Text>;
+  const inkClass = useInkClass();
+  return <Text className={`font-sans text-base ${muted ? mutedClass : inkClass} ${className}`}>{children}</Text>;
 }
 
 export function Small({ children, className = "" }: { children: ReactNode; className?: string }) {
