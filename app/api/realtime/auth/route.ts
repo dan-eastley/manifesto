@@ -1,6 +1,7 @@
 /** Pusher private-channel auth: only members of the manifesto may subscribe (§4.3, §9). */
 import { auth } from "@clerk/nextjs/server";
 import { getDb } from "@/db/client";
+import { log } from "@/server/log";
 import { channelFor, getPublisher } from "@/server/realtime/publisher";
 import { findMembership } from "@/server/services/scope";
 
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const channel = form.get("channel_name") ?? "";
   const membership = await findMembership(getDb(), userId);
   if (!membership || channel !== channelFor(membership.manifestoId) || !socketId) {
+    log("warn", "realtime_auth_denied", { source: "server", userId, hasMembership: !!membership });
     return new Response("Forbidden", { status: 403 });
   }
   const publisher = getPublisher();

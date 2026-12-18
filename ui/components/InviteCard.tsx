@@ -8,6 +8,7 @@ import { useOnline } from "../providers/online";
 import { useTRPC } from "../trpc";
 import { Body, Button, Card, Small } from "./primitives";
 import { QueryState } from "./states";
+import { shortDate } from "../lib/copy";
 import { useToast } from "./Toast";
 
 export function InviteCard({ members, title }: { members?: { displayName: string }[]; title?: string }) {
@@ -41,7 +42,7 @@ export function InviteCard({ members, title }: { members?: { displayName: string
   };
 
   return (
-    <Card title={title}>
+    <Card title={title} tagline={title ? t("invite.tagline") : undefined}>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()}>
         {invite ? (
           <View className="items-center">
@@ -58,9 +59,7 @@ export function InviteCard({ members, title }: { members?: { displayName: string
             <Text selectable className="font-serif text-3xl tracking-widest text-ink">
               {invite.code}
             </Text>
-            <Small className="mt-1">
-              {t("invite.meta", { date: new Date(invite.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) })}
-            </Small>
+            <Small className="mt-1">{t("invite.meta", { date: shortDate(new Date(invite.expiresAt)) })}</Small>
             <View className="mt-4 flex-row">
               <Button variant="secondary" label={copied ? t("invite.copied") : t("invite.copy")} onPress={copy} className="mr-2" />
               <Button variant="secondary" label={t("invite.share")} carat="arrow" onPress={share} />

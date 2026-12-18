@@ -164,6 +164,8 @@ describe("check-ins (§2.6–§2.12)", () => {
 
     const retro = (await hub(g.s1, TZ)).find((l) => l.level === "retrospective")!;
     expect(retro).toMatchObject({ ready: false, dueDate: "2026-03-17", daysUntil: 7 });
+    // Two saves in one period are one Check-In, counted against the voice that made it.
+    expect(retro.sessions).toEqual({ member_one: 1, member_two: 0, together: 0 });
     expect(
       await code(
         recordSession(g.s1, {

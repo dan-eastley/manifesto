@@ -8,7 +8,7 @@ import { ZodError } from "zod";
 import { getDb, type Db } from "../db/client";
 import { DomainError, type DomainCode } from "./errors";
 import { emitEvent, type Emitter } from "./events";
-import { loadScope } from "./services/scope";
+import { loadScope, type Scope } from "./services/scope";
 
 export type Context = {
   db: Db;
@@ -17,6 +17,11 @@ export type Context = {
   email: () => Promise<string | null>;
   emit: Emitter;
   now: () => Date;
+  /**
+   * Per-HTTP-request scope memo: a batched request (several queries in one
+   * call) resolves membership once. Only set by the route handler; queries only.
+   */
+  scopeMemo?: { promise?: Promise<Scope> };
 };
 
 const HTTP_CODE: Record<DomainCode, TRPCError["code"]> = {
@@ -72,11 +77,16 @@ export const authedProcedure = publicProcedure.use(({ ctx, next }) => {
 });
 
 /** Requires membership; every query/mutation is scoped by manifesto_id (§4.3). */
-export const memberProcedure = authedProcedure.use(async ({ ctx, next }) => {
-  const scope = await loadScope(ctx.db, ctx.userId, ctx.emit, ctx.now);
+export const memberProcedure = authedProcedure.use(async ({ ctx, next, type }) => {
+  const memo = type === "query" ? ctx.scopeMemo : undefined;
+  if (memo && !memo.promise) {
+    memo.promise = loadScope(ctx.db, ctx.userId, ctx.emit, ctx.now);
+    memo.promise.catch(() => (memo.promise = undefined));
+  }
+  const scope = await (memo?.promise ?? loadScope(ctx.db, ctx.userId, ctx.emit, ctx.now));
   return next({ ctx: { ...ctx, scope } });
 });
 
 export function createContext(input: { userId: string | null; email: () => Promise<string | null> }): Context {
-  return { db: getDb(), userId: input.userId, email: input.email, emit: emitEvent, now: () => new Date() };
+  return { db: getDb(), userId: input.userId, email: input.email, emit: emitEvent, now: () => new Date(), scopeMemo: {} };
 }

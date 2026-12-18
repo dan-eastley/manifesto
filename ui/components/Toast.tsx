@@ -1,11 +1,14 @@
 "use client";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type ViewStyle } from "react-native";
+
+/** Pinned to the viewport, not the page, so it shows wherever you've scrolled to. */
+const FIXED = { position: "fixed" } as unknown as ViewStyle;
 
 const ToastContext = createContext<(msg: string) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 
-/** Quiet, polite confirmations (aria-live). */
+/** Quiet, polite confirmations (aria-live), at the top of the screen, clear of the keyboard and tab bar. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [msg, setMsg] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -17,7 +20,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <View aria-live="polite" pointerEvents="none" className="absolute bottom-24 left-0 right-0 items-center px-4">
+      <View
+        aria-live="polite"
+        pointerEvents="none"
+        style={FIXED}
+        className="left-0 right-0 top-[max(1rem,env(safe-area-inset-top))] z-50 items-center px-4"
+      >
         {msg ? (
           <View className="rounded-full bg-ink px-4 py-2">
             <Text className="font-sans text-sm text-paper">{msg}</Text>

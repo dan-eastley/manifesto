@@ -6,15 +6,15 @@ import { useState } from "react";
 import { View } from "react-native";
 import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
-import { LIMITS, displayNameSchema, manifestoNameSchema } from "@/config/validation";
+import { LIMITS, checkDisplayName, checkManifestoName } from "@/config/limits";
 import { Body, Button, ButtonRow, Card, Divider, Page, PageTitle, RadioGroup, RowLink, TextField } from "../components/primitives";
 import { Icon } from "../components/icons";
-import { Tutorial } from "../components/Tutorial";
+import { LazyTutorial as Tutorial } from "../components/LazyTutorial";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { friendly } from "../lib/errors";
 import { useOnline } from "../providers/online";
-import { routes, useNav } from "../platform/nav";
+import { routes } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
@@ -23,13 +23,16 @@ type EditTarget = "displayName" | "manifestoName" | "about" | "privacy" | "tutor
 export function SettingsScreen() {
   const trpc = useTRPC();
   const qc = useQueryClient();
-  const nav = useNav();
   const s = useSession();
   const toast = useToast();
   const online = useOnline();
   const { user } = useUser();
   const { signOut } = useClerk();
   const [editing, setEditing] = useState<EditTarget>(null);
+  // What the sheet shows. It keeps the last target while the sheet fades out, so closing
+  // About or How it works never flashes the name field (and its keyboard) on the way out.
+  const [shown, setShown] = useState<EditTarget>(null);
+  if (editing !== null && editing !== shown) setShown(editing);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [rhythm, setRhythm] = useState<Rhythm>(s.membership.rhythm);
@@ -48,11 +51,11 @@ export function SettingsScreen() {
   const saveText = async () => {
     try {
       if (editing === "displayName") {
-        const v = displayNameSchema.safeParse(draft);
+        const v = checkDisplayName(draft);
         if (!v.success) return setError(t("orientation.displayNameRequired"));
         await setName.mutateAsync({ displayName: v.data });
       } else if (editing === "manifestoName") {
-        const v = manifestoNameSchema.safeParse(draft);
+        const v = checkManifestoName(draft);
         if (!v.success) return setError(t("editor.tooLong"));
         await rename.mutateAsync({ name: v.data });
       }
@@ -69,19 +72,18 @@ export function SettingsScreen() {
     <Page>
       <PageTitle title={t("settings.title")} tagline={t("settings.tagline")} />
 
-      <Card title={t("settings.you")}>
+      <Card title={t("settings.you")} tagline={t("settings.youTagline")}>
         <RowLink
           label={t("settings.displayName")}
           value={s.displayName}
           carat="pencil"
-          a11yLabel={t("settings.displayName")}
           onPress={online ? () => open("displayName", s.displayName) : undefined}
         />
         <Divider />
         <RowLink label={t("settings.email")} value={email} />
       </Card>
 
-      <Card title={t("settings.manifesto")}>
+      <Card title={t("settings.manifesto")} tagline={t("settings.manifestoTagline")}>
         <RowLink
           label={t("settings.manifestoName")}
           value={s.membership.manifestoName || t("app.defaultManifestoName")}
@@ -93,12 +95,12 @@ export function SettingsScreen() {
         {!s.paired ? (
           <>
             <Divider />
-            <RowLink label={t("settings.invite")} onPress={() => nav.push(routes.invite)} />
+            <RowLink label={t("settings.invite")} href={routes.invite} />
           </>
         ) : null}
       </Card>
 
-      <Card title={t("settings.rhythm")}>
+      <Card title={t("settings.rhythm")} tagline={t("settings.rhythmTagline")}>
         <RadioGroup
           label={t("settings.rhythm")}
           value={rhythm}
@@ -142,32 +144,32 @@ export function SettingsScreen() {
         open={editing !== null}
         onClose={() => setEditing(null)}
         title={
-          editing === "displayName"
+          shown === "displayName"
             ? t("settings.displayName")
-            : editing === "manifestoName"
+            : shown === "manifestoName"
               ? t("settings.manifestoName")
-              : editing === "about"
+              : shown === "about"
                 ? t("settings.about")
-                : editing === "tutorial"
+                : shown === "tutorial"
                   ? t("settings.howItWorks")
                   : t("settings.privacy")
         }
       >
-        {editing === "tutorial" ? (
+        {shown === "tutorial" ? (
           <View className="mt-2">
             <Tutorial onDone={() => setEditing(null)} />
           </View>
-        ) : editing === "about" || editing === "privacy" ? (
+        ) : shown === "about" || shown === "privacy" ? (
           <>
-            <Body className="mt-3">{editing === "about" ? t("settings.aboutBody") : t("settings.privacyBody")}</Body>
+            <Body className="mt-3">{shown === "about" ? t("settings.aboutBody") : t("settings.privacyBody")}</Body>
             <Button className="mt-4" leadingCarat="close" label={t("common.close")} onPress={() => setEditing(null)} />
           </>
         ) : (
           <View className="mt-2">
             <TextField
-              label={editing === "displayName" ? t("settings.displayName") : t("settings.manifestoName")}
+              label={shown === "displayName" ? t("settings.displayName") : t("settings.manifestoName")}
               hideLabel
-              maxLength={editing === "displayName" ? LIMITS.displayName : LIMITS.manifestoName}
+              maxLength={shown === "displayName" ? LIMITS.displayName : LIMITS.manifestoName}
               value={draft}
               onChangeText={(v) => {
                 setDraft(v);

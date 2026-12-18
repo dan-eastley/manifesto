@@ -7,7 +7,7 @@ test.describe("UC-03 First shared Horizon", { tag: "@UC-03" }, () => {
 
     // Empty Home invites the first Horizon.
     await u.tab("home").click();
-    await u.button(t("home.firstHorizon")).click();
+    await u.link(t("home.firstHorizon")).click();
     await expect(u.heading(t("editor.newTitle", { term: "Horizon" }))).toBeVisible();
     await expect(u.radio(t("ownership.shared"))).toHaveAttribute("aria-checked", "true");
     await u.button(t("editor.addDetail")).click();

@@ -9,17 +9,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePersistentState } from "../lib/persist";
-import { Pressable, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
 import { ActivityRow } from "../components/ActivityFeed";
 import { Carat, Icon, LEVEL_ICON, NODE_ICON, type IconName } from "../components/icons";
-import { Body, Button, Card, Collapsible, Page, PageTitle, Small } from "../components/primitives";
+import { Body, Button, Card, Collapsible, Divider, Page, PageTitle, Small } from "../components/primitives";
 import { Sparkline } from "../components/Sparkline";
 import { EmptyState, QueryState } from "../components/states";
-import { levelName, nameOf, termOf, termsOf, whenPhrase } from "../lib/copy";
+import { levelName, longDate, nameOf, termOf, termsOf, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
-import { routes, useNav } from "../platform/nav";
+import { routes } from "../platform/nav";
 import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 
@@ -27,7 +27,6 @@ const OVERDUE_SEEN = "manifesto:overdue-seen";
 
 export function HomeScreen() {
   const trpc = useTRPC();
-  const nav = useNav();
   const s = useSession();
   const q = useQuery(trpc.manifesto.overview.queryOptions({ timeZone: timeZone() }));
   const [showOverdue, setShowOverdue] = useState(false);
@@ -58,7 +57,7 @@ export function HomeScreen() {
               title={t("empty.treeTitle")}
               body={t("home.firstRunBody")}
               cta={t("home.firstHorizon")}
-              onCta={() => nav.push(routes.newNode("strategy"))}
+              ctaHref={routes.newNode("strategy")}
             />
             {!s.paired ? <InviteCard title={t("invite.title")} /> : null}
           </>
@@ -70,24 +69,32 @@ export function HomeScreen() {
                 <Button variant="ghost" label={t("home.dismiss")} onPress={() => setShowOverdue(false)} />
               </View>
             ) : null}
-            <PageTitle
-              title={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
-              tagline={s.paired ? t("home.subtitle") : t("home.soloSubtitle")}
-            />
+            <PageTitle title={longDate(new Date())} tagline={s.paired ? t("home.subtitle") : t("home.soloSubtitle")} />
 
-            <Card title={t("home.yourManifesto")} plant="manifesto">
-              <View role="list">
+            <Card title={t("home.yourManifesto")} tagline={t("home.yourManifestoTagline")} plant="manifesto">
+              {/* Horizons, Paths and Roots side by side, each icon above its count. */}
+              <View role="list" className="mt-2 flex-row">
                 {TYPES.map((type) => (
-                  <IconLine key={type} icon={NODE_ICON[type]} text={count(d.counts[type], type)} />
+                  <View key={type} role="listitem" aria-label={count(d.counts[type], type)} className="flex-1 items-center">
+                    <Icon name={NODE_ICON[type]} size={20} />
+                    <Text className="mt-1 font-serif text-xl tabular-nums text-ink">{d.counts[type]}</Text>
+                    <Small>{d.counts[type] === 1 ? termOf(type) : termsOf(type)}</Small>
+                  </View>
                 ))}
               </View>
               <CardAction>
-                <Button variant="secondary" label={t("home.open")} carat="arrow" onPress={() => nav.push(routes.manifesto)} />
+                <Button
+                  variant="secondary"
+                  label={t("home.open")}
+                  a11yLabel={t("home.openManifestoA11y")}
+                  carat="arrow"
+                  href={routes.manifesto}
+                />
               </CardAction>
             </Card>
 
             {!s.paired ? (
-              <Card title={t("home.inviteTitle")} plant="invite">
+              <Card title={t("home.inviteTitle")} tagline={t("home.inviteTagline")} plant="invite">
                 <Pressable
                   role="button"
                   aria-expanded={inviteOpen}
@@ -104,24 +111,18 @@ export function HomeScreen() {
             {d.trends.length ? (
               <GrowingCard trends={d.trends} label={seriesLabel} />
             ) : (
-              <Card title={t("home.growingTitle")} plant="growing" tone="data">
+              <Card title={t("home.growingTitle")} tagline={t("home.growingTagline")} plant="growing" tone="data">
                 <Body muted>{t("home.growingEmpty")}</Body>
               </Card>
             )}
 
-            <Card title={t("home.checkinsTitle")} plant="checkins">
+            <Card title={t("home.checkinsTitle")} tagline={t("home.checkinsTagline")} plant="checkins">
               {d.checkin.ready[0] ? (
-                <>
-                  <View role="list">
-                    {d.checkin.ready.map((level) => (
-                      <IconLine key={level} icon={LEVEL_ICON[level]} text={t("home.ready", { level: levelName(level) })} />
-                    ))}
-                  </View>
-                  {/* Begin starts the most frequent one; the rest wait their turn on the Check-Ins tab. */}
-                  <CardAction>
-                    <Button label={t("home.begin")} carat="arrow" onPress={() => nav.push(routes.checkin(d.checkin.ready[0]!))} />
-                  </CardAction>
-                </>
+                <View role="list">
+                  {d.checkin.ready.map((level) => (
+                    <IconLine key={level} icon={LEVEL_ICON[level]} text={t("home.ready", { level: levelName(level) })} />
+                  ))}
+                </View>
               ) : d.checkin.upcoming ? (
                 <Body muted>
                   {t("home.allTended", { level: levelName(d.checkin.upcoming.level), when: whenPhrase(d.checkin.upcoming.daysUntil) })}
@@ -129,14 +130,36 @@ export function HomeScreen() {
               ) : (
                 <Body muted>{t("empty.checkins")}</Body>
               )}
+              {/* Begin starts the most frequent one; the rest wait their turn on the Check-Ins tab. */}
+              <CardAction>
+                {d.checkin.ready[0] ? (
+                  <Button className="mr-2" label={t("home.begin")} carat="arrow" href={routes.checkin(d.checkin.ready[0])} />
+                ) : null}
+                <Button
+                  variant="secondary"
+                  label={t("home.open")}
+                  a11yLabel={t("home.openCheckinsA11y")}
+                  carat="arrow"
+                  href={routes.checkins}
+                />
+              </CardAction>
             </Card>
 
             {d.recent.length ? (
-              <Collapsible persistKey="home-recently" defaultOpen title={t("home.recently")} tone="lime">
-                {d.recent.map((r) => (
-                  <ActivityRow key={r.id} item={r} />
-                ))}
-              </Collapsible>
+              <>
+                <Divider className="mb-2 mt-6" />
+                <Collapsible
+                  persistKey="home-recently"
+                  defaultOpen
+                  title={t("home.recently")}
+                  tagline={t("home.recentlyTagline")}
+                  tone="lime"
+                >
+                  {d.recent.map((r) => (
+                    <ActivityRow key={r.id} item={r} />
+                  ))}
+                </Collapsible>
+              </>
             ) : null}
           </>
         ) : null}
@@ -147,7 +170,7 @@ export function HomeScreen() {
 
 const TYPES = ["strategy", "principle", "guardrail"] as const;
 
-/** One icon-led line in a Home card: "2 Horizons", "A Reflection Check-In is ready". */
+/** One icon-led line in a Home card: "A Reflection Check-In is ready". */
 function IconLine({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View role="listitem" className="mt-2 flex-row items-center">
@@ -175,6 +198,7 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
   return (
     <Card
       title={t("home.growingTitle")}
+      tagline={t("home.growingTagline")}
       plant="growing"
       tone="data"
       footer={

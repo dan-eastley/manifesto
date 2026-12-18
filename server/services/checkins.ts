@@ -7,7 +7,7 @@
  * A period is never "forced" complete; mismatch/divergence only fire with two voices.
  */
 import { and, desc, eq, gte, inArray, isNull, min, ne, sql } from "drizzle-orm";
-import { ACTIVITY_PAGE_SIZE, LEVELS, LEVEL_NODE_TYPE, type Author, type Level } from "../../config/constants";
+import { ACTIVITY_PAGE_SIZE, AUTHORS, LEVELS, LEVEL_NODE_TYPE, type Author, type Level } from "../../config/constants";
 import { QUESTIONS } from "../../config/questions";
 import { activity, checkins, nodes } from "../../db/schema";
 import { fail } from "../errors";
@@ -29,7 +29,12 @@ export function eligibleFor(author: Author, n: Pick<NodeView, "ownership" | "own
   return author !== "together" && n.ownerRef === author;
 }
 
-export type LevelStatus = DueState & { level: Level; daysUntil: number | null };
+export type LevelStatus = DueState & {
+  level: Level;
+  daysUntil: number | null;
+  /** Check-Ins completed at this level, per voice (one per period, however many entries it covered). */
+  sessions: Record<Author, number>;
+};
 
 export async function hub(scope: Scope, timeZone: string): Promise<LevelStatus[]> {
   assertTz(timeZone);
@@ -42,16 +47,29 @@ export async function hub(scope: Scope, timeZone: string): Promise<LevelStatus[]
     .from(nodes)
     .where(and(eq(nodes.manifestoId, scope.manifestoId), isNull(nodes.removedAt)))
     .groupBy(nodes.type);
-  const lasts = await scope.db
-    .select({ level: checkins.level, last: sql<Date>`max(${checkins.createdAt})` })
+  // Per level and voice: the latest Check-In and how many there have been.
+  const done = await scope.db
+    .select({
+      level: checkins.level,
+      author: checkins.author,
+      last: sql<Date>`max(${checkins.createdAt})`,
+      sessions: sql<number>`count(distinct ${checkins.periodStart})::int`,
+    })
     .from(checkins)
     .where(eq(checkins.manifestoId, scope.manifestoId))
-    .groupBy(checkins.level);
+    .groupBy(checkins.level, checkins.author);
 
   return LEVELS.map((level) => {
     const first = firsts.find((f) => f.type === LEVEL_NODE_TYPE[level])?.first ?? null;
-    const lastRaw = lasts.find((l) => l.level === level)?.last ?? null;
-    const last = lastRaw ? new Date(lastRaw) : null;
+    const atLevel = done.filter((d) => d.level === level);
+    const last = atLevel.reduce<Date | null>((a, d) => {
+      const at = new Date(d.last);
+      return !a || at > a ? at : a;
+    }, null);
+    const sessions = Object.fromEntries(AUTHORS.map((a) => [a, Number(atLevel.find((d) => d.author === a)?.sessions ?? 0)])) as Record<
+      Author,
+      number
+    >;
     const state = dueState({
       rhythm,
       level,
@@ -60,7 +78,7 @@ export async function hub(scope: Scope, timeZone: string): Promise<LevelStatus[]
       firstNodeDate: first ? localDate(new Date(first), timeZone) : null,
     });
     const daysUntil = state.dueDate ? Math.max(0, Math.round((Date.parse(state.dueDate) - Date.parse(today)) / 86_400_000)) : null;
-    return { level, ...state, daysUntil };
+    return { level, ...state, daysUntil, sessions };
   });
 }
 

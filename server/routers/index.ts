@@ -18,7 +18,7 @@ import { checkinHistory, checkinHistoryDetail, hub, recordSession, sessionItems 
 import { overview } from "../services/home";
 import { currentInvite, previewInvite, redeemInvite, regenerateInvite } from "../services/invites";
 import { createNode, getNode, getTree, removeNode, updateNode } from "../services/nodes";
-import { ensureUser, getUser, me, setDisplayName, startManifesto } from "../services/orientation";
+import { ensureUser, me, setDisplayName, startManifesto } from "../services/orientation";
 import { renameManifesto, signalEditing, updateRhythm } from "../services/settings";
 import { authedProcedure, memberProcedure, router } from "../trpc";
 import { TRPCError } from "@trpc/server";
@@ -29,11 +29,11 @@ const tzInput = z.object({ timeZone: timeZoneSchema });
 export const appRouter = router({
   /** Session bootstrap; creates the user row on first sign-in. */
   me: authedProcedure.query(async ({ ctx }) => {
-    if (!(await getUser(ctx.db, ctx.userId))) {
-      const email = await ctx.email();
-      if (!email) throw new TRPCError({ code: "UNAUTHORIZED" });
-      await ensureUser(ctx.db, { id: ctx.userId, email });
-    }
+    const found = await me(ctx.db, ctx.userId);
+    if (found.user) return found;
+    const email = await ctx.email();
+    if (!email) throw new TRPCError({ code: "UNAUTHORIZED" });
+    await ensureUser(ctx.db, { id: ctx.userId, email });
     return me(ctx.db, ctx.userId);
   }),
 
