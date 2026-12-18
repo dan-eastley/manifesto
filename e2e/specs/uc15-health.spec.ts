@@ -39,8 +39,10 @@ test.describe("UC-15 Health of the whole", { tag: "@UC-15" }, () => {
   test("Home counts every layer", async ({ solo }) => {
     await addNode(solo, { name: "One" });
     await ui(solo).tab("home").click();
-    // One line per layer (v1.5).
-    const card = solo.getByRole("list").filter({ hasText: "Horizon" });
-    await expect(card.getByRole("listitem")).toHaveText(["1\u00a0Horizon", "0\u00a0Paths", "0\u00a0Roots"]);
+    // One item per layer, side by side (C-3), each named "{count} {term}".
+    const items = solo.getByRole("list").filter({ hasText: "Horizon" }).getByRole("listitem");
+    await expect(items).toHaveCount(3);
+    for (const [i, name] of ["1\u00a0Horizon", "0\u00a0Paths", "0\u00a0Roots"].entries())
+      await expect(items.nth(i)).toHaveAccessibleName(name);
   });
 });

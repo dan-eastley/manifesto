@@ -14,6 +14,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Tree-shake the icon barrel: only the icons we name end up in the bundle.
+  experimental: { optimizePackageImports: ["lucide-react-native"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

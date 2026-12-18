@@ -10,12 +10,12 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
-import { LIMITS, displayNameSchema, inviteCodeSchema } from "@/config/validation";
+import { LIMITS, checkDisplayName, normaliseInviteCode } from "@/config/limits";
 import { InviteCard } from "../components/InviteCard";
 import { Icon } from "../components/icons";
 import { Body, Button, PageTitle, RadioGroup, Small, TextField } from "../components/primitives";
 import { Skeleton } from "../components/states";
-import { Tutorial } from "../components/Tutorial";
+import { LazyTutorial as Tutorial } from "../components/LazyTutorial";
 import { friendly } from "../lib/errors";
 import { routes, useNav, useSearchParam } from "../platform/nav";
 import { useTRPC } from "../trpc";
@@ -54,7 +54,7 @@ export function OrientationScreen() {
   const start = useMutation(trpc.orientation.start.mutationOptions());
   const join = useMutation(trpc.orientation.join.mutationOptions());
   const preview = useQuery({
-    ...trpc.orientation.preview.queryOptions({ code: inviteCodeSchema.parse(code) }),
+    ...trpc.orientation.preview.queryOptions({ code: normaliseInviteCode(code) }),
     enabled: step === "confirm",
     retry: false,
   });
@@ -81,7 +81,7 @@ export function OrientationScreen() {
   }));
 
   return (
-    <View className="w-full flex-1 px-4 pb-64 pt-8">
+    <View className="w-full flex-1 px-4 pb-[32rem] pt-8">
       <View className="w-full max-w-[480px] self-center">
         {step === "name" && (
           <>
@@ -104,7 +104,7 @@ export function OrientationScreen() {
               carat="arrow"
               busy={saveName.isPending}
               onPress={async () => {
-                const parsed = displayNameSchema.safeParse(name);
+                const parsed = checkDisplayName(name);
                 if (!parsed.success) return setError(t("orientation.displayNameRequired"));
                 try {
                   await saveName.mutateAsync({ displayName: parsed.data });
@@ -211,7 +211,7 @@ export function OrientationScreen() {
               label={t("orientation.joinCta")}
               carat="arrow"
               onPress={() => {
-                if (inviteCodeSchema.parse(code).length !== 8) return setError(t("orientation.invalidCode"));
+                if (normaliseInviteCode(code).length !== 8) return setError(t("orientation.invalidCode"));
                 setError(null);
                 setStep("confirm");
               }}
@@ -241,7 +241,7 @@ export function OrientationScreen() {
                   busy={join.isPending}
                   onPress={async () => {
                     try {
-                      await join.mutateAsync({ code: inviteCodeSchema.parse(code) });
+                      await join.mutateAsync({ code: normaliseInviteCode(code) });
                       setStep("tutorial");
                     } catch (e) {
                       setError(friendly(e));

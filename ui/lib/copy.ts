@@ -82,6 +82,20 @@ export function promptText(p: { key: string; nodeName: string | null }, author: 
   return tx(key, { name: p.nodeName ?? "" });
 }
 
-export function shortDate(d: Date) {
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}
+// Formatters are built once: constructing Intl objects per render is slow.
+const SHORT_DATE = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+const LONG_DATE = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+const DATE_TIME = new Intl.DateTimeFormat(undefined, {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** "3 Mar" */
+export const shortDate = (d: Date) => SHORT_DATE.format(d);
+/** "Tuesday 3 March" */
+export const longDate = (d: Date) => LONG_DATE.format(d);
+/** "Tue 3 Mar, 14:05" */
+export const dateTime = (d: Date) => DATE_TIME.format(d);

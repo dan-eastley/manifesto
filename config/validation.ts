@@ -4,8 +4,9 @@
  */
 import { z } from "zod";
 import { AUTHORS, LEVELS, MEMBER_REFS, NODE_TYPES, OWNERSHIP, RHYTHMS } from "./constants";
+import { LIMITS, normaliseInviteCode } from "./limits";
 
-export const LIMITS = { name: 80, text: 2000, displayName: 40, manifestoName: 50 } as const;
+export { LIMITS };
 
 export const authorSchema = z.enum(AUTHORS);
 export const memberRefSchema = z.enum(MEMBER_REFS);
@@ -72,7 +73,4 @@ export const recordCheckinSchema = z.object({
 
 export const displayNameSchema = trimmed(LIMITS.displayName).min(1);
 export const manifestoNameSchema = trimmed(LIMITS.manifestoName);
-export const inviteCodeSchema = z
-  .string()
-  .max(20)
-  .transform((s) => s.toUpperCase().replace(/[^0-9A-Z]/g, ""));
+export const inviteCodeSchema = z.string().max(20).transform(normaliseInviteCode);

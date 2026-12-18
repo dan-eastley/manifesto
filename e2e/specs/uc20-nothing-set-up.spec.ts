@@ -4,10 +4,10 @@ test.describe("UC-20 Nothing set up", { tag: "@UC-20" }, () => {
   test("warm empty states, and no Reflection until there are Roots", async ({ solo }) => {
     const u = ui(solo);
     await expect(u.heading(t("home.firstRunTitle"))).toBeVisible();
-    await expect(u.button(t("home.firstHorizon"))).toBeVisible();
+    await expect(u.link(t("home.firstHorizon"))).toBeVisible();
 
     await u.tab("manifesto").click();
-    await expect(u.button(t("empty.treeCta"))).toBeVisible();
+    await expect(u.link(t("empty.treeCta"))).toBeVisible();
 
     await u.tab("checkins").click();
     await expect(solo.getByText(t("empty.checkins"))).toBeVisible();

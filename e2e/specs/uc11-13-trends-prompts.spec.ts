@@ -57,7 +57,7 @@ test.describe("UC-13 Celebrate", { tag: "@UC-13" }, () => {
     const celebrate = solo.getByText(tx("prompts.thriving", { name: "Morning Coffee Together" }));
     await expect(celebrate).toBeVisible();
     // Same actions as any other prompt.
-    await expect(u.button(t("prompts.open"))).toBeVisible();
+    await expect(u.link(t("prompts.open"))).toBeVisible();
     await expect(u.button(t("prompts.notNow"))).toBeVisible();
   });
 });

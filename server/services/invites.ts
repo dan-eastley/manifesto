@@ -77,9 +77,8 @@ async function resolveInvite(db: Db, userId: string, code: string, now: Date) {
 /** Join → confirm: show who and what they're joining before committing. */
 export async function previewInvite(db: Db, userId: string, code: string, now = new Date()) {
   const invite = await resolveInvite(db, userId, code, now);
-  const members = await loadMembers(db, invite.manifestoId);
+  const [members, settings] = await Promise.all([loadMembers(db, invite.manifestoId), getSettings(db, invite.manifestoId)]);
   if (members.length >= MAX_MEMBERS) fail("MANIFESTO_FULL");
-  const settings = await getSettings(db, invite.manifestoId);
   return { manifestoName: settings.name, partnerName: members[0]?.displayName ?? "" };
 }
 
