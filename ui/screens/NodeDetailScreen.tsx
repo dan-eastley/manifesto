@@ -47,7 +47,7 @@ export function NodeDetailScreen() {
   const term = d ? termOf(d.node.type) : "";
 
   return (
-    <View className="w-full max-w-content self-center px-4 pb-[32rem] pt-4">
+    <View className="w-full max-w-content self-center px-4 pb-[26rem] pt-4">
       <View className="flex-row items-center justify-between">
         <Button variant="ghost" leadingCarat="back" label={t("node.back")} onPress={() => nav.back(routes.manifesto)} />
         {d ? (

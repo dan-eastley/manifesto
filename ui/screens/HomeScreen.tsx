@@ -14,7 +14,7 @@ import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
 import { ActivityRow } from "../components/ActivityFeed";
 import { Carat, Icon, LEVEL_ICON, NODE_ICON, type IconName } from "../components/icons";
-import { ActivitySection, Body, Button, Card, DataPanel, Page, PageTitle, Small } from "../components/primitives";
+import { ActivitySection, Body, Button, Card, DataCard, Page, PageTitle, Small } from "../components/primitives";
 import { Swatch } from "../components/ShareBar";
 import { Sparkline } from "../components/Sparkline";
 import { voiceColour, type Voice } from "../components/series";
@@ -193,12 +193,12 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
   const shown = paired ? ORDER.flatMap((k) => trends.filter((s) => s.key === k)) : trends.filter((s) => s.key === "overall");
   const position = (s: Trend) => tx(`home.position.${s.position}`);
   return (
-    <Card
+    <DataCard
       title={t("home.growingTitle")}
       tagline={t("home.growingTagline")}
       plant="growing"
       footer={
-        <DataPanel>
+        <View className="mt-4">
           <View role="list" aria-label={t("home.growingSummary")}>
             {shown.map((s) => (
               <View key={s.key} role="listitem" className="min-h-[32px] flex-row items-center">
@@ -219,7 +219,7 @@ function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) 
               </View>
             </View>
           ))}
-        </DataPanel>
+        </View>
       }
     />
   );

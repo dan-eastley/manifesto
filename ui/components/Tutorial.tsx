@@ -94,7 +94,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
               key={slide.key}
               aria-hidden={i !== index}
               style={{ width: width || undefined }}
-              className="items-center rounded-3xl bg-surface px-6 py-8 shadow-card"
+              className="items-center rounded-3xl bg-surface px-6 py-8"
             >
               <View className="h-24 w-24 items-center justify-center rounded-full bg-sage-soft">
                 <Icon name={slide.icon} size={40} />

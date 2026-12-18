@@ -2,10 +2,10 @@
 /**
  * The "harmony" table used by the Manifesto (entries per layer) and Check-Ins (Check-Ins per
  * level) pages: a share bar across the voices, then one row per layer or level with a count per
- * voice. On the dark data panel, each voice in its own colour (v1.6). Counts only, never a score.
+ * voice. On a dark data card, each voice in its own colour (v1.6). Counts only, never a score.
  */
 import { Text, View } from "react-native";
-import { Card, DataPanel } from "./primitives";
+import { DataCard } from "./primitives";
 import { Icon, type IconName } from "./icons";
 import { ShareBar, Swatch } from "./ShareBar";
 
@@ -30,8 +30,8 @@ export function ShareTable({
 }) {
   const colTotal = (col: string) => rows.reduce((a, r) => a + count(r.key, col), 0);
   return (
-    <Card title={title} tagline={tagline}>
-      <DataPanel>
+    <DataCard title={title} tagline={tagline}>
+      <View className="mt-2">
         <ShareBar parts={cols.map((c) => ({ key: c.key, colour: c.colour, count: colTotal(c.key) }))} />
         <View role="table" aria-label={title} className="mt-4">
           <View role="row" className="flex-row items-end pb-2">
@@ -71,7 +71,7 @@ export function ShareTable({
             </View>
           ))}
         </View>
-      </DataPanel>
-    </Card>
+      </View>
+    </DataCard>
   );
 }

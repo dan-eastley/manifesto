@@ -11,7 +11,7 @@
  */
 export { Screen, Page, ButtonRow, Divider } from "./layout";
 export { Heading, PageTitle, Body, Small, Label } from "./text";
-export { Card, DataPanel, IconPlaceholder, Stat } from "./Card";
+export { Card, DataCard, IconPlaceholder, Stat } from "./Card";
 export { Button } from "./Button";
 export { Breadcrumb, RowLink } from "./links";
 export { TextField, type TextInputRef } from "./TextField";
