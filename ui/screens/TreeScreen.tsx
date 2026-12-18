@@ -176,15 +176,8 @@ const TYPES: NodeType[] = ["strategy", "principle", "guardrail"];
 /** "Our Manifesto harmony": per layer, how many are Together and how many are each person's own. */
 function Harmony({ nodes }: { nodes: TNode[] }) {
   const s = useSession();
-  // Together, then Personal broken down per member, each named (v1.3).
+  // Each person's Personal entries, then Together: the same order as the "You're here" menu (v1.8).
   const cols: (ShareColumn & { match: (n: TNode) => boolean })[] = [
-    {
-      key: "together",
-      colour: voiceColour("together"),
-      label: t("tree.harmonyTogether"),
-      a11y: t("tree.harmonyTogether"),
-      match: (n) => n.ownership === "shared",
-    },
     ...s.members.map((m) => ({
       key: m.memberRef,
       colour: voiceColour(m.memberRef as MemberRef),
@@ -193,6 +186,13 @@ function Harmony({ nodes }: { nodes: TNode[] }) {
       a11y: t("ownership.personalOf", { name: m.displayName }),
       match: (n: TNode) => n.ownership === "individual" && (n.ownerRef === (m.memberRef as MemberRef) || !s.paired),
     })),
+    {
+      key: "together",
+      colour: voiceColour("together"),
+      label: t("tree.harmonyTogether"),
+      a11y: t("tree.harmonyTogether"),
+      match: (n) => n.ownership === "shared",
+    },
   ];
   const count = (type: string, col: string) => {
     const c = cols.find((x) => x.key === col)!;

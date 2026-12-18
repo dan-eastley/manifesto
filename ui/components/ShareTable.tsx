@@ -33,7 +33,7 @@ export function ShareTable({
     <DataCard title={title} tagline={tagline}>
       <View className="mt-2">
         <ShareBar parts={cols.map((c) => ({ key: c.key, colour: c.colour, count: colTotal(c.key) }))} />
-        <View role="table" aria-label={title} className="mt-4">
+        <View role="table" aria-label={title} className="mt-4 border-t border-night-line pt-2">
           <View role="row" className="flex-row items-end pb-2">
             <View className="w-32" />
             {cols.map((c) => (

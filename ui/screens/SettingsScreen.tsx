@@ -1,6 +1,6 @@
 "use client";
 /** B12 Settings: you · manifesto · rhythm (future-only) · about/privacy · sign out. */
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
@@ -27,7 +27,6 @@ export function SettingsScreen() {
   const toast = useToast();
   const online = useOnline();
   const { user } = useUser();
-  const { signOut } = useClerk();
   const [editing, setEditing] = useState<EditTarget>(null);
   // What the sheet shows. It keeps the last target while the sheet fades out, so closing
   // About or How it works never flashes the name field (and its keyboard) on the way out.
@@ -132,13 +131,6 @@ export function SettingsScreen() {
         <Divider />
         <RowLink label={t("settings.privacy")} onPress={() => open("privacy")} />
       </Card>
-
-      <Button
-        className="mt-6 self-center"
-        variant="ghost"
-        label={t("settings.signOut")}
-        onPress={() => void signOut({ redirectUrl: routes.welcome })}
-      />
 
       <Sheet
         open={editing !== null}

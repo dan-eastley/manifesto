@@ -152,3 +152,13 @@ These are the calls made where the Blueprint (v1.2 over v1.1, plus v1.0 by refer
 | D-10 | Graph size and dots | Graphs are 48px tall (was 64px). Voice swatches are round dots. | Asked for. | `ui/components/Sparkline.tsx`, `ShareBar.tsx` (`Swatch`) |
 | D-11 | Room at the foot | 26rem (was 32rem), about 20% less and still on the 4px grid. | Asked for: 32rem was too much. | `ui/components/primitives/layout.tsx`, screen wrappers |
 | D-12 | Card shadow | Removed, along with the `shadow-card` token. | Asked for: didn't work. | `tailwind.config.cjs` |
+
+## Order and sign-out round (v1.8)
+
+| # | Topic | Decision | Why | Where |
+|---|---|---|---|---|
+| D-13 | Voice order | Each person in join order, then Together, in share bars, Harmony tables and Home graphs. The same order as the *Who's here* menu. Colours still follow the voice (D-3). | Asked for: match the menu at the top. | `TreeScreen`, `CheckinsHubScreen`, `HomeScreen` (`ORDER`) |
+| D-14 | Table top line | The Harmony table has a `night-line` top border, like its row separators, which divides it from the share bar. | Asked for. | `ui/components/ShareTable.tsx` |
+| D-15 | Home summary | Summary rows are 24px tall (was 32px), with an 80px name column (was 96px). | Asked for: condense the names. | `HomeScreen` |
+| D-16 | Node Activity | Horizon, Path and Root pages use `ActivitySection`: a rule above, lime field. | Asked for: the same Activity branding everywhere. | `ui/screens/NodeDetailScreen.tsx` |
+| D-17 | Sign out | Removed from Settings. Paired: a ghost button at the foot of the *Who's here* sheet, below a rule. Solo: the header pill (same style) is Sign out. Both return to /welcome. | Asked for. Sign out stays one tap away when there is no menu. | `ui/shell/Header.tsx` |
