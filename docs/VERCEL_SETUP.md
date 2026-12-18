@@ -9,7 +9,7 @@ Don't deploy yet; first add the integrations below.
 ## 2. Database: Neon (Vercel Marketplace)
 Project → **Storage → Create Database → Neon (Postgres)** → connect it to this project for all environments.
 This sets `DATABASE_URL` (the pooled URL) automatically.
-Recommended: enable Neon's **preview branching** so each preview deployment gets its own database branch.
+Required: under the store's **Settings → Deployments configuration**, turn on **Preview** (preview branching), so each preview deployment gets its own database branch and never migrates production. See [`ENVIRONMENTS.md`](ENVIRONMENTS.md).
 
 ## 3. Auth: Clerk
 Add it from **Vercel Marketplace → Clerk**, or create an app at clerk.com and copy the keys.
@@ -20,7 +20,7 @@ In the **Clerk dashboard → Configure → User & authentication**:
 - Leave bot protection on; the Welcome screen renders the `clerk-captcha` mount point.
 
 ## 4. Environment variables
-Project → **Settings → Environment Variables**. Apply each one to Production, Preview and Development.
+Project → **Settings → Environment Variables**. Apply each one to Production, Preview and Development. Clerk keys may differ per environment once Production has its own Clerk instance (see [`ENVIRONMENTS.md`](ENVIRONMENTS.md)).
 
 | Variable | Required | Value |
 |---|---|---|

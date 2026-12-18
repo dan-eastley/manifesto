@@ -1,0 +1,24 @@
+# Keeps the flow one-way: feature/* → develop → main.
+# A PR into main must come from develop (a release) or hotfix/* (an urgent fix,
+# merged back into develop afterwards). Branch protection on main requires this check.
+name: Release source
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only develop or hotfix/* may merge into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            develop|hotfix/*) echo "OK: $HEAD_REF → main" ;;
+            *) echo "::error::PRs into main must come from develop or hotfix/*, not '$HEAD_REF'. Target develop instead."; exit 1 ;;
+          esac

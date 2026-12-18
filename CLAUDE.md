@@ -41,6 +41,10 @@ v1.1 is a revision of `Blueprint.v1.0.md`, not a full rewrite. Resolve conflicts
 - **Don't invent answers to Appendix F open questions** (realtime provider, presence timeout, conflict UX, scoring examples, config content, final copy, trend spec). Raise them with the user, propose a default, and record the decision.
 - Acceptance criteria = the use cases in Appendix C (both versions, per the precedence above).
 
+### Branches and environments
+
+`feature/<name>` → PR into `develop` (preview deploy plus its own Neon branch) → release PR `develop` → `main` (production). Merge features with a squash, and releases with a merge commit. Never push to `main` or `develop` directly. The full map is in `docs/ENVIRONMENTS.md`.
+
 ### Changing the Blueprint
 
 - Don't edit a published Blueprint version in place. Revisions go in a new `Blueprint.vX.Y.md` with a changelog at the top, matching v1.1's style.

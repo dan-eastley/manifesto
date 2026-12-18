@@ -92,3 +92,12 @@ These are the calls made where the Blueprint (v1.2 over v1.1, plus v1.0 by refer
 | v1.5-4 | How / Why prompts | The statement prompt becomes "How {I'll \| we'll} live it". "Why it matters to {me \| us}" already names the why, so it keeps its label and gets a sharper helper. "Live it" is used rather than "do it" because the prompt fits a Horizon as well as a Root. | Asked for: the prompts to read as the How and the Why. | `config/locale/en.ts` |
 | v1.5-5 | Dialogs | Centred on every screen size, over ink at 40% with a 4px backdrop blur. "Blue" in the request was read as "blur". | Asked for: no bottom anchoring, and a subtle blur. | `ui/components/Sheet.tsx` |
 | v1.5-6 | Tutorial copy | One sentence and three statements per slide. Each statement says something already true in the app, such as the Check-In level descriptions and "one tap per Root". | Asked for: the same format as the sign-in screen. | `config/locale/en.ts`, `ui/components/Tutorial.tsx` |
+
+## Delivery lifecycle
+
+| # | Topic | Decision | Why | Where |
+|---|---|---|---|---|
+| L-1 | Branches | `feature/*` → `develop` → `main`, with `hotfix/*` → `main` for emergencies. `develop` is the default branch. Features merge with a squash and releases with a merge commit. Merged branches are deleted automatically. | The user asked for main and develop with a standard approach. Merge commits on release keep the two branches' histories aligned. | GitHub settings, `.github/workflows/release-source.yml` |
+| L-2 | Environments | main = Vercel Production. develop = Preview at the stable domain `manifesto-develop.vercel.app`. Features = per-PR previews. The Hobby plan has no custom environments, so "develop" is a branch domain on Preview. | The user asked for consistent names across tools. | Vercel project domains |
+| L-3 | Databases | Neon preview branching is on for the Vercel-managed store. Previews migrate their own copy-on-write branch, and production migrates only on release. Before this, previews shared, and migrated, the production database. | Previews must never change production. | Vercel → Storage → Neon |
+| L-4 | Auth | Clerk Development for Preview, Local and CI. Clerk Production waits for a custom domain, which Clerk requires. Until then, Production also uses Development. | A Clerk production instance can't run on `*.vercel.app`. | `docs/ENVIRONMENTS.md` |
