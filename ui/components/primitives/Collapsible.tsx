@@ -40,7 +40,7 @@ export function Collapsible({
     if (openNow) setOpen(true);
   }, [openNow, setOpen]);
   return (
-    <View nativeID={id} className={`mt-4 rounded-3xl px-4 shadow-card ${tone === "lime" ? "bg-lime" : "bg-surface"}`}>
+    <View nativeID={id} className={`mt-4 rounded-3xl px-4 ${tone === "lime" ? "bg-lime" : "bg-surface"}`}>
       <Pressable
         role="button"
         aria-expanded={open}

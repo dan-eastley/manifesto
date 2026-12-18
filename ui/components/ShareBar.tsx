@@ -39,5 +39,5 @@ export function ShareBar({ parts, height = 12 }: { parts: { key: string; colour:
 
 /** A small swatch matching a voice's colour, for column headers and legends. */
 export function Swatch({ colour }: { colour: string }) {
-  return <View aria-hidden className="h-2 w-2 rounded-sm" style={{ backgroundColor: colour }} />;
+  return <View aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: colour }} />;
 }

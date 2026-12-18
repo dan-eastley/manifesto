@@ -31,7 +31,7 @@ export function Card({
     </>
   );
   return (
-    <View className={`mt-4 rounded-3xl bg-surface p-4 shadow-card ${className}`}>
+    <View className={`mt-4 rounded-3xl p-4 ${useContext(OnNight) ? "bg-night" : "bg-surface"} ${className}`}>
       {plant ? (
         <View className="flex-row items-start">
           <Plant name={plant} size={48} className="mr-4" />
@@ -46,13 +46,13 @@ export function Card({
 }
 
 /**
- * The dark inset that holds a card's charts and tables (v1.6): the landscape's dark blue, set in
- * from the card's edges, flat colours and hairlines only. Text and icons inside step up to cream.
+ * A card for charts and tables (v1.6): the whole card in the landscape's dark blue, flat colours
+ * and hairlines only. Its title, text and icons step up to cream and sage.
  */
-export function DataPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function DataCard(props: Parameters<typeof Card>[0]) {
   return (
     <OnNight.Provider value>
-      <View className={`mt-4 rounded-2xl bg-night p-4 ${className}`}>{children}</View>
+      <Card {...props} />
     </OnNight.Provider>
   );
 }
@@ -76,7 +76,7 @@ export function Stat({ value, label }: { value: number | string; label: string }
 export function CardTitle({ title, tagline }: { title: string; tagline?: string }) {
   return (
     <View className="mb-2">
-      <Text role="heading" aria-level={2} className="font-serif text-lg leading-tight text-ink">
+      <Text role="heading" aria-level={2} className={`font-serif text-lg leading-tight ${useContext(OnNight) ? "text-paper" : "text-ink"}`}>
         {title}
       </Text>
       {tagline ? <Tagline>{tagline}</Tagline> : null}
@@ -85,5 +85,9 @@ export function CardTitle({ title, tagline }: { title: string; tagline?: string 
 }
 
 function Tagline({ children }: { children: string }) {
-  return <Text className={`mt-0.5 font-sans text-sm ${useContext(OnTint) ? "text-moss-deep" : "text-muted"}`}>{children}</Text>;
+  const night = useContext(OnNight);
+  const tint = useContext(OnTint);
+  return (
+    <Text className={`mt-0.5 font-sans text-sm ${night ? "text-night-muted" : tint ? "text-moss-deep" : "text-muted"}`}>{children}</Text>
+  );
 }

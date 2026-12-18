@@ -80,7 +80,7 @@ export function NodeEditorScreen() {
 }
 
 const Wrap = ({ children }: { children: React.ReactNode }) => (
-  <View className="w-full max-w-content self-center px-4 pb-[32rem] pt-4">{children}</View>
+  <View className="w-full max-w-content self-center px-4 pb-[26rem] pt-4">{children}</View>
 );
 
 /** New entries look up their parent for the breadcrumb. */

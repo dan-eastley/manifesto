@@ -70,7 +70,7 @@ export function TreeScreen() {
     const childType = CHILD_TYPE[n.type];
     const dim = filter !== "all" && !matches(n, filter);
     return (
-      <View key={n.id} className={depth === 0 ? "mt-4 rounded-3xl bg-surface p-2 shadow-card" : "ml-4 border-l-2 border-sage pl-2 pt-2"}>
+      <View key={n.id} className={depth === 0 ? "mt-4 rounded-3xl bg-surface p-2" : "ml-4 border-l-2 border-sage pl-2 pt-2"}>
         <View className="flex-row items-center">
           {n.children.length ? (
             <Pressable
