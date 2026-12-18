@@ -14,8 +14,10 @@ import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
 import { ActivityRow } from "../components/ActivityFeed";
 import { Carat, Icon, LEVEL_ICON, NODE_ICON, type IconName } from "../components/icons";
-import { Body, Button, Card, Collapsible, Divider, Page, PageTitle, Small } from "../components/primitives";
+import { ActivitySection, Body, Button, Card, DataPanel, Page, PageTitle, Small } from "../components/primitives";
+import { Swatch } from "../components/ShareBar";
 import { Sparkline } from "../components/Sparkline";
+import { voiceColour, type Voice } from "../components/series";
 import { EmptyState, QueryState } from "../components/states";
 import { levelName, longDate, nameOf, termOf, termsOf, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
@@ -44,8 +46,9 @@ export function HomeScreen() {
   const total = d ? d.counts.strategy + d.counts.principle + d.counts.guardrail : 0;
   const count = (n: number, type: "strategy" | "principle" | "guardrail") => `${n}\u00a0${n === 1 ? termOf(type) : termsOf(type)}`;
 
+  // Solo: the one "overall" series is that member's own, so it carries their name.
   const seriesLabel = (key: string) =>
-    key === "overall" ? t("home.seriesOverall") : key === "together" ? t("home.seriesTogether") : nameOf(s.members, key as "member_one");
+    key === "together" ? t("home.seriesTogether") : nameOf(s.members, key === "overall" ? "member_one" : (key as "member_one"));
 
   return (
     <Page>
@@ -72,13 +75,15 @@ export function HomeScreen() {
             <PageTitle title={longDate(new Date())} tagline={s.paired ? t("home.subtitle") : t("home.soloSubtitle")} />
 
             <Card title={t("home.yourManifesto")} tagline={t("home.yourManifestoTagline")} plant="manifesto">
-              {/* Horizons, Paths and Roots side by side, each icon above its count. */}
+              {/* Horizons, Paths and Roots side by side: a larger icon over "2 Horizons" (v1.6). */}
               <View role="list" className="mt-2 flex-row">
                 {TYPES.map((type) => (
                   <View key={type} role="listitem" aria-label={count(d.counts[type], type)} className="flex-1 items-center">
-                    <Icon name={NODE_ICON[type]} size={20} />
-                    <Text className="mt-1 font-serif text-xl tabular-nums text-ink">{d.counts[type]}</Text>
-                    <Small>{d.counts[type] === 1 ? termOf(type) : termsOf(type)}</Small>
+                    <Icon name={NODE_ICON[type]} size={32} />
+                    <View className="mt-2 flex-row items-baseline">
+                      <Text className="font-serif text-xl tabular-nums text-ink">{d.counts[type]}</Text>
+                      <Small className="ml-1">{d.counts[type] === 1 ? termOf(type) : termsOf(type)}</Small>
+                    </View>
                   </View>
                 ))}
               </View>
@@ -111,7 +116,7 @@ export function HomeScreen() {
             {d.trends.length ? (
               <GrowingCard trends={d.trends} label={seriesLabel} />
             ) : (
-              <Card title={t("home.growingTitle")} tagline={t("home.growingTagline")} plant="growing" tone="data">
+              <Card title={t("home.growingTitle")} tagline={t("home.growingTagline")} plant="growing">
                 <Body muted>{t("home.growingEmpty")}</Body>
               </Card>
             )}
@@ -146,20 +151,11 @@ export function HomeScreen() {
             </Card>
 
             {d.recent.length ? (
-              <>
-                <Divider className="mb-2 mt-6" />
-                <Collapsible
-                  persistKey="home-recently"
-                  defaultOpen
-                  title={t("home.recently")}
-                  tagline={t("home.recentlyTagline")}
-                  tone="lime"
-                >
-                  {d.recent.map((r) => (
-                    <ActivityRow key={r.id} item={r} />
-                  ))}
-                </Collapsible>
-              </>
+              <ActivitySection persistKey="home-recently" defaultOpen title={t("home.recently")} tagline={t("home.recentlyTagline")}>
+                {d.recent.map((r) => (
+                  <ActivityRow key={r.id} item={r} />
+                ))}
+              </ActivitySection>
             ) : null}
           </>
         ) : null}
@@ -180,52 +176,53 @@ function IconLine({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-/** Every Home card ends the same way: its one action, on its own row at the bottom (v1.5). */
+/** Every Home card ends the same way: its action on its own row at the bottom, to the right (v1.6). */
 function CardAction({ children }: { children: ReactNode }) {
-  return <View className="mt-4 flex-row">{children}</View>;
+  return <View className="mt-4 flex-row justify-end">{children}</View>;
 }
 
 type Trend = { key: string; shape: number[]; position: string };
 
 /**
- * "How we're growing": the Home page's one rich moment (DECISIONS P-6). "Us" is drawn as a small
- * landscape across the card; Together and each person follow as quieter hills. Shape only.
+ * "How we're growing" (v1.6, DECISIONS D-4): on the dark data panel, a summary of where each voice
+ * sits, then one graph for Together and one per member, each in its own colour and set in under
+ * its name so the graphs line up. Shape only. A solo Manifesto has the one member's graph.
  */
 function GrowingCard({ trends, label }: { trends: Trend[]; label: (key: string) => string }) {
-  const [lead, ...rest] = trends;
-  if (!lead) return null;
+  const paired = trends.some((s) => s.key === "together");
+  const shown = paired ? ORDER.flatMap((k) => trends.filter((s) => s.key === k)) : trends.filter((s) => s.key === "overall");
   const position = (s: Trend) => tx(`home.position.${s.position}`);
   return (
     <Card
       title={t("home.growingTitle")}
       tagline={t("home.growingTagline")}
       plant="growing"
-      tone="data"
       footer={
-        <>
-          <View className="mt-4">
-            <Sparkline variant="hero" shape={lead.shape} a11yLabel={`${label(lead.key)}: ${position(lead)}`} />
-          </View>
-          {rest.map((series) => (
-            <View key={series.key} className="mt-4 border-t border-sage pt-4">
-              <View className="flex-row items-baseline justify-between">
-                <Small className="font-semibold text-ink">{label(series.key)}</Small>
-                <Small>{position(series)}</Small>
+        <DataPanel>
+          <View role="list" aria-label={t("home.growingSummary")}>
+            {shown.map((s) => (
+              <View key={s.key} role="listitem" className="min-h-[32px] flex-row items-center">
+                <Swatch colour={voiceColour(s.key as Voice)} />
+                <Small className="ml-2 w-24 font-semibold text-paper">{label(s.key)}</Small>
+                <Small className="flex-1">{position(s)}</Small>
               </View>
-              <View className="mt-2">
-                <Sparkline
-                  shape={series.shape}
-                  tone={series.key === "together" ? "together" : "personal"}
-                  a11yLabel={`${label(series.key)}: ${position(series)}`}
-                />
+            ))}
+          </View>
+          {shown.map((s) => (
+            <View key={s.key} className="mt-4 border-t border-night-line pt-4">
+              <View className="flex-row items-center">
+                <Swatch colour={voiceColour(s.key as Voice)} />
+                <Small className="ml-2">{label(s.key)}</Small>
+              </View>
+              <View className="ml-4 mt-2">
+                <Sparkline shape={s.shape} colour={voiceColour(s.key as Voice)} a11yLabel={`${label(s.key)}: ${position(s)}`} />
               </View>
             </View>
           ))}
-        </>
+        </DataPanel>
       }
-    >
-      <Body className="text-ink">{label(lead.key)}</Body>
-      <Small>{position(lead)}</Small>
-    </Card>
+    />
   );
 }
+
+const ORDER = ["together", "member_one", "member_two"];

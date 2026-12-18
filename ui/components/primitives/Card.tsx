@@ -2,7 +2,7 @@
 import { useContext, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Plant, type PlantName } from "../Plant";
-import { OnTint } from "./text";
+import { OnNight, OnTint } from "./text";
 
 /**
  * A cream card. A title always comes with a one-line tagline under it, set tight to the title.
@@ -15,17 +15,14 @@ export function Card({
   className = "",
   plant,
   footer,
-  tone = "surface",
 }: {
   title?: string;
   tagline?: string;
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   plant?: PlantName;
   /** Full-width content under the plant row (e.g. a chart that needs the card's whole width). */
   footer?: ReactNode;
-  /** "data": the two chart cards (How we're growing, Our Manifesto harmony) share one soft sage (v1.5). */
-  tone?: "surface" | "data";
 }) {
   const body = (
     <>
@@ -34,7 +31,7 @@ export function Card({
     </>
   );
   return (
-    <View className={`mt-4 rounded-3xl p-4 ${tone === "data" ? "bg-sage-soft" : "bg-surface"} ${className}`}>
+    <View className={`mt-4 rounded-3xl bg-surface p-4 shadow-card ${className}`}>
       {plant ? (
         <View className="flex-row items-start">
           <Plant name={plant} size={48} className="mr-4" />
@@ -45,6 +42,18 @@ export function Card({
       )}
       {footer}
     </View>
+  );
+}
+
+/**
+ * The dark inset that holds a card's charts and tables (v1.6): the landscape's dark blue, set in
+ * from the card's edges, flat colours and hairlines only. Text and icons inside step up to cream.
+ */
+export function DataPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <OnNight.Provider value>
+      <View className={`mt-4 rounded-2xl bg-night p-4 ${className}`}>{children}</View>
+    </OnNight.Provider>
   );
 }
 

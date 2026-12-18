@@ -8,11 +8,12 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Text, View } from "react-native";
 import type { Level } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
-import type { Author } from "@/config/constants";
+import type { Author, MemberRef } from "@/config/constants";
 import { ActivityRow } from "../components/ActivityFeed";
 import { Icon, LEVEL_ICON } from "../components/icons";
-import { Body, Button, Card, Collapsible, Page, PageTitle, Segmented, Small } from "../components/primitives";
+import { ActivitySection, Body, Button, Card, Page, PageTitle, Segmented, Small } from "../components/primitives";
 import { ShareTable, type ShareColumn } from "../components/ShareTable";
+import { voiceColour } from "../components/series";
 import { EmptyState, QueryState } from "../components/states";
 import { levelName, whenPhrase } from "../lib/copy";
 import { timeZone } from "../lib/time";
@@ -77,9 +78,9 @@ export function CheckinsHubScreen() {
                   {l.ready ? <Button label={t("checkins.begin")} carat="arrow" href={routes.checkin(l.level)} /> : null}
                 </View>
                 {!l.ready ? (
-                  // A pill, lined up with the text column (past the 40px icon and its 16px gap).
+                  // The card's action sits at its right edge, like Begin and Home's Open (v1.6).
                   <Button
-                    className="ml-14 mt-3 self-start"
+                    className="mt-3 self-end"
                     variant="secondary"
                     leadingCarat="calendar"
                     label={t("checkins.early")}
@@ -103,10 +104,10 @@ type HubLevel = inferRouterOutputs<AppRouter>["checkin"]["hub"][number];
 function CheckinHarmony({ levels }: { levels: HubLevel[] }) {
   const s = useSession();
   const cols: ShareColumn[] = [
-    { key: "together", kind: "together", label: t("tree.harmonyTogether"), a11y: t("tree.harmonyTogether") },
+    { key: "together", colour: voiceColour("together"), label: t("tree.harmonyTogether"), a11y: t("tree.harmonyTogether") },
     ...s.members.map((m) => ({
       key: m.memberRef,
-      kind: "personal" as const,
+      colour: voiceColour(m.memberRef as MemberRef),
       kicker: t("tree.harmonyPersonal"),
       label: m.displayName,
       a11y: t("ownership.personalOf", { name: m.displayName }),
@@ -130,13 +131,7 @@ function History() {
   const q = useInfiniteQuery(trpc.checkin.history.infiniteQueryOptions({}, { getNextPageParam: (p) => p.nextCursor ?? undefined }));
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
-    <Collapsible
-      persistKey="checkin-history"
-      title={t("checkins.history.title")}
-      tagline={t("checkins.history.subtitle")}
-      plant="checkins"
-      tone="lime"
-    >
+    <ActivitySection persistKey="checkin-history" title={t("checkins.history.title")} tagline={t("checkins.history.subtitle")}>
       <QueryState isPending={q.isPending} isError={q.isError} refetch={() => void q.refetch()} lines={3}>
         {items.length === 0 ? (
           <Body muted className="mt-3">
@@ -161,6 +156,6 @@ function History() {
           />
         ) : null}
       </QueryState>
-    </Collapsible>
+    </ActivitySection>
   );
 }

@@ -4,6 +4,8 @@
  * Callers use our semantic names; this map is the single place a name meets a Lucide glyph.
  * Always paired with visible text or an a11y label by callers (§9), so glyphs are aria-hidden.
  */
+import { useContext } from "react";
+import { OnNight } from "./primitives/text";
 import {
   ArrowRight,
   CalendarClock,
@@ -93,17 +95,19 @@ export type IconName = keyof typeof GLYPHS;
 /** Dark green sampled from the landscape; used for every icon and carat. */
 export const CARAT_COLOR = C.mossDeep;
 
-export function Icon({ name, size = 24, color = CARAT_COLOR }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 24, color }: { name: IconName; size?: number; color?: string }) {
   const Glyph = GLYPHS[name];
+  // On a dark data card (v1.6) icons step up to the card's sage.
+  const night = useContext(OnNight);
   return (
     <View aria-hidden>
-      <Glyph size={size} color={color} strokeWidth={1.8} />
+      <Glyph size={size} color={color ?? (night ? C.nightMuted : CARAT_COLOR)} strokeWidth={1.8} />
     </View>
   );
 }
 
 /** A small carat (16px by default, on the 8px grid). */
-export function Carat({ name, size = 16, color = CARAT_COLOR }: { name: IconName; size?: number; color?: string }) {
+export function Carat({ name, size = 16, color }: { name: IconName; size?: number; color?: string }) {
   return <Icon name={name} size={size} color={color} />;
 }
 

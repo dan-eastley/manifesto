@@ -19,5 +19,10 @@
   "gold": "#ECB954",
   "meadow": "#CBB46B",
   "pine": "#457774",
-  "lime": "#C7CD93"
+  "lime": "#C7CD93",
+  "night": "#0D313C",
+  "nightLine": "#2F4C51",
+  "nightMuted": "#C9CB8E",
+  "seriesTogether": "#86A845",
+  "seriesMembers": ["#4E9FD6", "#E3795C", "#B37BD0", "#C29029"]
 }
