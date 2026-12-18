@@ -8,7 +8,7 @@ const FIXED = { position: "fixed" } as unknown as ViewStyle;
 const ToastContext = createContext<(msg: string) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 
-/** Quiet, polite confirmations (aria-live), at the top of the screen, clear of the keyboard and tab bar. */
+/** Quiet, polite confirmations (aria-live), just below the header so they never cover a page title (R12), clear of the keyboard and tab bar. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [msg, setMsg] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -24,7 +24,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-live="polite"
         pointerEvents="none"
         style={FIXED}
-        className="left-0 right-0 top-[max(1rem,env(safe-area-inset-top))] z-50 items-center px-4"
+        className="left-0 right-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 items-center px-4"
       >
         {msg ? (
           <View className="rounded-full bg-ink px-4 py-2">

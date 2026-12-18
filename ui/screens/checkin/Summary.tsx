@@ -5,7 +5,7 @@ import { View } from "react-native";
 import type { Author } from "@/config/constants";
 import { t } from "@/config/i18n";
 import { Icon } from "../../components/icons";
-import { Body, Button, Card, Heading, Small } from "../../components/primitives";
+import { Body, Button, Card, PageTitle } from "../../components/primitives";
 import { promptText } from "../../lib/copy";
 import { routes, useNav } from "../../platform/nav";
 import type { Prompts } from "./model";
@@ -17,9 +17,8 @@ export function Summary({ prompts, author }: { prompts: Prompts; author: Author 
   const visible = prompts.map((p, i) => ({ p, i })).filter(({ i }) => !dismissed.has(i));
   return (
     <Wrap>
-      <Heading>{t("prompts.title")}</Heading>
-      <Small>{t("prompts.subtitle")}</Small>
-      {visible.length === 0 ? <Body className="mt-4">{t("prompts.none")}</Body> : null}
+      <PageTitle title={t("prompts.title")} tagline={t("prompts.subtitle")} />
+      {visible.length === 0 ? <Body className="mt-2">{t("prompts.none")}</Body> : null}
       {visible.map(({ p, i }) => (
         <Card key={i} className={p.tone === "celebrate" ? "bg-sage-soft" : ""}>
           <View className="flex-row items-start">

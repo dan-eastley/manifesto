@@ -9,7 +9,10 @@ test.describe("UC-05 Paths & Roots", { tag: "@UC-05" }, () => {
     await u.link(t("node.addChild.strategy")).click();
     await expect(u.heading(t("editor.newTitle", { term: "Path" }))).toBeVisible();
     await u.button(t("editor.addDetail")).click();
-    await expect(solo.getByRole("slider", { name: t("fields.horizonValue.label") })).toHaveAttribute("aria-valuetext", /\d+ months?$/);
+    await expect(solo.getByRole("slider", { name: t("fields.horizonValue.label.principle") })).toHaveAttribute(
+      "aria-valuetext",
+      /\d+ months?$/,
+    );
     await u.field(t("fields.name.label")).fill("Cook Together");
     await u.button(t("editor.save")).click();
     await expect(u.heading("Cook Together")).toBeVisible();

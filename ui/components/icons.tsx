@@ -31,7 +31,6 @@ import {
   Plus,
   Route,
   Settings,
-  Sparkles,
   Sprout,
   Sunrise,
   TreeDeciduous,
@@ -82,7 +81,7 @@ const GLYPHS = {
   perishing: Wind,
   // Option & prompt accents
   prompt: MessageCircleHeart,
-  start: Sparkles,
+  start: Sprout,
   join: UserPlus,
   rhythm: CalendarRange,
   years: Mountain,

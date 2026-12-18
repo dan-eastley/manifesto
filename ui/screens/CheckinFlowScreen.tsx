@@ -19,7 +19,7 @@ import { t } from "@/config/i18n";
 import { Icon } from "../components/icons";
 import { Button, Card, Small } from "../components/primitives";
 import { EmptyState, QueryState } from "../components/states";
-import { authorLabel, levelName } from "../lib/copy";
+import { authorLabel, levelName, termOf } from "../lib/copy";
 import { timeZone } from "../lib/time";
 import { useOnline } from "../providers/online";
 import { routes, useNav, useParam } from "../platform/nav";
@@ -103,6 +103,18 @@ function Flow({ level }: { level: Level }) {
   const voiceChip = together ? t("checkins.voiceChipTogether") : t("checkins.voiceChipPersonal", { name: authorLabel(s.members, author) });
   const answered = Object.values(draft.entries).filter((e) => e.growth !== undefined).length;
   const canFinish = online && answered > 0;
+  // A Seasonal's dots cover only the Horizon in hand, and start afresh after each pause (R1).
+  const dots = useMemo(() => {
+    if (level !== "seasonal" || !step) return { index: Math.min(draft.step, steps.length - 1), count: steps.length };
+    const own = steps.map((x, i) => ({ x, i })).filter(({ x }) => x.item === step.item && x.kind !== "between");
+    return {
+      index: Math.max(
+        0,
+        own.findIndex(({ i }) => i === draft.step),
+      ),
+      count: own.length,
+    };
+  }, [level, step, steps, draft.step]);
 
   const setEntry = (patch: Partial<Entry>) =>
     item && setDraft((d) => ({ ...d, entries: { ...d.entries, [item.id]: { ...(d.entries[item.id] ?? { answers: {} }), ...patch } } }));
@@ -165,7 +177,9 @@ function Flow({ level }: { level: Level }) {
           </Pressable>
         </View>
         <Small className="tabular-nums">
-          {steps.length ? t("checkins.progress", { current: Math.min(draft.step + 1, steps.length), total: steps.length }) : ""}
+          {data && item && step
+            ? t("checkins.progress", { term: termOf(item.type), current: step.item + 1, total: data.items.length })
+            : ""}
         </Small>
       </View>
 
@@ -223,6 +237,8 @@ function Flow({ level }: { level: Level }) {
             step={step}
             stepIndex={draft.step}
             stepCount={steps.length}
+            dots={dots}
+            online={online}
             entry={entry}
             together={together}
             canUndo={level === "reflection" && lastTap !== null}

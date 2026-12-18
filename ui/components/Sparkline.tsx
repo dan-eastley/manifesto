@@ -1,7 +1,7 @@
 "use client";
 /**
  * Trend SHAPE only (§2.8, v1.3): no arrows, no numbers, no axes, never a scoreboard. One point
- * per Check-In, so the line goes up or down with each one.
+ * per Check-In, so the line goes up or down with each one. One Check-In is a lone dot.
  *
  * v1.6 (DECISIONS D-4): drawn flat on the dark data panel in the voice's own colour. "The line"
  * (Sprouting) is a dashed hairline across the middle; the shape is a 2px line with a faint flat
@@ -55,16 +55,11 @@ export function Sparkline({
   const y = (v: number) => mid - (Math.max(-2, Math.min(2, v)) / 2) * (mid - padY);
   const x = (i: number) => padX + (i * (width - padX * 2)) / n;
 
-  // A single Check-In draws as a level line at its height, its dot in the middle.
+  // A single Check-In is just its dot, in the middle at its height: no line to draw yet (R5).
   const single = shape.length === 1;
-  const pts: Pt[] = single
-    ? [
-        [padX, y(shape[0]!)],
-        [width - padX, y(shape[0]!)],
-      ]
-    : shape.map((v, i) => [x(i), y(v)]);
+  const pts: Pt[] = shape.map((v, i) => [x(i), y(v)]);
   const latest: Pt = single ? [width / 2, y(shape[0]!)] : pts[pts.length - 1]!;
-  const ridge = shape.length ? smooth(pts, padY / 2, h - padY / 2) : "";
+  const ridge = shape.length > 1 ? smooth(pts, padY / 2, h - padY / 2) : "";
   const first = pts[0];
   const last = pts[pts.length - 1];
   // The band between the shape and "the line": above it when flourishing, below when not.
@@ -79,9 +74,9 @@ export function Sparkline({
     >
       {width > 0 && shape.length ? (
         <Svg width={width} height={h} aria-hidden>
-          <Path d={band} fill={colour} fillOpacity={0.18} />
+          {ridge ? <Path d={band} fill={colour} fillOpacity={0.18} /> : null}
           <Line x1={0} x2={width} y1={mid} y2={mid} stroke={C.nightMuted} strokeOpacity={0.5} strokeWidth={1} strokeDasharray="3 4" />
-          <Path d={`M${ridge}`} stroke={colour} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          {ridge ? <Path d={`M${ridge}`} stroke={colour} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
           <Circle cx={latest[0]} cy={latest[1]} r={4} fill={colour} stroke={C.night} strokeWidth={2} />
         </Svg>
       ) : null}

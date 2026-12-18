@@ -31,10 +31,11 @@ test.describe("UC-10 Seasonal, together", { tag: "@UC-10" }, () => {
     // Question views: Skip moves on without answering.
     await expect(u.button(t("checkins.skip"))).toBeVisible();
     await u.button(t("checkins.skip")).click();
-    // Seasonal walks every Horizon/Path/Root question (11 views here): skip on to the end.
+    // Progress counts Horizons, not views; the dots cover this Horizon's questions only.
+    await expect(a.getByText(t("checkins.progress", { term: "Horizon", current: 1, total: 1 }))).toBeVisible();
+    // Skip on through this Horizon's questions to the end.
     const finish = u.button(t("checkins.finish"));
     for (let step = 3; step < 25; step++) {
-      await expect(a.getByText(new RegExp(`^${step}/\\d+$`))).toBeVisible(); // view has rendered
       if (await finish.isVisible()) break;
       await u.button(t("checkins.skip")).click();
     }

@@ -11,7 +11,7 @@ test.describe("UC-03 First shared Horizon", { tag: "@UC-03" }, () => {
     await expect(u.heading(t("editor.newTitle", { term: "Horizon" }))).toBeVisible();
     await expect(u.radio(t("ownership.shared"))).toHaveAttribute("aria-checked", "true");
     await u.button(t("editor.addDetail")).click();
-    const slider = a.getByRole("slider", { name: t("fields.horizonValue.label") });
+    const slider = a.getByRole("slider", { name: t("fields.horizonValue.label.strategy") });
     await expect(slider).toHaveAttribute("aria-valuetext", /\d+ years$/);
     await u.field(t("fields.name.label")).fill("Grow Together");
     await u.button(t("editor.save")).click();
@@ -43,7 +43,7 @@ test.describe("UC-03 First shared Horizon", { tag: "@UC-03" }, () => {
     await solo.goto("/manifesto/new?type=strategy");
     await u.field(t("fields.name.label")).fill("Far Off");
     await u.button(t("editor.addDetail")).click();
-    const slider = solo.getByRole("slider", { name: t("fields.horizonValue.label") });
+    const slider = solo.getByRole("slider", { name: t("fields.horizonValue.label.strategy") });
     await slider.focus();
     await slider.press("End");
     const max = await slider.getAttribute("max");

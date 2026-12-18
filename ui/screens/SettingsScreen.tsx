@@ -8,7 +8,6 @@ import { RHYTHMS, type Rhythm } from "@/config/constants";
 import { t, tx } from "@/config/i18n";
 import { LIMITS, checkDisplayName, checkManifestoName } from "@/config/limits";
 import { Body, Button, ButtonRow, Card, Divider, Page, PageTitle, RadioGroup, RowLink, TextField } from "../components/primitives";
-import { Icon } from "../components/icons";
 import { LazyTutorial as Tutorial } from "../components/LazyTutorial";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
@@ -119,7 +118,6 @@ export function SettingsScreen() {
             value: r,
             label: tx(`rhythm.${r}.label`),
             description: tx(`rhythm.${r}.desc`),
-            icon: <Icon name="rhythm" size={24} />,
           }))}
         />
       </Card>
