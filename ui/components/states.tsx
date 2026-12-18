@@ -12,7 +12,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
       {Array.from({ length: lines }).map((_, i) => (
         <View key={i} className="mb-2 h-4 rounded-lg bg-line" style={{ width: `${90 - ((i * 23) % 40)}%` }} />
       ))}
-      <View className="mt-2 h-24 rounded-3xl bg-surface" />
+      <View className="mt-2 h-24 rounded-3xl bg-surface shadow-card" />
     </View>
   );
 }
@@ -32,7 +32,7 @@ export function EmptyState({
   ctaHref?: string;
 }) {
   return (
-    <View className="mt-6 items-center rounded-3xl bg-surface px-6 py-8">
+    <View className="mt-6 items-center rounded-3xl bg-surface px-6 py-8 shadow-card">
       <View className="h-16 w-16 items-center justify-center rounded-full bg-sage-soft">
         <Icon name="sprouting" size={32} />
       </View>

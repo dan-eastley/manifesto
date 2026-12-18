@@ -11,7 +11,7 @@ import type { Item } from "./model";
 /** The flow sits on a surface card so it stays readable over the landscape. */
 export const Wrap = ({ children }: { children: React.ReactNode }) => (
   <View className="w-full max-w-content self-center px-4 pb-[32rem] pt-4">
-    <View className="rounded-3xl bg-paper/95 p-4 md:p-6">{children}</View>
+    <View className="rounded-3xl bg-paper/95 p-4 shadow-card md:p-6">{children}</View>
   </View>
 );
 
