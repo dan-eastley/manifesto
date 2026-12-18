@@ -104,7 +104,6 @@ type HubLevel = inferRouterOutputs<AppRouter>["checkin"]["hub"][number];
 function CheckinHarmony({ levels }: { levels: HubLevel[] }) {
   const s = useSession();
   const cols: ShareColumn[] = [
-    { key: "together", colour: voiceColour("together"), label: t("tree.harmonyTogether"), a11y: t("tree.harmonyTogether") },
     ...s.members.map((m) => ({
       key: m.memberRef,
       colour: voiceColour(m.memberRef as MemberRef),
@@ -112,6 +111,7 @@ function CheckinHarmony({ levels }: { levels: HubLevel[] }) {
       label: m.displayName,
       a11y: t("ownership.personalOf", { name: m.displayName }),
     })),
+    { key: "together", colour: voiceColour("together"), label: t("tree.harmonyTogether"), a11y: t("tree.harmonyTogether") },
   ];
   const byLevel = new Map(levels.map((l) => [l.level as string, l]));
   return (

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { Carat, Icon, NODE_ICON } from "../components/icons";
-import { Body, Breadcrumb, Button, Card, Collapsible, Heading, Small, toBullets } from "../components/primitives";
+import { Body, Breadcrumb, Button, ActivitySection, Card, Heading, Small, toBullets } from "../components/primitives";
 import { Sheet } from "../components/Sheet";
 import { EmptyState, QueryState } from "../components/states";
 import { useToast } from "../components/Toast";
@@ -148,7 +148,7 @@ export function NodeDetailScreen() {
               </Card>
             ) : null}
 
-            <Collapsible persistKey="node-history" title={t("node.history", { term })} tagline={t("node.historyTagline", { term })}>
+            <ActivitySection persistKey="node-history" title={t("node.history", { term })} tagline={t("node.historyTagline", { term })}>
               {d.history.length === 0 ? <Body muted>{t("node.historyEmpty")}</Body> : null}
               {d.history.map((h) => (
                 <View key={h.id} className="mb-2 flex-row items-start">
@@ -158,7 +158,7 @@ export function NodeDetailScreen() {
                   <Small className="flex-1 text-ink">{`${traceLine(s.members, h, s.activeAuthor)} · ${shortDate(new Date(h.at))}`}</Small>
                 </View>
               ))}
-            </Collapsible>
+            </ActivitySection>
           </>
         ) : null}
       </QueryState>

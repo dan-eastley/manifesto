@@ -23,6 +23,7 @@ import {
   History,
   House,
   Leaf,
+  LogOut,
   Mountain,
   MessageCircleHeart,
   Pencil,
@@ -88,6 +89,7 @@ const GLYPHS = {
   together: Users,
   person: UserRound,
   repeat: Repeat,
+  signOut: LogOut,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof GLYPHS;

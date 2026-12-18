@@ -5,6 +5,8 @@ test.describe("UC-20 Nothing set up", { tag: "@UC-20" }, () => {
     const u = ui(solo);
     await expect(u.heading(t("home.firstRunTitle"))).toBeVisible();
     await expect(u.link(t("home.firstHorizon"))).toBeVisible();
+    // Solo: no "You're here" menu, so the header pill is Sign out itself (v1.8).
+    await expect(solo.getByRole("button", { name: t("settings.signOut") })).toBeVisible();
 
     await u.tab("manifesto").click();
     await expect(u.link(t("empty.treeCta"))).toBeVisible();

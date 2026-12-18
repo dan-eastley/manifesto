@@ -20,5 +20,9 @@ test.describe("UC-06 Active author", { tag: "@UC-06" }, () => {
     // The choice sticks on this device across reloads.
     await a.reload();
     await expect(a.getByRole("button", { name: t("activeAuthor.switchA11y", { name: names.b }) })).toBeVisible();
+
+    // Sign out lives in the "You're here" menu (v1.8), not in Settings.
+    await a.getByRole("button", { name: /^Change who's here/ }).click();
+    await expect(a.getByRole("dialog").getByRole("button", { name: t("settings.signOut") })).toBeVisible();
   });
 });
