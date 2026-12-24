@@ -27,6 +27,7 @@ import { useSession } from "../shell/session";
 import { useTRPC } from "../trpc";
 import { BetweenStep } from "./checkin/BetweenStep";
 import { ItemStep } from "./checkin/ItemStep";
+import { liveEntries, loadDraft, removeDraft, saveDraft } from "../lib/drafts";
 import { buildSteps, draftKey, type Draft, type Entry, type Prompts } from "./checkin/model";
 import { Wrap } from "./checkin/parts";
 import { DetailsSheet, HelpSheet, LeaveSheet } from "./checkin/sheets";
@@ -72,18 +73,13 @@ function Flow({ level }: { level: Level }) {
   useEffect(() => {
     setPrompts(null);
     setDraft({ step: 0, entries: {} });
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Draft | null;
-      setResumable(saved && Object.keys(saved.entries).length ? saved : null);
-    } catch {
-      setResumable(null);
-    }
+    setResumable(loadDraft(key));
   }, [key]);
 
   // Persist progress as you go (resume-safe).
   useEffect(() => {
     if (resumable || prompts) return;
-    if (Object.keys(draft.entries).length) localStorage.setItem(key, JSON.stringify(draft));
+    if (Object.keys(draft.entries).length) saveDraft(key, draft);
   }, [draft, key, resumable, prompts]);
 
   useEffect(() => () => void (advanceTimer.current && clearTimeout(advanceTimer.current)), []);
@@ -101,7 +97,18 @@ function Flow({ level }: { level: Level }) {
   const together = author === "together";
   const atEnd = draft.step >= steps.length - 1;
   const voiceChip = together ? t("checkins.voiceChipTogether") : t("checkins.voiceChipPersonal", { name: authorLabel(s.members, author) });
-  const answered = Object.values(draft.entries).filter((e) => e.growth !== undefined).length;
+  // Only items still in this Check-In count (a resumed draft may name a since-removed Root).
+  const current = useMemo(
+    () =>
+      data
+        ? liveEntries(
+            draft,
+            data.items.map((i) => i.id),
+          )
+        : draft.entries,
+    [data, draft],
+  );
+  const answered = Object.values(current).filter((e) => e.growth !== undefined).length;
   const canFinish = online && answered > 0;
   // A Seasonal's dots cover only the Horizon in hand, and start afresh after each pause (R1).
   const dots = useMemo(() => {
@@ -122,13 +129,13 @@ function Flow({ level }: { level: Level }) {
   const exit = () => nav.replace(routes.checkins);
 
   const submit = async () => {
-    const entries = Object.entries(draft.entries)
+    const entries = Object.entries(current)
       .filter(([, e]) => e.growth !== undefined)
       .map(([nodeId, e]) => ({ nodeId, growth: e.growth!, answers: Object.keys(e.answers).length ? e.answers : undefined }));
     if (!entries.length) return;
     const res = await record.mutateAsync({ level, author, timeZone: timeZone(), entries }).catch(() => null);
     if (!res) return; // saveFailed shown; answers kept
-    localStorage.removeItem(key);
+    removeDraft(key);
     setPrompts(res.prompts);
     void qc.invalidateQueries();
   };
@@ -205,7 +212,7 @@ function Flow({ level }: { level: Level }) {
                 variant="secondary"
                 label={t("checkins.startOver")}
                 onPress={() => {
-                  localStorage.removeItem(key);
+                  removeDraft(key);
                   setResumable(null);
                 }}
               />
@@ -262,11 +269,11 @@ function Flow({ level }: { level: Level }) {
         open={leaving}
         onStay={() => setLeaving(false)}
         onSave={() => {
-          localStorage.setItem(key, JSON.stringify(draft));
+          saveDraft(key, draft);
           exit();
         }}
         onDiscard={() => {
-          localStorage.removeItem(key);
+          removeDraft(key);
           exit();
         }}
       />

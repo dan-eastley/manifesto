@@ -16,6 +16,8 @@ export interface Publisher {
 export const channelFor = (manifestoId: string) => `private-manifesto-${manifestoId}`;
 export const SIGNAL_EVENT = "signal";
 
+const PUBLISH_TIMEOUT_MS = 2_000;
+
 const noop: Publisher = { publish: async () => {} };
 
 let publisher: Publisher | undefined;
@@ -24,7 +26,8 @@ export function getPublisher(): Publisher {
   if (publisher) return publisher;
   const cfg = realtimeServerConfig();
   if (!cfg) return (publisher = noop);
-  const pusher = new Pusher({ ...cfg, useTLS: true });
+  // Publishing runs after the commit, before the response: a stalled provider must not hold up every save.
+  const pusher = new Pusher({ ...cfg, useTLS: true, timeout: PUBLISH_TIMEOUT_MS });
   publisher = {
     publish: async (manifestoId, signals) => {
       await pusher.trigger(channelFor(manifestoId), SIGNAL_EVENT, { signals });

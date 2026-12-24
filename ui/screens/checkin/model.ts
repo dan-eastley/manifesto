@@ -7,11 +7,9 @@ type Out = inferRouterOutputs<AppRouter>;
 export type SessionData = Out["checkin"]["session"];
 export type Prompts = Out["checkin"]["record"]["prompts"];
 export type Item = SessionData["items"][number];
-export type Entry = { growth?: number; answers: Record<string, string> };
-export type Draft = { step: number; entries: Record<string, Entry> };
 export type Step = { item: number; kind: "growth" | "retro" | "question" | "between"; question?: string };
 
-export { draftKey } from "../../lib/drafts";
+export { draftKey, type Draft, type Entry } from "../../lib/drafts";
 
 export function buildSteps(level: Level, data: SessionData): Step[] {
   return data.items.flatMap((_, i): Step[] => {
