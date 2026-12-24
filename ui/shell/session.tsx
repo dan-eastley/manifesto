@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { PRESENCE_TIMEOUT_MS, type Author, type MemberRef } from "@/config/constants";
 import type { MemberLite } from "../lib/copy";
+import { getItem, setItem } from "../lib/storage";
 
 export type Membership = {
   manifestoId: string;
@@ -63,7 +64,7 @@ export function SessionProvider({
   const paired = membership.members.length >= 2;
   const [stored, setStored] = useState<Author | null>(null);
   useEffect(() => {
-    const v = localStorage.getItem(storageKey(membership, user.id)) as Author | null;
+    const v = getItem(storageKey(membership, user.id)) as Author | null;
     setStored(v);
   }, [membership, user.id]);
 
@@ -76,7 +77,7 @@ export function SessionProvider({
 
   const setActiveAuthor = useCallback(
     (a: Author) => {
-      localStorage.setItem(storageKey(membership, user.id), a);
+      setItem(storageKey(membership, user.id), a);
       setStored(a);
     },
     [membership, user.id],

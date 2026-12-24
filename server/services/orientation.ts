@@ -6,8 +6,8 @@ import { eq } from "drizzle-orm";
 import { DEFAULT_RHYTHM, type Rhythm } from "../../config/constants";
 import type { Db } from "../../db/client";
 import { manifestoMembers, manifestoSettings, manifestos, users } from "../../db/schema";
-import { fail } from "../errors";
-import { findMembership, membersOfUser, settingsOfUser } from "./scope";
+import { fail, isUniqueViolation } from "../errors";
+import { findMembership, membersOfUser, ONE_PER_USER, settingsOfUser } from "./scope";
 
 export async function ensureUser(db: Db, input: { id: string; email: string }) {
   await db
@@ -49,14 +49,20 @@ export async function startManifesto(db: Db, userId: string, input: { name?: str
   if (!user) return fail("NOT_FOUND");
   if (!user.displayName) fail("NEEDS_DISPLAY_NAME");
   if (await findMembership(db, userId)) fail("ALREADY_MEMBER");
-  return db.transaction(async (tx) => {
-    const [m] = await tx
-      .insert(manifestos)
-      .values({ name: input.name?.trim() || null })
-      .returning();
-    if (!m) return fail("NOT_FOUND");
-    await tx.insert(manifestoSettings).values({ manifestoId: m.id, rhythm: input.rhythm ?? DEFAULT_RHYTHM });
-    await tx.insert(manifestoMembers).values({ manifestoId: m.id, userId, memberRef: "member_one" });
-    return { manifestoId: m.id };
-  });
+  try {
+    return await db.transaction(async (tx) => {
+      const [m] = await tx
+        .insert(manifestos)
+        .values({ name: input.name?.trim() || null })
+        .returning();
+      if (!m) return fail("NOT_FOUND");
+      await tx.insert(manifestoSettings).values({ manifestoId: m.id, rhythm: input.rhythm ?? DEFAULT_RHYTHM });
+      // A double-submit (or a Join racing this Start) loses on the unique user index and rolls back.
+      await tx.insert(manifestoMembers).values({ manifestoId: m.id, userId, memberRef: "member_one" });
+      return { manifestoId: m.id };
+    });
+  } catch (e) {
+    if (isUniqueViolation(e, ONE_PER_USER)) return fail("ALREADY_MEMBER");
+    throw e;
+  }
 }

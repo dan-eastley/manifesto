@@ -4,6 +4,7 @@
  * future consumers (push, digests) subscribe here with no change to callers.
  */
 import type { Author, Level, MemberRef, NodeType, Rhythm } from "../config/constants";
+import { log } from "./log";
 import { getPublisher } from "./realtime/publisher";
 
 type NodePayload = {
@@ -82,9 +83,14 @@ export const emitEvent: Emitter = async (events) => {
   const publisher = getPublisher();
   await Promise.all(
     [...byManifesto].map(([id, signals]) =>
-      publisher.publish(id, signals).catch(() => {
-        // Swallow: no content in logs; clients still refetch on focus.
-        console.warn("[realtime] publish failed");
+      publisher.publish(id, signals).catch((e: unknown) => {
+        // Swallow: clients still refetch on focus. Ids and the error only — never content.
+        log("warn", "realtime_publish_failed", {
+          source: "server",
+          manifestoId: id,
+          signals: signals.length,
+          message: e instanceof Error ? e.message : String(e),
+        });
       }),
     ),
   );

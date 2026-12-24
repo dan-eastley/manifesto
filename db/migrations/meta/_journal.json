@@ -15,6 +15,13 @@
       "when": 1797510633091,
       "tag": "0001_drop_implication",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798126518455,
+      "tag": "0002_one_manifesto_per_user",
+      "breakpoints": true
     }
   ]
 }

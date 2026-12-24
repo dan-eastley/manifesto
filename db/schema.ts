@@ -6,6 +6,7 @@
  *  - activity gains `changes` jsonb (field names / cascade count; never content) for "{A} updated 'Why it…'".
  *  - invites table (§7 pairing needs persisted, single-use, expiring tokens).
  *  - checkins unique per (node, level, author, period) — a re-check-in in the same period replaces the earlier one.
+ *  - manifesto_members unique per user — one Manifesto per person, race-proof.
  */
 import { sql } from "drizzle-orm";
 import {
@@ -66,7 +67,8 @@ export const manifestoMembers = pgTable(
   (t) => [
     uniqueIndex("manifesto_members_manifesto_user_uq").on(t.manifestoId, t.userId),
     uniqueIndex("manifesto_members_manifesto_ref_uq").on(t.manifestoId, t.memberRef),
-    index("manifesto_members_user_idx").on(t.userId),
+    // One Manifesto per person (MVP, §7) — enforced by the database, not just the service check.
+    uniqueIndex("manifesto_members_user_uq").on(t.userId),
   ],
 );
 

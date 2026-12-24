@@ -4,12 +4,20 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import ws from "ws";
+import { log } from "../server/log";
 import * as schema from "./schema";
 
 /** Driver-agnostic database handle (Neon in prod; PGlite in tests). */
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 let db: Db | undefined;
+
+/**
+ * An idle pooled connection can drop (Neon suspends idle computes; networks blip).
+ * The pool then emits "error", and an unhandled "error" event crashes the process —
+ * every in-flight request on this instance with it. Log it; the pool reconnects.
+ */
+const onPoolError = (e: Error) => log("warn", "db_pool_error", { source: "server", message: e.message });
 
 /** A database on this machine (local dev, the browser e2e suite, CI's Postgres service). */
 export function isLocalDatabase(url: string): boolean {
@@ -32,10 +40,12 @@ export function getDb(): Db {
     if (!url) throw new Error("DATABASE_URL is not set");
     if (isLocalDatabase(url)) {
       const pool = new pg.Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX) || 10 });
+      pool.on("error", onPoolError);
       db = drizzlePg({ client: pool, schema }) as unknown as Db;
     } else {
       if (typeof WebSocket === "undefined") neonConfig.webSocketConstructor = ws;
       const pool = new Pool({ connectionString: url });
+      pool.on("error", onPoolError);
       db = drizzle({ client: pool, schema }) as unknown as Db;
     }
   }

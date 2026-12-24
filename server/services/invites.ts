@@ -7,9 +7,9 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { INVITE_ALPHABET, INVITE_CODE_LENGTH, INVITE_TTL_DAYS, MAX_MEMBERS, MEMBER_REFS } from "../../config/constants";
 import type { Db } from "../../db/client";
 import { activity, invites, manifestoMembers, manifestos, users } from "../../db/schema";
-import { fail } from "../errors";
+import { fail, isUniqueViolation } from "../errors";
 import type { DomainEvent, Emitter } from "../events";
-import { findMembership, getSettings, isPaired, loadMembers, type Scope } from "./scope";
+import { findMembership, getSettings, isPaired, loadMembers, ONE_PER_USER, type Scope } from "./scope";
 
 export function generateCode(): string {
   let s = "";
@@ -53,6 +53,8 @@ export async function regenerateInvite(scope: Scope) {
   if (isPaired(scope)) fail("MANIFESTO_FULL");
   const now = scope.now();
   const invite = await scope.db.transaction(async (tx) => {
+    // Serialise concurrent regenerations so only one code is ever live.
+    await tx.select({ id: manifestos.id }).from(manifestos).where(eq(manifestos.id, scope.manifestoId)).for("update");
     await tx
       .update(invites)
       .set({ revokedAt: now })
@@ -84,7 +86,20 @@ export async function previewInvite(db: Db, userId: string, code: string, now = 
 
 export async function redeemInvite(db: Db, userId: string, code: string, emit: Emitter, now = new Date()) {
   const events: DomainEvent[] = [];
-  const result = await db.transaction(async (tx) => {
+  let result: Awaited<ReturnType<typeof joinOnce>>;
+  try {
+    result = await joinOnce(db, userId, code, events, now);
+  } catch (e) {
+    // Lost a race with this person's own Start/Join: the unique user index rolled it back.
+    if (isUniqueViolation(e, ONE_PER_USER)) return fail("ALREADY_MEMBER");
+    throw e;
+  }
+  await emit(events);
+  return result;
+}
+
+async function joinOnce(db: Db, userId: string, code: string, events: DomainEvent[], now: Date) {
+  return db.transaction(async (tx) => {
     const [u] = await tx.select().from(users).where(eq(users.id, userId));
     if (!u?.displayName) fail("NEEDS_DISPLAY_NAME");
     const invite = await resolveInvite(tx as unknown as Db, userId, code, now);
@@ -97,10 +112,11 @@ export async function redeemInvite(db: Db, userId: string, code: string, emit: E
     if (existing.length >= MAX_MEMBERS) fail("MANIFESTO_FULL");
     const ref = MEMBER_REFS.find((r) => !existing.some((e) => e.ref === r));
     if (!ref) return fail("MANIFESTO_FULL");
+    // Re-check under the manifesto lock: a code revoked or used since we read it is no longer valid.
     const used = await tx
       .update(invites)
       .set({ usedAt: now, usedBy: userId })
-      .where(and(eq(invites.id, invite.id), isNull(invites.usedAt)))
+      .where(and(eq(invites.id, invite.id), activeWhere(now)))
       .returning();
     if (used.length === 0) fail("INVITE_INVALID");
     await tx.insert(manifestoMembers).values({ manifestoId: invite.manifestoId, userId, memberRef: ref });
@@ -111,6 +127,4 @@ export async function redeemInvite(db: Db, userId: string, code: string, emit: E
     });
     return { manifestoId: invite.manifestoId, memberRef: ref };
   });
-  await emit(events);
-  return result;
 }

@@ -38,11 +38,7 @@ export function AuthorSwitch() {
   const { signOut } = useClerk();
   const [open, setOpen] = useState(false);
   const leave = () => {
-    try {
-      clearDrafts();
-    } catch {
-      // Storage unavailable (private mode): nothing was kept, so nothing to clear.
-    }
+    clearDrafts(); // never throws: blocked storage means nothing was kept
     void signOut({ redirectUrl: routes.welcome });
   };
   if (!s.paired)

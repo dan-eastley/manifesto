@@ -6,6 +6,15 @@
  */
 import type { Instrumentation } from "next";
 
+/** Once per server start: say plainly if the environment is incomplete. */
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const [{ envProblems }, { log }] = await Promise.all([import("./config/env"), import("./server/log")]);
+  const { errors, warnings } = envProblems();
+  if (errors.length) log("error", "env_invalid", { source: "server", missing: errors.join(", ") });
+  for (const w of warnings) log("warn", "env_incomplete", { source: "server", message: w });
+}
+
 export const onRequestError: Instrumentation.onRequestError = async (err, request, context) => {
   const { log } = await import("./server/log");
   const e = err as Error & { digest?: string };

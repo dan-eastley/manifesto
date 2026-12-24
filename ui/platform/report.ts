@@ -10,6 +10,13 @@ type Entry = { kind: Kind; message: string; stack?: string; digest?: string; pat
 
 const ENDPOINT = "/api/log";
 const MAX_PER_LOAD = 25;
+/**
+ * Trimmed to the server's caps (app/api/log) before sending, and batched small
+ * enough that a full batch stays under its 32 kB body limit — otherwise a burst
+ * of long stacks is refused whole, exactly when the reports matter most.
+ */
+const CAP = { message: 1000, stack: 4000, path: 300 };
+const BATCH = 5;
 const release = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
 
 const queue: Entry[] = [];
@@ -30,7 +37,7 @@ function describe(value: unknown): { message: string; stack?: string } {
 function flush() {
   timer = null;
   if (!queue.length) return;
-  const body = JSON.stringify({ entries: queue.splice(0, 10) });
+  const body = JSON.stringify({ entries: queue.splice(0, BATCH) });
   const blob = new Blob([body], { type: "application/json" });
   if (!(navigator.sendBeacon?.(ENDPOINT, blob) ?? false)) {
     void fetch(ENDPOINT, { method: "POST", body, keepalive: true, headers: { "content-type": "application/json" } }).catch(() => {});
@@ -45,7 +52,14 @@ export function reportError(kind: Kind, value: unknown, extra: { digest?: string
   if (seen.has(key)) return;
   seen.add(key);
   sent++;
-  queue.push({ kind, message, stack, digest: extra.digest, path: location.pathname, release });
+  queue.push({
+    kind,
+    message: message.slice(0, CAP.message),
+    stack: stack?.slice(0, CAP.stack),
+    digest: extra.digest?.slice(0, 100),
+    path: location.pathname.slice(0, CAP.path),
+    release,
+  });
   timer ??= setTimeout(flush, 500);
 }
 

@@ -9,6 +9,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePersistentState } from "../lib/persist";
+import { getItem, setItem } from "../lib/storage";
 import { Pressable, Text, View } from "react-native";
 import { t, tx } from "@/config/i18n";
 import { InviteCard } from "../components/InviteCard";
@@ -37,8 +38,8 @@ export function HomeScreen() {
   // "On app open only": once per browser session, never re-nagged on navigation.
   useEffect(() => {
     if (!q.data?.overdue) return;
-    if (sessionStorage.getItem(OVERDUE_SEEN)) return;
-    sessionStorage.setItem(OVERDUE_SEEN, "1");
+    if (getItem(OVERDUE_SEEN, "session")) return;
+    setItem(OVERDUE_SEEN, "1", "session");
     setShowOverdue(true);
   }, [q.data?.overdue]);
 

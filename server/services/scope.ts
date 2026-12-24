@@ -36,6 +36,9 @@ export async function loadMembers(db: Db, manifestoId: string): Promise<MemberIn
   return rows.map((r) => ({ ...r, displayName: r.displayName ?? "" }));
 }
 
+/** The unique index that makes "one Manifesto per person" race-proof (db/schema.ts). */
+export const ONE_PER_USER = "manifesto_members_user_uq";
+
 /** Resolves the single manifesto a user belongs to (one per user for MVP), or null. */
 export async function findMembership(db: Db, userId: string) {
   const [row] = await db

@@ -15,21 +15,7 @@ const serverSchema = z.object({
   PUSHER_CLUSTER: z.string().optional(),
 });
 
-export type ServerEnv = z.infer<typeof serverSchema>;
-
-let cached: ServerEnv | undefined;
-
-export function serverEnv(): ServerEnv {
-  if (!cached) {
-    const parsed = serverSchema.safeParse(process.env);
-    if (!parsed.success) {
-      const missing = parsed.error.issues.map((i) => i.path.join(".")).join(", ");
-      throw new Error(`Missing or invalid server environment: ${missing}`);
-    }
-    cached = parsed.data;
-  }
-  return cached;
-}
+const PUSHER_VARS = ["PUSHER_APP_ID", "PUSHER_KEY", "PUSHER_SECRET", "PUSHER_CLUSTER"] as const;
 
 export function realtimeServerConfig() {
   const e = process.env;
@@ -39,8 +25,18 @@ export function realtimeServerConfig() {
   return null;
 }
 
-/** Client-visible realtime config (public key + cluster only). */
-export const publicRealtime = {
-  key: process.env.NEXT_PUBLIC_PUSHER_KEY,
-  cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER,
-};
+/**
+ * Startup check (instrumentation.ts): names what's missing or half-set, never the
+ * values. Problems are reported, not thrown, so a misconfigured preview still serves
+ * its public pages and the cause is one search away in the logs.
+ */
+export function envProblems(env: Record<string, string | undefined> = process.env): { errors: string[]; warnings: string[] } {
+  const parsed = serverSchema.safeParse(env);
+  const errors = parsed.success ? [] : [...new Set(parsed.error.issues.map((i) => i.path.join(".")))];
+  const set = PUSHER_VARS.filter((k) => env[k]);
+  const warnings =
+    set.length > 0 && set.length < PUSHER_VARS.length
+      ? [`Realtime is off: ${PUSHER_VARS.filter((k) => !env[k]).join(", ")} not set (the others are)`]
+      : [];
+  return { errors, warnings };
+}
