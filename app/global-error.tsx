@@ -6,9 +6,12 @@
 import { useEffect } from "react";
 import { t } from "@/config/i18n";
 import { reportError } from "@/ui/platform/report";
+import { recoverFromStaleDeploy } from "@/ui/platform/staleDeploy";
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
-  useEffect(() => reportError("render", error, { digest: error.digest }), [error]);
+  useEffect(() => {
+    if (!recoverFromStaleDeploy(error)) reportError("render", error, { digest: error.digest });
+  }, [error]);
   return (
     <html lang="en">
       <body style={{ fontFamily: "system-ui, sans-serif", padding: 32, textAlign: "center" }}>

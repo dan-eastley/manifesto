@@ -51,11 +51,18 @@ function resolveOwner(scope: Scope, ownership: Ownership, ownerRef: MemberRef | 
   return m.id;
 }
 
-async function liveNode(db: Db, manifestoId: string, id: string) {
-  const [n] = await db
+/**
+ * A live node of this manifesto. Inside a transaction pass `lock` to take a row
+ * lock (SELECT … FOR UPDATE): create/update/remove all lock the rows they depend
+ * on, so a Path can't be added under a Horizon that is being removed (it would be
+ * left live under a removed parent), and an edit can't land on a removed node.
+ */
+async function liveNode(db: Db, manifestoId: string, id: string, lock = false) {
+  const q = db
     .select()
     .from(nodes)
     .where(and(eq(nodes.id, id), eq(nodes.manifestoId, manifestoId), isNull(nodes.removedAt)));
+  const [n] = await (lock ? q.for("update") : q);
   return n ?? null;
 }
 
@@ -78,19 +85,19 @@ export async function createNode(
 ): Promise<NodeView> {
   const author = assertAuthor(scope, input.author);
   const layer = LAYERS[input.type];
-  if (layer.parent === null) {
-    if (input.parentId) fail("INVALID_PARENT", "A Horizon has no parent");
-  } else {
-    if (!input.parentId) fail("INVALID_PARENT", "Parent required");
-    const parent = await liveNode(scope.db, scope.manifestoId, input.parentId!);
-    if (!parent || parent.type !== layer.parent) fail("INVALID_PARENT");
-  }
+  if (layer.parent === null && input.parentId) fail("INVALID_PARENT", "A Horizon has no parent");
+  if (layer.parent !== null && !input.parentId) fail("INVALID_PARENT", "Parent required");
   assertValue(input.type, input.horizonValue);
   const ownerId = resolveOwner(scope, input.ownership, input.ownerRef);
   const now = scope.now();
 
   const events: DomainEvent[] = [];
   const created = await scope.db.transaction(async (tx) => {
+    if (input.parentId) {
+      // Locked: a concurrent remove of the parent either finishes first (we see it gone) or waits for us (and cascades to us).
+      const parent = await liveNode(tx, scope.manifestoId, input.parentId, true);
+      if (!parent || parent.type !== layer.parent) fail("INVALID_PARENT");
+    }
     const [n] = await tx
       .insert(nodes)
       .values({
@@ -134,7 +141,7 @@ export async function updateNode(scope: Scope, input: { author: Author; nodeId: 
   const now = scope.now();
   const events: DomainEvent[] = [];
   const updated = await scope.db.transaction(async (tx) => {
-    const current = await liveNode(tx, scope.manifestoId, input.nodeId);
+    const current = await liveNode(tx, scope.manifestoId, input.nodeId, true);
     if (!current) return fail("NOT_FOUND");
     const view = toView(scope, current);
     const p = input.patch;
@@ -184,15 +191,16 @@ export async function updateNode(scope: Scope, input: { author: Author; nodeId: 
   return toView(scope, updated);
 }
 
-/** Live descendants of a node (Paths and Roots beneath it). */
-async function liveDescendants(db: Db, manifestoId: string, id: string): Promise<string[]> {
+/** Live descendants of a node (Paths and Roots beneath it), level by level; `lock` row-locks each level. */
+async function liveDescendants(db: Db, manifestoId: string, id: string, lock = false): Promise<string[]> {
   const out: string[] = [];
   let frontier = [id];
   while (frontier.length) {
-    const children = await db
+    const q = db
       .select({ id: nodes.id })
       .from(nodes)
       .where(and(eq(nodes.manifestoId, manifestoId), inArray(nodes.parentId, frontier), isNull(nodes.removedAt)));
+    const children = await (lock ? q.for("update") : q);
     frontier = children.map((c) => c.id);
     out.push(...frontier);
   }
@@ -208,9 +216,9 @@ export async function removeNode(scope: Scope, input: { author: Author; nodeId: 
   const now = scope.now();
   const events: DomainEvent[] = [];
   const result = await scope.db.transaction(async (tx) => {
-    const current = await liveNode(tx, scope.manifestoId, input.nodeId);
+    const current = await liveNode(tx, scope.manifestoId, input.nodeId, true);
     if (!current) return fail("NOT_FOUND");
-    const descendants = await liveDescendants(tx, scope.manifestoId, current.id);
+    const descendants = await liveDescendants(tx, scope.manifestoId, current.id, true);
     await tx
       .update(nodes)
       .set({ removedAt: now })

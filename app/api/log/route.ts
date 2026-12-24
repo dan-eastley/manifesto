@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { z } from "zod";
+import { isSameOrigin } from "@/server/http";
 import { log } from "@/server/log";
 
 /**
@@ -29,6 +30,9 @@ const bodySchema = z.object({ entries: z.array(entrySchema).min(1).max(10) });
 const MAX_BYTES = 32_000;
 
 export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return new Response(null, { status: 403 });
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BYTES) return new Response(null, { status: 413 });
   const raw = await req.text();
   if (raw.length > MAX_BYTES) return new Response(null, { status: 413 });
   let parsed;

@@ -6,26 +6,24 @@
  * client (behind the session gate), so reading storage during the first render is safe.
  */
 import { useCallback, useState } from "react";
+import { getItem, setItem } from "./storage";
 
 const PREFIX = "manifesto:ui:";
 
 function read<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+  const raw = getItem(PREFIX + key);
+  if (raw === null) return fallback;
   try {
-    const raw = window.localStorage.getItem(PREFIX + key);
-    return raw === null ? fallback : (JSON.parse(raw) as T);
+    const v: unknown = JSON.parse(raw);
+    // A value of a different shape (older build, hand-edited) falls back rather than leaking through.
+    return typeof v === typeof fallback ? (v as T) : fallback;
   } catch {
     return fallback;
   }
 }
 
-function write(key: string, value: unknown) {
-  try {
-    window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
-  } catch {
-    // Storage full or blocked (private mode): the choice just won't persist.
-  }
-}
+// Storage full or blocked (private mode): the choice just won't persist.
+const write = (key: string, value: unknown) => setItem(PREFIX + key, JSON.stringify(value));
 
 export function usePersistentState<T>(key: string, fallback: T): [T, (next: T | ((prev: T) => T)) => void] {
   const [value, setValue] = useState<T>(() => read(key, fallback));
